@@ -1,0 +1,280 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show memory",
+  "schema": {
+    "name": "ShowMemoryResult",
+    "fields": {
+      "areas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory area, partition, pool, or file system name.",
+          "value": {
+            "name": "Usage",
+            "fields": {
+              "total_kbytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "used_kbytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "free_kbytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "used_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "free_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "total_mib": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "total_gib": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "free_mib": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "used_mib": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "partitions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory area, partition, pool, or file system name.",
+          "value": {
+            "name": "Partition",
+            "fields": {
+              "usage": {
+                "type": {
+                  "type": "ref",
+                  "name": "Usage"
+                },
+                "required": false,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Memory area, partition, pool, or file system name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Usage"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "file_systems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Memory area, partition, pool, or file system name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Usage"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "removable_disks": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Memory totals, allocations, and utilization by area (oneos5)",
+      "input": "===============================================\n| Memory status report  |   Kbytes  |         |\n===============================================\n| Ram size              |  262 144  |         |\n| :..Program            |   41 171  |         |\n| :  :..code            |   30 715  |         |\n| :  :..data            |   10 455  |         |\n| :..Static buffers     |      192  |         |\n| :..Dynamic total      |  213 604  |         |\n| :  :       used       |   46 847  |  21.9%  |\n| :  :       free       |  166 757  |  78.0%  |\n| :  :..System total    |  213 604  |         |\n| :            used     |   46 847  |  21.9%  |\n| :            free     |  166 757  |  78.0%  |\n| :..Ram disk total     |    1 011  |         |\n|             used      |       74  |   7.4%  |\n|             free      |      937  |  92.7%  |\n|                       |           |         |\n| Flash size            |    2 048  |         |\n| :..Boot               |    1 024  |         |\n| :..Static areas       |      200  |         |\n|                       |           |         |\n| Extended Flash size   |   65 536  |         |\n| :..Flash disk total   |   64 688  |         |\n|               used    |   31 176  |  48.1%  |\n|               free    |   33 512  |  51.8%  |\n===============================================\n",
+      "expected": {
+        "areas": {
+          "Ram size": {
+            "total_kbytes": 262144
+          },
+          "Program": {
+            "total_kbytes": 41171
+          },
+          "code": {
+            "total_kbytes": 30715
+          },
+          "data": {
+            "total_kbytes": 10455
+          },
+          "Static buffers": {
+            "total_kbytes": 192
+          },
+          "Dynamic total": {
+            "total_kbytes": 213604,
+            "used_kbytes": 46847,
+            "used_percent": 21.9,
+            "free_kbytes": 166757,
+            "free_percent": 78.0
+          },
+          "System total": {
+            "total_kbytes": 213604,
+            "used_kbytes": 46847,
+            "used_percent": 21.9,
+            "free_kbytes": 166757,
+            "free_percent": 78.0
+          },
+          "Ram disk total": {
+            "total_kbytes": 1011,
+            "used_kbytes": 74,
+            "used_percent": 7.4,
+            "free_kbytes": 937,
+            "free_percent": 92.7
+          },
+          "Flash size": {
+            "total_kbytes": 2048
+          },
+          "Boot": {
+            "total_kbytes": 1024
+          },
+          "Static areas": {
+            "total_kbytes": 200
+          },
+          "Extended Flash size": {
+            "total_kbytes": 65536
+          },
+          "Flash disk total": {
+            "total_kbytes": 64688,
+            "used_kbytes": 31176,
+            "used_percent": 48.1,
+            "free_kbytes": 33512,
+            "free_percent": 51.8
+          }
+        }
+      }
+    },
+    {
+      "name": "Memory totals, allocations, and utilization by area (oneos6)",
+      "input": "================================================================================\n| Memory status report                         |  Total   |  Free    |  Use %  |\n================================================================================\n| Memory Total                                 |   1.0GiB |          |         |\n|----------------------------------------------|----------|----------|---------|\n| Shared Partition                             |          |          |         |\n|   - Shared Pool                              |  31.9MiB |  27.7MiB |   13.3% |\n|                                              |          |          |         |\n| Control Partition                            |          |          |         |\n|   - Linux RAM (*)                            | 546.1MiB | 183.4MiB |   66.4% |\n|       - system free                          |          | 102.7MiB |         |\n|       - Linux cached                         | 127.9MiB |          |         |\n|       - Linux buffers                        |   8.7MiB |          |         |\n|       - Linux File Systems                   |          |          |         |\n|           - root                             | 273.0MiB | 268.4MiB |    1.7% |\n|           - tmp                              |    na    |used:51MiB|   90.0% |\n|                                              |          |          |         |\n| Forwarding Partition                         |          |          |         |\n|   - Shared Pool                              | 249.9MiB | 233.1MiB |    6.7% |\n|   - Core 0 Pool                              |   1.9MiB |   1.4MiB |   25.8% |\n|   - Binary                                   |   3.2MiB |          |         |\n|                                              |          |          |         |\n================================================================================\n| Flash Total                                  | 512.0MiB |          |         |\n|----------------------------------------------|----------|----------|---------|\n| Boot Partition                               | 100.0MiB |          |         |\n|                                              |          |          |         |\n| File systems                                 | 412.0MiB |          |         |\n|   - user                                     | 366.9MiB |  85.4MiB |   76.7% |\n================================================================================\n| Removable disks                              |          |          |         |\n|----------------------------------------------|----------|----------|---------|\n================================================================================\n",
+      "expected": {
+        "partitions": {
+          "Memory Total": {
+            "usage": {
+              "total_gib": 1.0
+            }
+          },
+          "Shared Partition": {
+            "areas": {
+              "Shared Pool": {
+                "total_mib": 31.9,
+                "free_mib": 27.7,
+                "used_percent": 13.3
+              }
+            }
+          },
+          "Control Partition": {
+            "areas": {
+              "Linux RAM (*)": {
+                "total_mib": 546.1,
+                "free_mib": 183.4,
+                "used_percent": 66.4
+              },
+              "system free": {
+                "free_mib": 102.7
+              },
+              "Linux cached": {
+                "total_mib": 127.9
+              },
+              "Linux buffers": {
+                "total_mib": 8.7
+              }
+            },
+            "file_systems": {
+              "root": {
+                "total_mib": 273.0,
+                "free_mib": 268.4,
+                "used_percent": 1.7
+              },
+              "tmp": {
+                "used_mib": 51.0,
+                "used_percent": 90.0
+              }
+            }
+          },
+          "Forwarding Partition": {
+            "areas": {
+              "Shared Pool": {
+                "total_mib": 249.9,
+                "free_mib": 233.1,
+                "used_percent": 6.7
+              },
+              "Core 0 Pool": {
+                "total_mib": 1.9,
+                "free_mib": 1.4,
+                "used_percent": 25.8
+              },
+              "Binary": {
+                "total_mib": 3.2
+              }
+            }
+          },
+          "Flash Total": {
+            "usage": {
+              "total_mib": 512.0
+            }
+          },
+          "Boot Partition": {
+            "usage": {
+              "total_mib": 100.0
+            }
+          },
+          "File systems": {
+            "usage": {
+              "total_mib": 412.0
+            },
+            "areas": {
+              "user": {
+                "total_mib": 366.9,
+                "free_mib": 85.4,
+                "used_percent": 76.7
+              }
+            }
+          }
+        },
+        "removable_disks": []
+      }
+    }
+  ]
+}

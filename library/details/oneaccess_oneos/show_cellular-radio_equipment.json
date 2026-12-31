@@ -1,0 +1,130 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show cellular-radio equipment",
+  "schema": {
+    "name": "ShowCellularRadioEquipmentResult",
+    "fields": {
+      "modem": {
+        "type": {
+          "name": "Modem",
+          "fields": {
+            "manufacturer": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "equipment": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "boot_revision": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "revision": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "imei": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sim": {
+        "type": {
+          "name": "Sim",
+          "fields": {
+            "slots": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "SIM card slot number.",
+                "value": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "active_slot": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "imsi": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "iccid": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "pin_code_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Radio modem, SIM, and PIN information (oneos5)",
+      "input": " Cellular Radio Modem Information\n  Manufacturer identification                          : Sierra Wireless, Incorporated\n  Equipment information                                : MC7455\n  Boot revision identification                         : SWI9X30C_02.20.03.00 r6691 CARMD-EV-FRMWR2 2016/06/30 10:54:05\n  Revision identification                              : SWI9X30C_02.20.03.00 r6691 CARMD-EV-FRMWR2 2016/06/30 10:54:05\n  Equipment information (IMEI)                         : 359022065533630\n\n SIM Card Information\n  SIM card status                                      : SIM card is present\n  SIM International Mobile Subscriber Identity IMSI    : 211104500225982\n  Integrated Circuit Card ID                           : 89320269140114098260\n\n PIN Information\n  PIN code status                                      : entered OK \n",
+      "expected": {
+        "modem": {
+          "manufacturer": "Sierra Wireless, Incorporated",
+          "equipment": "MC7455",
+          "boot_revision": "SWI9X30C_02.20.03.00 r6691 CARMD-EV-FRMWR2 2016/06/30 10:54:05",
+          "revision": "SWI9X30C_02.20.03.00 r6691 CARMD-EV-FRMWR2 2016/06/30 10:54:05",
+          "imei": "359022065533630"
+        },
+        "sim": {
+          "status": "SIM card is present",
+          "imsi": "211104500225982",
+          "iccid": "89320269140114098260"
+        },
+        "pin_code_status": "entered OK"
+      }
+    },
+    {
+      "name": "Radio modem, SIM, and PIN information (oneos6)",
+      "input": " Cellular Radio Modem Information\n  Manufacturer identification                         : Quectel\n  Equipment information                               : EP06-E\n  Boot revision identification                        : <not available>\n  Revision identification                             : EP06ELAR03A07M4G\n  Equipment information (IMEI)                        : 862286066345736\n\n SIM Card Information\n  SIM card slot 1                                     : SIM present\n  SIM card slot 2                                     : SIM not present\n  Active SIM slot                                     : 1\n    SIM card status                                   : SIM card is present\n    SIM International Mobile Subscriber Identity IMSI : 202202404403339\n    Integrated Circuit Card ID                        : 89320269640110137970\n",
+      "expected": {
+        "modem": {
+          "manufacturer": "Quectel",
+          "equipment": "EP06-E",
+          "revision": "EP06ELAR03A07M4G",
+          "imei": "862286066345736"
+        },
+        "sim": {
+          "slots": {
+            "1": "SIM present",
+            "2": "SIM not present"
+          },
+          "active_slot": 1,
+          "status": "SIM card is present",
+          "imsi": "202202404403339",
+          "iccid": "89320269640110137970"
+        }
+      }
+    }
+  ]
+}

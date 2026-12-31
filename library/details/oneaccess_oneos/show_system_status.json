@@ -1,0 +1,346 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show system status",
+  "schema": {
+    "name": "ShowSystemStatusResult",
+    "fields": {
+      "device": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "software_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "software_created_on": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "license_token": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boot_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boot_created_on": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boot_flags": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "recovery_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "recovery_created_on": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_system_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_started": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "start_caused_by": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_clock_ticks": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_load_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "critical_cpu_load_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "non_critical_cpu_load_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "average_cpu_5_minutes_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "average_cpu_60_minutes_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "free_ram_mb": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "max_ram_mb": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "psu": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "temperatures": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Sensor name.",
+          "value": {
+            "name": "Temperature",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_c": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "alarm_level_c": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "cores": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CPU core number.",
+          "value": {
+            "name": "Core",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "last_second_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "last_minute_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "last_hour_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "last_day_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "last_72_hours_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "System versions, uptime, resource usage, and temperatures (oneos5)",
+      "input": "System Information for device MB420SAVad0UFPE0BNW S/N T1703006230033175\n\nSoftware version    : ONEOS16-MONO_FT-V5.2R2E7_HA8\nSoftware created on : 04/08/20 18:14:48\nLicense token       : None\nBoot version        : BOOT16-SEC-V3.4R3E40C\nBoot created on     : 14/06/16 09:34:31\n\nBoot Flags          : 0x00000008\n\nCurrent system time : 29/09/22 13:41:52\nSystem started      : 02/07/22 16:20:10\nStart caused by     : Power Fail detection\nSys Up time         : 88d 21h 21m 42s\nSystem clock ticks  : 384072819\n\nCurrent CPU load    : 16.1%\nCurrent Critical Tasks CPU load           : 14.4%\nCurrent Non Critical Tasks CPU load       : 1.7%\nAverage CPU load (5 / 60 Minutes)         : 15.8% / 15.6%\n\nFree / Max RAM      :  163,04 /  208,59 MB\n",
+      "expected": {
+        "device": "MB420SAVad0UFPE0BNW",
+        "serial_number": "T1703006230033175",
+        "software_version": "ONEOS16-MONO_FT-V5.2R2E7_HA8",
+        "software_created_on": "04/08/20 18:14:48",
+        "boot_version": "BOOT16-SEC-V3.4R3E40C",
+        "boot_created_on": "14/06/16 09:34:31",
+        "boot_flags": "0x00000008",
+        "current_system_time": "29/09/22 13:41:52",
+        "system_started": "02/07/22 16:20:10",
+        "start_caused_by": "Power Fail detection",
+        "uptime": "88d 21h 21m 42s",
+        "system_clock_ticks": 384072819,
+        "cpu_load_percent": 16.1,
+        "critical_cpu_load_percent": 14.4,
+        "non_critical_cpu_load_percent": 1.7,
+        "average_cpu_5_minutes_percent": 15.8,
+        "average_cpu_60_minutes_percent": 15.6,
+        "free_ram_mb": 163.04,
+        "max_ram_mb": 208.59
+      }
+    },
+    {
+      "name": "System versions, uptime, resource usage, and temperatures (oneos6)",
+      "input": "System Information for device LBB_150 S/N T2121008554075089\n\nSoftware version    : OneOS-pCPE-ARM_pi1-6.6.1m3\nSoftware created on : 2021-03-26 11:13:54\nBoot version        : BOOT-ARM_hw1-3.1.3\nBoot created on     : 2019-05-27 11:11:55\nRecovery version    : OneOs-RCY-ARM_pi1-1.3.4\nRecovery created on : 2019-05-21 11:16:59\n\nCurrent system time : 2022-09-29 15:54:19+0200\nSystem started      : 2022-09-22 06:24:19+0200\nStart caused by     : Software requested / System defense - reboot after crash\nSys Up time         : 7d 9h 30m 0s\n\nCore    Type     last sec  last min  last hour  last day  last 72 hours\n 0     control     61.0 %     4.0 %      0.0 %     0.0 %      0.0 %\n 1  forwarding      0.0 %     0.0 %      0.0 %     0.0 %      0.0 %\n",
+      "expected": {
+        "device": "LBB_150",
+        "serial_number": "T2121008554075089",
+        "software_version": "OneOS-pCPE-ARM_pi1-6.6.1m3",
+        "software_created_on": "2021-03-26 11:13:54",
+        "boot_version": "BOOT-ARM_hw1-3.1.3",
+        "boot_created_on": "2019-05-27 11:11:55",
+        "recovery_version": "OneOs-RCY-ARM_pi1-1.3.4",
+        "recovery_created_on": "2019-05-21 11:16:59",
+        "current_system_time": "2022-09-29 15:54:19+0200",
+        "system_started": "2022-09-22 06:24:19+0200",
+        "start_caused_by": "Software requested / System defense - reboot after crash",
+        "uptime": "7d 9h 30m 0s",
+        "cores": {
+          "0": {
+            "type": "control",
+            "last_second_percent": 61.0,
+            "last_minute_percent": 4.0,
+            "last_hour_percent": 0.0,
+            "last_day_percent": 0.0,
+            "last_72_hours_percent": 0.0
+          },
+          "1": {
+            "type": "forwarding",
+            "last_second_percent": 0.0,
+            "last_minute_percent": 0.0,
+            "last_hour_percent": 0.0,
+            "last_day_percent": 0.0,
+            "last_72_hours_percent": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "System versions, uptime, resource usage, and temperatures (plug212)",
+      "input": "System Information for device MBPBX30NT2BLUZ S/N T19380048300301\n\nSoftware version    : ONEOS9-MONO_FT-V5.2R2E13\nSoftware created on : 22/12/20 16:31:56\nLicense token       : None\nBoot version        : BOOT9-SEC-V3.4R3E38\nBoot created on     : 12/06/18 14:43:32\n\nBoot Flags          : 0x00000008\n\nCurrent system time : 06/01/23 09:39:00\nSystem started      : 05/01/23 19:43:59\nStart caused by     : Software requested / System defense - reboot after crash\nSys Up time         : 0d 13h 55m 1s\nSystem clock ticks  : 2505228\n\nCurrent CPU load    : 6.0%\nCurrent Critical Tasks CPU load           : 3.2%\nCurrent Non Critical Tasks CPU load       : 2.8%\n",
+      "expected": {
+        "device": "MBPBX30NT2BLUZ",
+        "serial_number": "T19380048300301",
+        "software_version": "ONEOS9-MONO_FT-V5.2R2E13",
+        "software_created_on": "22/12/20 16:31:56",
+        "boot_version": "BOOT9-SEC-V3.4R3E38",
+        "boot_created_on": "12/06/18 14:43:32",
+        "boot_flags": "0x00000008",
+        "current_system_time": "06/01/23 09:39:00",
+        "system_started": "05/01/23 19:43:59",
+        "start_caused_by": "Software requested / System defense - reboot after crash",
+        "uptime": "0d 13h 55m 1s",
+        "system_clock_ticks": 2505228,
+        "cpu_load_percent": 6.0,
+        "critical_cpu_load_percent": 3.2,
+        "non_critical_cpu_load_percent": 2.8
+      }
+    },
+    {
+      "name": "System versions, uptime, resource usage, and temperatures (plug401)",
+      "input": "System Information for device PBXPLUG_401 S/N T18170081680004\n\nSoftware version    : OneOS-pCPE-PPC_pi2-6.6.1m3\nSoftware created on : 2021-03-26 11:13:55\nBoot version        : BOOT-PPC_hw2-2.0.5\nBoot created on     : 2017-11-14 10:33:17\nRecovery version    : OneOs-RCY-PPC_pi2-1.2.1\nRecovery created on : 2017-10-13 16:47:13\n\nCurrent system time : 2023-01-06 09:38:12+0100\nSystem started      : 2023-01-01 03:00:50+0100\nStart caused by     : Generic software reboot request\nSys Up time         : 5d 6h 37m 22s\nPSU                 : normal\n\nTemperatures: \n              CPU     normal   65.75 C (alarm level: 100.00 C)\n   board sensor 1     normal   47.00 C (alarm level:  80.00 C)\n\nCore    Type     last sec  last min  last hour  last day  last 72 hours\n 0     control     59.0 %    25.0 %     21.0 %    21.0 %     21.0 %\n 1  forwarding      1.0 %     1.0 %      1.0 %     0.0 %      0.0 %\n 2  forwarding      1.0 %     1.0 %      1.0 %     0.0 %      0.0 %\n 3  forwarding      1.0 %     1.0 %      1.0 %     1.0 %      1.0 %\n",
+      "expected": {
+        "device": "PBXPLUG_401",
+        "serial_number": "T18170081680004",
+        "software_version": "OneOS-pCPE-PPC_pi2-6.6.1m3",
+        "software_created_on": "2021-03-26 11:13:55",
+        "boot_version": "BOOT-PPC_hw2-2.0.5",
+        "boot_created_on": "2017-11-14 10:33:17",
+        "recovery_version": "OneOs-RCY-PPC_pi2-1.2.1",
+        "recovery_created_on": "2017-10-13 16:47:13",
+        "current_system_time": "2023-01-06 09:38:12+0100",
+        "system_started": "2023-01-01 03:00:50+0100",
+        "start_caused_by": "Generic software reboot request",
+        "uptime": "5d 6h 37m 22s",
+        "psu": "normal",
+        "temperatures": {
+          "CPU": {
+            "state": "normal",
+            "temperature_c": 65.75,
+            "alarm_level_c": 100.0
+          },
+          "board sensor 1": {
+            "state": "normal",
+            "temperature_c": 47.0,
+            "alarm_level_c": 80.0
+          }
+        },
+        "cores": {
+          "0": {
+            "type": "control",
+            "last_second_percent": 59.0,
+            "last_minute_percent": 25.0,
+            "last_hour_percent": 21.0,
+            "last_day_percent": 21.0,
+            "last_72_hours_percent": 21.0
+          },
+          "1": {
+            "type": "forwarding",
+            "last_second_percent": 1.0,
+            "last_minute_percent": 1.0,
+            "last_hour_percent": 1.0,
+            "last_day_percent": 0.0,
+            "last_72_hours_percent": 0.0
+          },
+          "2": {
+            "type": "forwarding",
+            "last_second_percent": 1.0,
+            "last_minute_percent": 1.0,
+            "last_hour_percent": 1.0,
+            "last_day_percent": 0.0,
+            "last_72_hours_percent": 0.0
+          },
+          "3": {
+            "type": "forwarding",
+            "last_second_percent": 1.0,
+            "last_minute_percent": 1.0,
+            "last_hour_percent": 1.0,
+            "last_day_percent": 1.0,
+            "last_72_hours_percent": 1.0
+          }
+        }
+      }
+    }
+  ]
+}

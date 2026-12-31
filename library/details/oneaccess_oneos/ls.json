@@ -1,0 +1,85 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "ls",
+  "schema": {
+    "name": "LsResult",
+    "fields": {
+      "directory": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "files": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File or directory name.",
+          "value": {
+            "name": "File",
+            "fields": {
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "permissions": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "links": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "modified": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Directory entries by file name (oneos5)",
+      "input": "Listing the directory /BSA/binaries\n.                                       0\n..                                      0\nOneOs                            15896363\nONEOS16-MONO_FT-V5.2R2E7_HA1.ZZZ 15848593\n",
+      "expected": {
+        "files": {
+          ".": {
+            "size": 0
+          },
+          "..": {
+            "size": 0
+          },
+          "OneOs": {
+            "size": 15896363
+          },
+          "ONEOS16-MONO_FT-V5.2R2E7_HA1.ZZZ": {
+            "size": 15848593
+          }
+        },
+        "directory": "/BSA/binaries"
+      }
+    },
+    {
+      "name": "Directory entries by file name (oneos6)",
+      "input": "-rw-r--r--    1 105178216 Oct  6 16:10 OneOS-pCPE-ARM_pi1-6.8.4.ZZZ\n",
+      "expected": {
+        "files": {
+          "OneOS-pCPE-ARM_pi1-6.8.4.ZZZ": {
+            "permissions": "-rw-r--r--",
+            "links": 1,
+            "size": 105178216,
+            "modified": "Oct  6 16:10"
+          }
+        }
+      }
+    }
+  ]
+}

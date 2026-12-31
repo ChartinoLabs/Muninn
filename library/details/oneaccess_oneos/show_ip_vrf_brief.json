@@ -1,0 +1,109 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show ip vrf brief",
+  "schema": {
+    "name": "ShowIpVrfBriefResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Vrf",
+            "fields": {
+              "vrf_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VRF identifiers and member interfaces (oneos5)",
+      "input": " VRF Name                          VRF Id                    Interfaces\n MODEM                             1                         FastEthernet 1/0.1\n INTERNET                          2                         Dialer 2\n                                                             Dialer 3\n                                                             Loopback 777\n                                                             Bvi 10\n TEST                              3\n",
+      "expected": {
+        "vrfs": {
+          "MODEM": {
+            "vrf_id": 1,
+            "interfaces": [
+              "FastEthernet 1/0.1"
+            ]
+          },
+          "INTERNET": {
+            "vrf_id": 2,
+            "interfaces": [
+              "Dialer 2",
+              "Dialer 3",
+              "Loopback 777",
+              "Bvi 10"
+            ]
+          },
+          "TEST": {
+            "vrf_id": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "VRF identifiers and member interfaces (oneos6)",
+      "input": "AUTO_PROVISIONING_0001            5                         Dialer 32\nCORPORATE_INTERNET_0001           3                         GigabitEthernet 0/0\nMODEM                             4                         GigabitEthernet 1/0.1\nO_SWOPS_LAB_0001             6                         Dialer 3\nTRUST                             7\nUNTRUST                           2                         GigabitEthernet 0/1\n                                                            Virtual-Ethernet 1\nYavuz                             8\n",
+      "expected": {
+        "vrfs": {
+          "AUTO_PROVISIONING_0001": {
+            "vrf_id": 5,
+            "interfaces": [
+              "Dialer 32"
+            ]
+          },
+          "CORPORATE_INTERNET_0001": {
+            "vrf_id": 3,
+            "interfaces": [
+              "GigabitEthernet 0/0"
+            ]
+          },
+          "MODEM": {
+            "vrf_id": 4,
+            "interfaces": [
+              "GigabitEthernet 1/0.1"
+            ]
+          },
+          "O_SWOPS_LAB_0001": {
+            "vrf_id": 6,
+            "interfaces": [
+              "Dialer 3"
+            ]
+          },
+          "TRUST": {
+            "vrf_id": 7
+          },
+          "UNTRUST": {
+            "vrf_id": 2,
+            "interfaces": [
+              "GigabitEthernet 0/1",
+              "Virtual-Ethernet 1"
+            ]
+          },
+          "Yavuz": {
+            "vrf_id": 8
+          }
+        }
+      }
+    }
+  ]
+}

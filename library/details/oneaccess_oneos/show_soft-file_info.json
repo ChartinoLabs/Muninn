@@ -1,0 +1,126 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show soft-file info",
+  "schema": {
+    "name": "ShowSoftFileInfoResult",
+    "fields": {
+      "file_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "file_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "software_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "creation_date": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "file_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "file_size_hex": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "header_checksum": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "computed_checksum": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "target_device": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Extended flash section number.",
+          "value": {
+            "name": "Section",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size_ko": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Software file integrity and extended flash sections (oneos5)",
+      "input": "Binary file informations : \n  file name              = /BSA/binaries/OneOs\n  software version       = ONEOS92-DUAL_FT-V5.2R2E7_HA8\n  software creation date = 04/08/20 17:31:55\n  file size              = 13852345 (0xD35EB9)\n  header checksum        = 0xD920F600\n  computed checksum      = 0xD920F600\n  target device          = One92\nfile is OK\n",
+      "expected": {
+        "file_name": "/BSA/binaries/OneOs",
+        "software_version": "ONEOS92-DUAL_FT-V5.2R2E7_HA8",
+        "creation_date": "04/08/20 17:31:55",
+        "file_size": 13852345,
+        "file_size_hex": "0xD35EB9",
+        "header_checksum": "0xD920F600",
+        "computed_checksum": "0xD920F600",
+        "target_device": "One92",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "Software file integrity and extended flash sections (oneos6)",
+      "input": "Binary file information : \n  file name              = OneOS-pCPE-ARM_pi1-6.8.4.ZZZ\n  file type              = OneOs ZZZ\n  software version       = OneOS-pCPE-ARM_pi1-6.8.4\n  software creation date = 2022-08-02 16:59:01\n  file size              = 105178216 (0x644E468)\n  header checksum        = 0x16368E60\n  computed checksum      = 0x16368E60\n  target device          = pCPE_ARM_pi1\n----- Extended Flash Binary -----\n  --- Section 0 : OS / 5376 ko\n  --- Section 1 : ROOTFS / 97336 ko\nFile is OK\n",
+      "expected": {
+        "file_name": "OneOS-pCPE-ARM_pi1-6.8.4.ZZZ",
+        "file_type": "OneOs ZZZ",
+        "software_version": "OneOS-pCPE-ARM_pi1-6.8.4",
+        "creation_date": "2022-08-02 16:59:01",
+        "file_size": 105178216,
+        "file_size_hex": "0x644E468",
+        "header_checksum": "0x16368E60",
+        "computed_checksum": "0x16368E60",
+        "target_device": "pCPE_ARM_pi1",
+        "sections": {
+          "0": {
+            "name": "OS",
+            "size_ko": 5376
+          },
+          "1": {
+            "name": "ROOTFS",
+            "size_ko": 97336
+          }
+        },
+        "status": "OK"
+      }
+    }
+  ]
+}

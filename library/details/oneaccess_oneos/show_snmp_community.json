@@ -1,0 +1,50 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show snmp community",
+  "schema": {
+    "name": "ShowSnmpCommunityResult",
+    "fields": {
+      "communities": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SNMP community access mode.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "SNMP community name.",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Communities and access lists by access mode (oneos6)",
+      "input": "SNMP write community: Kl3t5k0p  \nSNMP access control lists : 52\nSNMP read community: 5pr1t5  \nSNMP access control lists : 52\nSNMP read community: R3dCr055  \nSNMP access control lists : 5\n",
+      "expected": {
+        "communities": {
+          "write": {
+            "Kl3t5k0p": [
+              "52"
+            ]
+          },
+          "read": {
+            "5pr1t5": [
+              "52"
+            ],
+            "R3dCr055": [
+              "5"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

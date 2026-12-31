@@ -1,0 +1,148 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show track all",
+  "schema": {
+    "name": "ShowTrackAllResult",
+    "fields": {
+      "tracks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Track number.",
+          "value": {
+            "name": "Track",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vrrp_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "changes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_change": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "up_delay": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "down_delay": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "poll_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Track number.",
+            "value": {
+              "type": "ref",
+              "name": "Track"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tracked interfaces and VRRP groups (lbb320)",
+      "input": "\n Track 1 \n\n   interface GigabitEthernet 0/0 ip-routing \n\n   Ip-routing is UP \n\n   1 Change, Last Change 12:48:41 \n\n   Up Delay 2, Down Delay 2\n\n   Poll Interval (in msec) 1000 \n\n\n Track 2 \n\n   interface GigabitEthernet 0/1 ip-routing \n\n   Ip-routing is UP \n\n   1 Change, Last Change 12:48:41 \n\n   Up Delay 2, Down Delay 2\n\n   Poll Interval (in msec) 1000 \n\n\n Track 3 \n\n   interface GigabitEthernet 0/2 ip-routing \n\n   Ip-routing is UP \n\n   1 Change, Last Change 12:48:41 \n\n   Up Delay 2, Down Delay 2\n\n   Poll Interval (in msec) 1000 \n\n\n Track 4 \n\n   VRRP Id 4 vrf ORANGE_APN_WGKAIOT_0001 \n\n   Vrrp is UP \n\n   3 Change, Last Change 09:14:18 \n\n   Up Delay 2, Down Delay 2\n\n   Poll Interval (in msec) 3000 \n",
+      "expected": {
+        "tracks": {
+          "1": {
+            "interface": "GigabitEthernet 0/0",
+            "mode": "ip-routing",
+            "type": "Ip-routing",
+            "state": "UP",
+            "changes": 1,
+            "last_change": "12:48:41",
+            "up_delay": 2,
+            "down_delay": 2,
+            "poll_interval_ms": 1000
+          },
+          "2": {
+            "interface": "GigabitEthernet 0/1",
+            "mode": "ip-routing",
+            "type": "Ip-routing",
+            "state": "UP",
+            "changes": 1,
+            "last_change": "12:48:41",
+            "up_delay": 2,
+            "down_delay": 2,
+            "poll_interval_ms": 1000
+          },
+          "3": {
+            "interface": "GigabitEthernet 0/2",
+            "mode": "ip-routing",
+            "type": "Ip-routing",
+            "state": "UP",
+            "changes": 1,
+            "last_change": "12:48:41",
+            "up_delay": 2,
+            "down_delay": 2,
+            "poll_interval_ms": 1000
+          }
+        },
+        "vrfs": {
+          "ORANGE_APN_WGKAIOT_0001": {
+            "4": {
+              "vrrp_id": 4,
+              "type": "Vrrp",
+              "state": "UP",
+              "changes": 3,
+              "last_change": "09:14:18",
+              "up_delay": 2,
+              "down_delay": 2,
+              "poll_interval_ms": 3000
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show isdn led-status",
+  "schema": {
+    "name": "ShowIsdnLedStatusResult",
+    "fields": {
+      "dial_peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Dial peer type.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Dial peer state.",
+            "value": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sip_gateway_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "registration": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "registered_endpoints": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_endpoints": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "endpoint_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "registrar": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interface_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sip_server_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sip_server_present": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "voice_communication": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "virtual_leds": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "VirtualLed",
+            "fields": {
+              "isdn_shut": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "layer_1_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "communications": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "voice_gateway_track": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "voice_port_track": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "leds": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "System LED label.",
+          "value": {
+            "name": "Led",
+            "fields": {
+              "color": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VoIP service, tracking conditions, and LED states (plug103)",
+      "input": " Status of VOIP service\n\n 1 Dial-peer pots up.\n 1 Dial-peer voip up.\n\n Sip-gateway status is no shutdown,\n -> is registered\n    1/1 ep is registered with registrar sip.blabla.be:5060\n -> IF loopback 1 [1.2.3.4] is up.\n\n No Sip-server,\n\n no voice com...\n\nvoice led track-conditions\n voice-gw   any\n voice-port no\n\nSys LEDs\nSYS LED VoIP color= GREEN , state=ON\nSYS LED COM  color=     - , state=OFF\nSYS LED Maintenance color=     - , state=OFF\n",
+      "expected": {
+        "dial_peers": {
+          "pots": {
+            "up": 1
+          },
+          "voip": {
+            "up": 1
+          }
+        },
+        "sip_gateway_status": "no shutdown",
+        "registration": "registered",
+        "registered_endpoints": 1,
+        "total_endpoints": 1,
+        "endpoint_status": "registered",
+        "registrar": "sip.blabla.be:5060",
+        "interface": "loopback 1",
+        "address": "1.2.3.4",
+        "interface_state": "up",
+        "sip_server_present": false,
+        "voice_communication": false,
+        "voice_gateway_track": "any",
+        "voice_port_track": "no",
+        "leds": {
+          "VoIP": {
+            "state": "ON",
+            "color": "GREEN"
+          },
+          "COM": {
+            "state": "OFF"
+          },
+          "Maintenance": {
+            "state": "OFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "VoIP service, tracking conditions, and LED states (plug212)",
+      "input": "\n Status of VOIP service\n\n 1 Dial-peer pots up.\n 1 Dial-peer voip up.\n\n Sip-gateway status is no shutdown,\n -> is registered\n    1/1 ep is registered with registrar sip.blabla.be:5060\n -> IF loopback 1 [1.2.3.4] is up.\n\n No Sip-server,\n\n no voice com...\n\nIsdn virtual LEDs\nisdnshut    = 1  0  0 \nLayer1State = A  -  - \nnbcomm      = 0  0  0 \n\nvoice led track-conditions\n voice-gw   any\n voice-port any\n\nSys LEDs\nSYS LED VOIP color=GREEN state=ON\n\nSYS LED PRI  color=GREEN state=OFF\nSYS LED BRI1 color=- state=OFF\nSYS LED BRI2 color=- state=OFF\n",
+      "expected": {
+        "dial_peers": {
+          "pots": {
+            "up": 1
+          },
+          "voip": {
+            "up": 1
+          }
+        },
+        "sip_gateway_status": "no shutdown",
+        "registration": "registered",
+        "registered_endpoints": 1,
+        "total_endpoints": 1,
+        "endpoint_status": "registered",
+        "registrar": "sip.blabla.be:5060",
+        "interface": "loopback 1",
+        "address": "1.2.3.4",
+        "interface_state": "up",
+        "sip_server_present": false,
+        "voice_communication": false,
+        "virtual_leds": [
+          {
+            "isdn_shut": 1,
+            "layer_1_state": "A",
+            "communications": 0
+          },
+          {
+            "isdn_shut": 0,
+            "communications": 0
+          },
+          {
+            "isdn_shut": 0,
+            "communications": 0
+          }
+        ],
+        "voice_gateway_track": "any",
+        "voice_port_track": "any",
+        "leds": {
+          "VOIP": {
+            "state": "ON",
+            "color": "GREEN"
+          },
+          "PRI": {
+            "state": "OFF",
+            "color": "GREEN"
+          },
+          "BRI1": {
+            "state": "OFF"
+          },
+          "BRI2": {
+            "state": "OFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "VoIP service, tracking conditions, and LED states (plug401)",
+      "input": " Status of VOIP service\n\n 1 Dial-peer pots up.\n 1 Dial-peer voip up.\n\n Sip-gateway status is no shutdown,\n -> is registered\n    1/1 ep is registered with registrar sip.blabla.be:5060\n -> IF loopback 1 [1.2.3.4] is up.\n\n Sip-server status is shutdown,\n\n no voice com...\n\nvoice led track-conditions\n voice-gw   any\n voice-port no\n\nSys LEDs\nSYS LED VoIP color= GREEN , state=ON\nSYS LED COM  color=     - , state=OFF\nSYS LED Maintenance color=     - , state=OFF\n",
+      "expected": {
+        "dial_peers": {
+          "pots": {
+            "up": 1
+          },
+          "voip": {
+            "up": 1
+          }
+        },
+        "sip_gateway_status": "no shutdown",
+        "registration": "registered",
+        "registered_endpoints": 1,
+        "total_endpoints": 1,
+        "endpoint_status": "registered",
+        "registrar": "sip.blabla.be:5060",
+        "interface": "loopback 1",
+        "address": "1.2.3.4",
+        "interface_state": "up",
+        "sip_server_status": "shutdown",
+        "voice_communication": false,
+        "voice_gateway_track": "any",
+        "voice_port_track": "no",
+        "leds": {
+          "VoIP": {
+            "state": "ON",
+            "color": "GREEN"
+          },
+          "COM": {
+            "state": "OFF"
+          },
+          "Maintenance": {
+            "state": "OFF"
+          }
+        }
+      }
+    }
+  ]
+}

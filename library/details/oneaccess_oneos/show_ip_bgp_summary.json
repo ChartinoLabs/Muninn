@@ -1,0 +1,209 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show ip bgp summary",
+  "schema": {
+    "name": "ShowIpBgpSummaryResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Summary",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_as": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "as_path_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "community_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rib_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rib_memory_kib": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peer_memory_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "Neighbor",
+                    "fields": {
+                      "version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_as": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "messages_received": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "messages_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "table_version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "in_queue": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "out_queue": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "up_down": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "prefixes_received": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_neighbors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "summary": {
+        "type": {
+          "type": "ref",
+          "name": "Summary"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BGP totals and neighbor counters per routing instance (oneos5)",
+      "input": "BGP router identifier 194.5.12.148, local AS number 65000, vrf (null)\n6 BGP AS-PATH entries\n0 BGP community entries\n\nNeighbor        V     AS     MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n194.5.163.29   4      14737   13360   12237       34    0    0 4d05h57m       28\n\nTotal number of neighbors 1\n",
+      "expected": {
+        "summary": {
+          "router_id": "194.5.12.148",
+          "local_as": "65000",
+          "neighbors": {
+            "194.5.163.29": {
+              "version": 4,
+              "remote_as": "14737",
+              "messages_received": 13360,
+              "messages_sent": 12237,
+              "table_version": 34,
+              "in_queue": 0,
+              "out_queue": 0,
+              "up_down": "4d05h57m",
+              "prefixes_received": 28
+            }
+          },
+          "as_path_entries": 6,
+          "community_entries": 0,
+          "total_neighbors": 1
+        }
+      }
+    },
+    {
+      "name": "BGP totals and neighbor counters per routing instance (oneos6)",
+      "input": "BGP router identifier 1.105.35.17, local AS number 65000 vrf default \nRIB entries 1493, using 105 KiB of memory\nPeers 2, using 5128 bytes of memory\n\nNeighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n192.4.21.254    4 61400   38962   26256    78123    0    0 20:35:48      881\n192.4.91.254    4 61400   38876   26260    78123    0    0 20:35:48      881\n\nTotal number of neighbors 2\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "router_id": "1.105.35.17",
+            "local_as": "65000",
+            "neighbors": {
+              "192.4.21.254": {
+                "version": 4,
+                "remote_as": "61400",
+                "messages_received": 38962,
+                "messages_sent": 26256,
+                "table_version": 78123,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "20:35:48",
+                "prefixes_received": 881
+              },
+              "192.4.91.254": {
+                "version": 4,
+                "remote_as": "61400",
+                "messages_received": 38876,
+                "messages_sent": 26260,
+                "table_version": 78123,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "20:35:48",
+                "prefixes_received": 881
+              }
+            },
+            "rib_entries": 1493,
+            "rib_memory_kib": 105,
+            "peers": 2,
+            "peer_memory_bytes": 5128,
+            "total_neighbors": 2
+          }
+        }
+      }
+    }
+  ]
+}

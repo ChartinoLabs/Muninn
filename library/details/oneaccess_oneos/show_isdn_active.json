@@ -1,0 +1,513 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show isdn active",
+  "schema": {
+    "name": "ShowIsdnActiveResult",
+    "fields": {
+      "calls": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "ISDN call ID.",
+          "value": {
+            "name": "Call",
+            "fields": {
+              "application": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "call_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "calling_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "called_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "b_channel": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "call_reference": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active ISDN calls by call ID (plug401)",
+      "input": "--------------------------------------------------------------------------------\n                               ISDN ACTIVE CALLS                                \n--------------------------------------------------------------------------------\nApp.  Call         Calling           Called   Call   Port BChan Call-ref call-id\n      Type          Number           Number Duration                            \n--------------------------------------------------------------------------------\nVoice  In         38719004        027239004 19:33:37  5/0   5    22175      284\nVoice Out         15241987         32472111 00:09:50  5/0  20    14020      839\nVoice Out         14212131         32475576 00:00:22  5/0  15    22212      951\nVoice Out         36532583         32475565 00:00:36  5/0  14    21956      948\nVoice Out         24264348         32472111 00:00:46  5/0  13    21700      945\nVoice Out         89356749         32472885 00:01:14  5/0  12    20932      936\nVoice Out        477439715         32474606 00:00:50  5/0  11    21444      942\nVoice Out         14540755         32475561 00:09:24  5/0   2    14532      845\nVoice Out         32410896         32472111 00:01:32  5/0   9    20420      930\nVoice Out         89714969         32472111 00:02:02  5/0   8    19396      917\nVoice Out         50390141         32472111 00:02:21  5/0   7    19140      914\nVoice Out         93837200         32475498 00:01:39  5/0   1    20164      927\nVoice Out         32038511         32472111 00:03:32  5/0   3    18372      904\nVoice  In         38719014        027239024 00:03:50  5/1  18    23786      901\nVoice  In         27730100        089656580 00:06:36  5/1   4    23784      876\nVoice  In         32472111         32038300 00:01:42  5/1  13    23787      926\nVoice  In         32473113       0472246687 00:11:57  5/1  15    23780      799\nVoice Out         67411600         38719001 00:01:38  5/1  14    27314      928\nVoice Out        479583380         38719014 00:03:50  5/1  17    25266      900\nVoice Out         36586363         32472921 00:00:19  5/1   3    28338      952\nVoice Out        489903858         38719004 19:27:12  5/1   6    13189      331\nVoice Out        474478482         32475500 00:01:50  5/1  12    27058      924\nVoice Out         35002121         32472111 00:01:54  5/1  11    26802      921\nVoice Out        488266068         32472334 00:02:01  5/1   9    26546      918\nVoice Out         36900190         32475200 00:06:15  5/1   7    23986      881\nVoice Out        474301373         32472921 00:00:56  5/1   5    27826      937\nVoice Out         22693377         32472616 00:05:31  5/1  10    24498      888\nVoice Out         14828220         32472243 00:00:31  5/1   2    28082      949\nVoice  In         38719004        027239004 19:27:12  5/3  12    22164      332\nVoice Out         53662430         32475260 00:00:50  5/3  18    14788      944\nVoice Out         37705742         32472111 00:01:54  5/3  14    12996      922\nVoice Out         92352220         32475500 00:00:50  5/3  17    14532      941\nVoice Out        494722995         32472906 00:04:39  5/3  20    10948      892\nVoice Out         32038511         32474650 00:01:37  5/3  13    13508      929\nVoice Out         34402102         32475562 00:00:55  5/3  15    14276      938\nVoice Out         27344360         32472705 00:00:17  5/3  11    15556      953\nVoice Out         11648572         32474606 00:01:14  5/3   5    14020      935\nVoice Out         22693377         32475578 00:00:27  5/3   8    15300      950\nVoice Out        499353710         38719004 19:33:37  5/3   4    18067      283\nVoice Out         25241614         32472111 00:01:44  5/3   3    13252      925\nVoice Out         32869211         32472714 00:07:43  5/3   7     8900      864\nVoice Out         14828220         32475260 00:01:29  5/3  10    13764      932\nVoice Out        495583389         32475500 00:02:07  5/3   6    12484      916\nVoice Out         33543653         32475464 00:00:43  5/3   2    15044      947\n--------------------------------------------------------------------------------\n",
+      "expected": {
+        "calls": {
+          "284": {
+            "application": "Voice",
+            "call_type": "In",
+            "calling_number": "38719004",
+            "called_number": "027239004",
+            "duration": "19:33:37",
+            "port": "5/0",
+            "b_channel": 5,
+            "call_reference": "22175"
+          },
+          "839": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "15241987",
+            "called_number": "32472111",
+            "duration": "00:09:50",
+            "port": "5/0",
+            "b_channel": 20,
+            "call_reference": "14020"
+          },
+          "951": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "14212131",
+            "called_number": "32475576",
+            "duration": "00:00:22",
+            "port": "5/0",
+            "b_channel": 15,
+            "call_reference": "22212"
+          },
+          "948": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "36532583",
+            "called_number": "32475565",
+            "duration": "00:00:36",
+            "port": "5/0",
+            "b_channel": 14,
+            "call_reference": "21956"
+          },
+          "945": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "24264348",
+            "called_number": "32472111",
+            "duration": "00:00:46",
+            "port": "5/0",
+            "b_channel": 13,
+            "call_reference": "21700"
+          },
+          "936": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "89356749",
+            "called_number": "32472885",
+            "duration": "00:01:14",
+            "port": "5/0",
+            "b_channel": 12,
+            "call_reference": "20932"
+          },
+          "942": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "477439715",
+            "called_number": "32474606",
+            "duration": "00:00:50",
+            "port": "5/0",
+            "b_channel": 11,
+            "call_reference": "21444"
+          },
+          "845": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "14540755",
+            "called_number": "32475561",
+            "duration": "00:09:24",
+            "port": "5/0",
+            "b_channel": 2,
+            "call_reference": "14532"
+          },
+          "930": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "32410896",
+            "called_number": "32472111",
+            "duration": "00:01:32",
+            "port": "5/0",
+            "b_channel": 9,
+            "call_reference": "20420"
+          },
+          "917": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "89714969",
+            "called_number": "32472111",
+            "duration": "00:02:02",
+            "port": "5/0",
+            "b_channel": 8,
+            "call_reference": "19396"
+          },
+          "914": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "50390141",
+            "called_number": "32472111",
+            "duration": "00:02:21",
+            "port": "5/0",
+            "b_channel": 7,
+            "call_reference": "19140"
+          },
+          "927": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "93837200",
+            "called_number": "32475498",
+            "duration": "00:01:39",
+            "port": "5/0",
+            "b_channel": 1,
+            "call_reference": "20164"
+          },
+          "904": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "32038511",
+            "called_number": "32472111",
+            "duration": "00:03:32",
+            "port": "5/0",
+            "b_channel": 3,
+            "call_reference": "18372"
+          },
+          "901": {
+            "application": "Voice",
+            "call_type": "In",
+            "calling_number": "38719014",
+            "called_number": "027239024",
+            "duration": "00:03:50",
+            "port": "5/1",
+            "b_channel": 18,
+            "call_reference": "23786"
+          },
+          "876": {
+            "application": "Voice",
+            "call_type": "In",
+            "calling_number": "27730100",
+            "called_number": "089656580",
+            "duration": "00:06:36",
+            "port": "5/1",
+            "b_channel": 4,
+            "call_reference": "23784"
+          },
+          "926": {
+            "application": "Voice",
+            "call_type": "In",
+            "calling_number": "32472111",
+            "called_number": "32038300",
+            "duration": "00:01:42",
+            "port": "5/1",
+            "b_channel": 13,
+            "call_reference": "23787"
+          },
+          "799": {
+            "application": "Voice",
+            "call_type": "In",
+            "calling_number": "32473113",
+            "called_number": "0472246687",
+            "duration": "00:11:57",
+            "port": "5/1",
+            "b_channel": 15,
+            "call_reference": "23780"
+          },
+          "928": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "67411600",
+            "called_number": "38719001",
+            "duration": "00:01:38",
+            "port": "5/1",
+            "b_channel": 14,
+            "call_reference": "27314"
+          },
+          "900": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "479583380",
+            "called_number": "38719014",
+            "duration": "00:03:50",
+            "port": "5/1",
+            "b_channel": 17,
+            "call_reference": "25266"
+          },
+          "952": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "36586363",
+            "called_number": "32472921",
+            "duration": "00:00:19",
+            "port": "5/1",
+            "b_channel": 3,
+            "call_reference": "28338"
+          },
+          "331": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "489903858",
+            "called_number": "38719004",
+            "duration": "19:27:12",
+            "port": "5/1",
+            "b_channel": 6,
+            "call_reference": "13189"
+          },
+          "924": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "474478482",
+            "called_number": "32475500",
+            "duration": "00:01:50",
+            "port": "5/1",
+            "b_channel": 12,
+            "call_reference": "27058"
+          },
+          "921": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "35002121",
+            "called_number": "32472111",
+            "duration": "00:01:54",
+            "port": "5/1",
+            "b_channel": 11,
+            "call_reference": "26802"
+          },
+          "918": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "488266068",
+            "called_number": "32472334",
+            "duration": "00:02:01",
+            "port": "5/1",
+            "b_channel": 9,
+            "call_reference": "26546"
+          },
+          "881": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "36900190",
+            "called_number": "32475200",
+            "duration": "00:06:15",
+            "port": "5/1",
+            "b_channel": 7,
+            "call_reference": "23986"
+          },
+          "937": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "474301373",
+            "called_number": "32472921",
+            "duration": "00:00:56",
+            "port": "5/1",
+            "b_channel": 5,
+            "call_reference": "27826"
+          },
+          "888": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "22693377",
+            "called_number": "32472616",
+            "duration": "00:05:31",
+            "port": "5/1",
+            "b_channel": 10,
+            "call_reference": "24498"
+          },
+          "949": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "14828220",
+            "called_number": "32472243",
+            "duration": "00:00:31",
+            "port": "5/1",
+            "b_channel": 2,
+            "call_reference": "28082"
+          },
+          "332": {
+            "application": "Voice",
+            "call_type": "In",
+            "calling_number": "38719004",
+            "called_number": "027239004",
+            "duration": "19:27:12",
+            "port": "5/3",
+            "b_channel": 12,
+            "call_reference": "22164"
+          },
+          "944": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "53662430",
+            "called_number": "32475260",
+            "duration": "00:00:50",
+            "port": "5/3",
+            "b_channel": 18,
+            "call_reference": "14788"
+          },
+          "922": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "37705742",
+            "called_number": "32472111",
+            "duration": "00:01:54",
+            "port": "5/3",
+            "b_channel": 14,
+            "call_reference": "12996"
+          },
+          "941": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "92352220",
+            "called_number": "32475500",
+            "duration": "00:00:50",
+            "port": "5/3",
+            "b_channel": 17,
+            "call_reference": "14532"
+          },
+          "892": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "494722995",
+            "called_number": "32472906",
+            "duration": "00:04:39",
+            "port": "5/3",
+            "b_channel": 20,
+            "call_reference": "10948"
+          },
+          "929": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "32038511",
+            "called_number": "32474650",
+            "duration": "00:01:37",
+            "port": "5/3",
+            "b_channel": 13,
+            "call_reference": "13508"
+          },
+          "938": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "34402102",
+            "called_number": "32475562",
+            "duration": "00:00:55",
+            "port": "5/3",
+            "b_channel": 15,
+            "call_reference": "14276"
+          },
+          "953": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "27344360",
+            "called_number": "32472705",
+            "duration": "00:00:17",
+            "port": "5/3",
+            "b_channel": 11,
+            "call_reference": "15556"
+          },
+          "935": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "11648572",
+            "called_number": "32474606",
+            "duration": "00:01:14",
+            "port": "5/3",
+            "b_channel": 5,
+            "call_reference": "14020"
+          },
+          "950": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "22693377",
+            "called_number": "32475578",
+            "duration": "00:00:27",
+            "port": "5/3",
+            "b_channel": 8,
+            "call_reference": "15300"
+          },
+          "283": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "499353710",
+            "called_number": "38719004",
+            "duration": "19:33:37",
+            "port": "5/3",
+            "b_channel": 4,
+            "call_reference": "18067"
+          },
+          "925": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "25241614",
+            "called_number": "32472111",
+            "duration": "00:01:44",
+            "port": "5/3",
+            "b_channel": 3,
+            "call_reference": "13252"
+          },
+          "864": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "32869211",
+            "called_number": "32472714",
+            "duration": "00:07:43",
+            "port": "5/3",
+            "b_channel": 7,
+            "call_reference": "8900"
+          },
+          "932": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "14828220",
+            "called_number": "32475260",
+            "duration": "00:01:29",
+            "port": "5/3",
+            "b_channel": 10,
+            "call_reference": "13764"
+          },
+          "916": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "495583389",
+            "called_number": "32475500",
+            "duration": "00:02:07",
+            "port": "5/3",
+            "b_channel": 6,
+            "call_reference": "12484"
+          },
+          "947": {
+            "application": "Voice",
+            "call_type": "Out",
+            "calling_number": "33543653",
+            "called_number": "32475464",
+            "duration": "00:00:43",
+            "port": "5/3",
+            "b_channel": 2,
+            "call_reference": "15044"
+          }
+        }
+      }
+    }
+  ]
+}

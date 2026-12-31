@@ -1,0 +1,111 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show tacacs",
+  "schema": {
+    "name": "ShowTacacsResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "TACACS+ server address.",
+          "value": {
+            "name": "Server",
+            "fields": {
+              "port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sockets_open": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sockets_closed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sockets_aborted": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sockets_error": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sockets_timeout": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "connect_fails": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "TACACS+ socket and packet counters by server (oneos6)",
+      "input": " TACACS+ SERVER Statistics\n--------------------------\n  Tacacs+ Server  Address     : 1.1.1.1\n  Server port                 : 49\n  Number of sockets open      : 73\n  Number of sockets closed    : 73\n  Number of sockets aborted   : 0\n  Number of sockets error     : 8\n  Number of sockets timeout   : 0\n  Number of connect fails     : 40\n  Number of packets sent      : 55\n  Number of packets received  : 70\n\n  Tacacs+ Server  Address     : 2.2.2.2\n  Server port                 : 49\n  Number of sockets open      : 88\n  Number of sockets closed    : 88\n  Number of sockets aborted   : 0\n  Number of sockets error     : 3\n  Number of sockets timeout   : 0\n  Number of connect fails     : 0\n  Number of packets sent      : 88\n  Number of packets received  : 97\n\n  Tacacs+ Server  Address     : 3.3.3.3\n  Server port                 : 49\n  Number of sockets open      : 38\n  Number of sockets closed    : 38\n  Number of sockets aborted   : 0\n  Number of sockets error     : 0\n  Number of sockets timeout   : 0\n  Number of connect fails     : 0\n  Number of packets sent      : 38\n  Number of packets received  : 38\n",
+      "expected": {
+        "servers": {
+          "1.1.1.1": {
+            "port": 49,
+            "sockets_open": 73,
+            "sockets_closed": 73,
+            "sockets_aborted": 0,
+            "sockets_error": 8,
+            "sockets_timeout": 0,
+            "connect_fails": 40,
+            "packets_sent": 55,
+            "packets_received": 70
+          },
+          "2.2.2.2": {
+            "port": 49,
+            "sockets_open": 88,
+            "sockets_closed": 88,
+            "sockets_aborted": 0,
+            "sockets_error": 3,
+            "sockets_timeout": 0,
+            "connect_fails": 0,
+            "packets_sent": 88,
+            "packets_received": 97
+          },
+          "3.3.3.3": {
+            "port": 49,
+            "sockets_open": 38,
+            "sockets_closed": 38,
+            "sockets_aborted": 0,
+            "sockets_error": 0,
+            "sockets_timeout": 0,
+            "connect_fails": 0,
+            "packets_sent": 38,
+            "packets_received": 38
+          }
+        }
+      }
+    }
+  ]
+}

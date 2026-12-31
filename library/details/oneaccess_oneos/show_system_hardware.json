@@ -1,0 +1,289 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show system hardware",
+  "schema": {
+    "name": "ShowSystemHardwareResult",
+    "fields": {
+      "device": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cpu": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "frequencies_mhz": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Clock name.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "ddr_data_rate_mt_per_second": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "secure_boot_protection": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "installed": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "dsp": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "memory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Component or memory area label.",
+          "value": {
+            "name": "MemorySize",
+            "fields": {
+              "size_gib": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "size_mib": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "size_mo": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "annotation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "components": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Component or memory area label.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hardware description, clock frequencies, and installed options (lbb150)",
+      "input": " HARDWARE DESCRIPTION\n\n  Device   : LBB_150\n  CPU      : BCM63136 - ARMv7 Processor rev 1 (v7l)\n\n Core Freq : 1000MHz   DDR Freq : 800MHz (1600 MT/s data rate) \n Physical Ram size :   1GiB  \n Nand Flash size : 512MiB  \n\n\n Secure Boot protection : yes\n\n\n Local   : x Uplink : x Radio :      Usb :     \n\n Local   : GIGABIT ETHERNET + SFP ETHERNET + SWITCH ETHERNET / 4 ports\n Uplink  : AVDSL/1 Pair POTS \n Wlan 0 : BCM43602 - 2,4GHz - 3x3\n Wlan 1 : BCM4366 - 5GHz - 4x4\n",
+      "expected": {
+        "device": "LBB_150",
+        "cpu": "BCM63136 - ARMv7 Processor rev 1 (v7l)",
+        "frequencies_mhz": {
+          "Core": 1000,
+          "DDR": 800
+        },
+        "ddr_data_rate_mt_per_second": 1600,
+        "memory": {
+          "Physical Ram size": {
+            "size_gib": 1
+          },
+          "Nand Flash size": {
+            "size_mib": 512
+          }
+        },
+        "secure_boot_protection": true,
+        "installed": [
+          "Local",
+          "Uplink"
+        ],
+        "components": {
+          "Local": "GIGABIT ETHERNET + SFP ETHERNET + SWITCH ETHERNET / 4 ports",
+          "Uplink": "AVDSL/1 Pair POTS",
+          "Wlan 0": "BCM43602 - 2,4GHz - 3x3",
+          "Wlan 1": "BCM4366 - 5GHz - 4x4"
+        }
+      }
+    },
+    {
+      "name": "Hardware description, clock frequencies, and installed options (lbb320)",
+      "input": " HARDWARE DESCRIPTION\n\n  Device   : LBB_320\n  CPU      : Freescale P2020E - Security Engine\n\n Core Freq : 1200MHz   DDR Freq : 600MHz  \n Core Complex Bus Freq : 600MHz   Platform Freq : 600MHz  \n CPLD Index : 0x1   CPLD Version : 0x8  \n Physical Ram size : 2048Mo   OneOS Ram size : 2048Mo  \n Nand Flash size : 256Mo  \n Ram disk :   1Mo   Flash disk : 246Mo  \n\n Local : x Uplink :      ISDN :      Radio :      Usb0 :      Usb1 :     \n\n Local  : SFP ETHERNET + GIGABIT ETHERNET + SWITCH ETHERNET / 4 ports \n Dsp    : 0\n Wlan   : VendorID (0x168c) / DeviceID (0x002e)\n",
+      "expected": {
+        "device": "LBB_320",
+        "cpu": "Freescale P2020E - Security Engine",
+        "frequencies_mhz": {
+          "Core": 1200,
+          "DDR": 600,
+          "Core Complex Bus": 600,
+          "Platform": 600
+        },
+        "components": {
+          "CPLD Index": "0x1",
+          "CPLD Version": "0x8",
+          "Local": "SFP ETHERNET + GIGABIT ETHERNET + SWITCH ETHERNET / 4 ports",
+          "Wlan": "VendorID (0x168c) / DeviceID (0x002e)"
+        },
+        "memory": {
+          "Physical Ram size": {
+            "size_mo": 2048
+          },
+          "OneOS Ram size": {
+            "size_mo": 2048
+          },
+          "Nand Flash size": {
+            "size_mo": 256
+          },
+          "Ram disk": {
+            "size_mo": 1
+          },
+          "Flash disk": {
+            "size_mo": 246
+          }
+        },
+        "installed": [
+          "Local"
+        ],
+        "dsp": 0
+      }
+    },
+    {
+      "name": "Hardware description, clock frequencies, and installed options (pbxplug103)",
+      "input": " HARDWARE DESCRIPTION\n\n  Device   : PBXPLUG_103\n  CPU      : BCM63136 - ARMv7 Processor rev 1 (v7l)\n\n Core Freq : 1000MHz  DDR Freq : 800MHz (1600 MT/s data rate) \n Physical Ram size :   1GiB  \n Nand Flash size : 512MiB  \n\n\n Secure Boot protection : yes\n\n\n Local   : x Uplink :      Radio :      Usb :     \n\n Local   : GIGABIT ETHERNET + SWITCH ETHERNET / 4 ports\n FPGA    : Version 0x0f Indice 0x0b\n M Ext   : PRI526\n FPGA Ext: Version 0x0f Indice 0x09\n Dsp     : 2\n PRI Ext : (5/0)\n BRI     : (5/1, 5/2)\n FXS     : (5/3, 5/4, 5/5, 5/6)\n",
+      "expected": {
+        "device": "PBXPLUG_103",
+        "cpu": "BCM63136 - ARMv7 Processor rev 1 (v7l)",
+        "frequencies_mhz": {
+          "Core": 1000,
+          "DDR": 800
+        },
+        "ddr_data_rate_mt_per_second": 1600,
+        "memory": {
+          "Physical Ram size": {
+            "size_gib": 1
+          },
+          "Nand Flash size": {
+            "size_mib": 512
+          }
+        },
+        "secure_boot_protection": true,
+        "installed": [
+          "Local"
+        ],
+        "components": {
+          "Local": "GIGABIT ETHERNET + SWITCH ETHERNET / 4 ports",
+          "FPGA": "Version 0x0f Indice 0x0b",
+          "M Ext": "PRI526",
+          "FPGA Ext": "Version 0x0f Indice 0x09",
+          "PRI Ext": "(5/0)",
+          "BRI": "(5/1, 5/2)",
+          "FXS": "(5/3, 5/4, 5/5, 5/6)"
+        },
+        "dsp": 2
+      }
+    },
+    {
+      "name": "Hardware description, clock frequencies, and installed options (pbxplug212)",
+      "input": " HARDWARE DESCRIPTION\n\n  Device   : PBXPLUG_212\n  CPU      : MPC8323 PowerQUICC II Pro\n\n Bus Freq : 131MHz   QE Freq : 196MHz   Core Freq : 327MHz EPLD Version : 0x1   EPLD Index : 0x1\n Ram size : 128Mo    Flash size :   2Mo   Extended Flash size : 256Mo\n Ram disk :   1Mo    Flash disk : 256Mo  (Extended)\n\n  Dsp0 : x     Dsp1 : x     TCXO  :     \n\n\n Local  : FAST ETHERNET \n Uplink : \n\n PRI    : (5/0-v2.2)\n BRI    :     (5/1:lifeline, 5/2)\n",
+      "expected": {
+        "device": "PBXPLUG_212",
+        "cpu": "MPC8323 PowerQUICC II Pro",
+        "frequencies_mhz": {
+          "Bus": 131,
+          "QE": 196,
+          "Core": 327
+        },
+        "components": {
+          "EPLD Version": "0x1",
+          "EPLD Index": "0x1",
+          "Local": "FAST ETHERNET",
+          "PRI": "(5/0-v2.2)",
+          "BRI": "(5/1:lifeline, 5/2)"
+        },
+        "memory": {
+          "Ram size": {
+            "size_mo": 128
+          },
+          "Flash size": {
+            "size_mo": 2
+          },
+          "Extended Flash size": {
+            "size_mo": 256
+          },
+          "Ram disk": {
+            "size_mo": 1
+          },
+          "Flash disk": {
+            "size_mo": 256,
+            "annotation": "Extended"
+          }
+        },
+        "installed": [
+          "Dsp0",
+          "Dsp1"
+        ]
+      }
+    },
+    {
+      "name": "Hardware description, clock frequencies, and installed options (pbxplug401)",
+      "input": " HARDWARE DESCRIPTION\n\n  Device   : PBXPLUG_401\n  CPU      : Freescale T1040E (1.1) - Security Engine - 8-port Ethernet switch\n\n Core Freq : 1400MHz   DDR Freq : 600MHz (1200 MT/s data rate) \n Core Complex Bus Freq : 600MHz   Platform Freq : 600MHz  \n FMAN Freq : 600MHz   QMAN Freq : 300MHz  \n CPLD Index : 1   CPLD Version : E0  \n FPGA Index : 1B  FPGA Version : 0  \n Physical Ram size :   2GiB \n Nand Flash size : 512MiB  \n\n\n Secure Boot protection : no\n\n\n Local   : x Uplink :      ISDN :      Radio :      Usb :     \n\n Local   : 2 x GIGABIT ETHERNET\n M Ext   : FXS904\n FPGA Ext: Version 0xf0 Indice 0x00\n Dsp     : 4\n PRI     : (5/0, 5/1, 5/2, 5/3)\n FXS Ext : (5/4, 5/5, 5/6, 5/7)\n",
+      "expected": {
+        "device": "PBXPLUG_401",
+        "cpu": "Freescale T1040E (1.1) - Security Engine - 8-port Ethernet switch",
+        "frequencies_mhz": {
+          "Core": 1400,
+          "DDR": 600,
+          "Core Complex Bus": 600,
+          "Platform": 600,
+          "FMAN": 600,
+          "QMAN": 300
+        },
+        "ddr_data_rate_mt_per_second": 1200,
+        "components": {
+          "CPLD Index": "1",
+          "CPLD Version": "E0",
+          "FPGA Index": "1B",
+          "FPGA Version": "0",
+          "Local": "2 x GIGABIT ETHERNET",
+          "M Ext": "FXS904",
+          "FPGA Ext": "Version 0xf0 Indice 0x00",
+          "PRI": "(5/0, 5/1, 5/2, 5/3)",
+          "FXS Ext": "(5/4, 5/5, 5/6, 5/7)"
+        },
+        "memory": {
+          "Physical Ram size": {
+            "size_gib": 2
+          },
+          "Nand Flash size": {
+            "size_mib": 512
+          }
+        },
+        "secure_boot_protection": false,
+        "installed": [
+          "Local"
+        ],
+        "dsp": 4
+      }
+    }
+  ]
+}

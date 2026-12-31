@@ -1,0 +1,107 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show voice mos",
+  "schema": {
+    "name": "ShowVoiceMosResult",
+    "fields": {
+      "periods": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Call quality reporting period.",
+          "value": {
+            "name": "Quality",
+            "fields": {
+              "calls": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_mos": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "minimum_mos": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "maximum_mos": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "average_erl": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_acom": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_loss_rate": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_jitter": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_max_delay": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_pdd": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Voice call quality by reporting period (plug401)",
+      "input": "     ------------------------- Call Quality -------------------------\n\n     ------------------------- Current hour -------------------------\n         Number of Call       : 1 \n         Average of MOS       : 4.35 \n         Minimum MOS          : 4.35 \n         Maximum MOS          : 4.35 \n         Average of ERL       : 19 \n         Average of ACOM      : 46 \n         Average of loss-rate : 0 \n         Average of jitter    : 0 \n         Average of Max delay : 262144 \n         Average Pdd          : 0 \n\n     ------------------------- Previous hour ------------------------\n         Number of Call       : 6 \n         Average of MOS       : 4.34 \n         Minimum MOS          : 4.33 \n         Maximum MOS          : 4.34 \n         Average of ERL       : 29 \n         Average of ACOM      : 57 \n         Average of loss-rate : 0 \n         Average of jitter    : 0 \n         Average of Max delay : 43691 \n         Average Pdd          : 0 \n\n     ----------------------------------------------------------------\n",
+      "expected": {
+        "periods": {
+          "Current hour": {
+            "calls": 1,
+            "average_mos": 4.35,
+            "minimum_mos": 4.35,
+            "maximum_mos": 4.35,
+            "average_erl": 19,
+            "average_acom": 46,
+            "average_loss_rate": 0,
+            "average_jitter": 0,
+            "average_max_delay": 262144,
+            "average_pdd": 0
+          },
+          "Previous hour": {
+            "calls": 6,
+            "average_mos": 4.34,
+            "minimum_mos": 4.33,
+            "maximum_mos": 4.34,
+            "average_erl": 29,
+            "average_acom": 57,
+            "average_loss_rate": 0,
+            "average_jitter": 0,
+            "average_max_delay": 43691,
+            "average_pdd": 0
+          }
+        }
+      }
+    }
+  ]
+}

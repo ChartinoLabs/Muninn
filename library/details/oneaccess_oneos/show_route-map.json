@@ -1,0 +1,109 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show route-map",
+  "schema": {
+    "name": "ShowRouteMapResult",
+    "fields": {
+      "route_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Route map name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Entry sequence number.",
+            "value": {
+              "name": "Entry",
+              "fields": {
+                "action": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "match_as_path": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "match_ip_prefix_list": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "set_origin": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "set_metric": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "set_local_preference": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "set_as_path_prepend": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Route map actions and clauses by sequence (oneos5)",
+      "input": "route-map BGP-MAP-OUT permit 10\n match as-path 102\n set origin igp\n set metric 50\nexit\nroute-map BGP_SECONDARY_OUT permit 10\n set as-path prepend 65000 65000 65000\n set origin       igp\n set local-preference 50\n set metric       100\nexit\nroute-map CONNECTED-BGP deny 5\n match ip address prefix-list DENY-BGP\nexit\nroute-map CONNECTED-BGP permit 10\n set origin       igp\n set local-preference 100\n set metric       50\nexit\n",
+      "expected": {
+        "route_maps": {
+          "BGP-MAP-OUT": {
+            "10": {
+              "match_as_path": "102",
+              "set_origin": "igp",
+              "set_metric": 50,
+              "action": "permit"
+            }
+          },
+          "BGP_SECONDARY_OUT": {
+            "10": {
+              "set_as_path_prepend": [
+                "65000",
+                "65000",
+                "65000"
+              ],
+              "set_origin": "igp",
+              "set_local_preference": 50,
+              "set_metric": 100,
+              "action": "permit"
+            }
+          },
+          "CONNECTED-BGP": {
+            "5": {
+              "match_ip_prefix_list": "DENY-BGP",
+              "action": "deny"
+            },
+            "10": {
+              "set_origin": "igp",
+              "set_local_preference": 100,
+              "set_metric": 50,
+              "action": "permit"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show reboot counters",
+  "schema": {
+    "name": "ShowRebootCountersResult",
+    "fields": {
+      "device": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "last_reboot_cause": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Reboot counter label.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "software_reboots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Reboot counter label.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "spurious_power_failures": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Reboot cause and counters by reason (oneos5)",
+      "input": "\nReboot status for device MB420SAVad0UFPE0BNW S/N T1703006230033175\n\nLast Reboot Cause : Power Fail detection\n\nReboot Counters :\nReboot on hardware reset                         : 0\nPower Fail detection                             : 33\nTotal Software Requested Reboots                 : 21\n  System defense - reboot after crash            : 4\n  Administrator requested reboot                 : 15\n  Administrator requested delayed reboot         : 2\n\nSince startup, spurious Power Fail has occured 0 time(s)\n",
+      "expected": {
+        "device": "MB420SAVad0UFPE0BNW",
+        "serial_number": "T1703006230033175",
+        "last_reboot_cause": "Power Fail detection",
+        "counters": {
+          "Reboot on hardware reset": 0,
+          "Power Fail detection": 33,
+          "Total Software Requested Reboots": 21
+        },
+        "software_reboots": {
+          "System defense - reboot after crash": 4,
+          "Administrator requested reboot": 15,
+          "Administrator requested delayed reboot": 2
+        },
+        "spurious_power_failures": 0
+      }
+    },
+    {
+      "name": "Reboot cause and counters by reason (plug212)",
+      "input": "\nReboot status for device MBPBX30NT2BLUZ S/N T1938004830030157\n\nLast Reboot Cause : Unknown reboot cause / Power On Reset (Power Fail or External Watchdog)\n\nReboot Counters :\nReboot on hardware reset                         : 6\nTotal Software Requested Reboots                 : 41\n  System defense - reboot after crash            : 18\n  Administrator requested reboot                 : 16\n  Administrator requested delayed reboot         : 7\n\nSince startup, spurious Power Fail has occured 0 time(s)\n",
+      "expected": {
+        "device": "MBPBX30NT2BLUZ",
+        "serial_number": "T1938004830030157",
+        "last_reboot_cause": "Unknown reboot cause / Power On Reset (Power Fail or External Watchdog)",
+        "counters": {
+          "Reboot on hardware reset": 6,
+          "Total Software Requested Reboots": 41
+        },
+        "software_reboots": {
+          "System defense - reboot after crash": 18,
+          "Administrator requested reboot": 16,
+          "Administrator requested delayed reboot": 7
+        },
+        "spurious_power_failures": 0
+      }
+    },
+    {
+      "name": "Reboot cause and counters by reason (plug401)",
+      "input": "\nReboot status for device PBXPLUG_401 S/N T1817008168000443\n\nLast Reboot Cause : Generic software reboot request\n\nReboot Counters :\nReboot on hardware reset                         : 0\nPower Fail detection                             : 6\nTotal Software Requested Reboots                 : 83\n  Generic software reboot request                : 59\n  System defense - reboot after crash            : 5\n  Administrator requested reboot                 : 16\n  Administrator requested delayed reboot         : 3\n",
+      "expected": {
+        "device": "PBXPLUG_401",
+        "serial_number": "T1817008168000443",
+        "last_reboot_cause": "Generic software reboot request",
+        "counters": {
+          "Reboot on hardware reset": 0,
+          "Power Fail detection": 6,
+          "Total Software Requested Reboots": 83
+        },
+        "software_reboots": {
+          "Generic software reboot request": 59,
+          "System defense - reboot after crash": 5,
+          "Administrator requested reboot": 16,
+          "Administrator requested delayed reboot": 3
+        }
+      }
+    }
+  ]
+}

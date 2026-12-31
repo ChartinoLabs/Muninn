@@ -1,0 +1,120 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show vrrp interface",
+  "schema": {
+    "name": "ShowVrrpInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VRRP group number.",
+            "value": {
+              "name": "Group",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "version": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "virtual_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "netmask": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "address_flag": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "virtual_mac": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "advertisement_interval_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "preemption": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "min_delay_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "master_router": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "master_location": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "master_priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VRRP groups by interface (lbb4g)",
+      "input": "GigabitEthernet 0/0 - Group 1\n  State is backup\n  Version 2\n  Virtual IP address 192.168.140.1, Netmask 255.255.255.0 (0)\n  Virtual MAC address is 00:00:5e:00:01:01\n  Advertisement interval is 5 sec\n  Preemption is enabled, min delay is 15 sec\n  Priority 100\n  Master router is 192.168.140.2 (remote), priority is 105\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet 0/0": {
+            "1": {
+              "state": "backup",
+              "version": 2,
+              "virtual_ip": "192.168.140.1",
+              "netmask": "255.255.255.0",
+              "address_flag": 0,
+              "virtual_mac": "00:00:5e:00:01:01",
+              "advertisement_interval_seconds": 5,
+              "preemption": "enabled",
+              "min_delay_seconds": 15,
+              "priority": 100,
+              "master_router": "192.168.140.2",
+              "master_location": "remote",
+              "master_priority": 105
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show voice voice-port all",
+  "schema": {
+    "name": "ShowVoiceVoicePortAllResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Voice port number.",
+          "value": {
+            "name": "VoicePort",
+            "fields": {
+              "lp": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sense": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "if_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vp_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Voice ports and logical port state (plug103)",
+      "input": "\tport :  0   lp :  0   sense : PRI         if-state : noShutdown  (vp-state : noShutdown)               \n\tport :  1   lp :  0   sense : BRI         if-state : Shutdown    (vp-state : noShutdown)               \n\tport :  2   lp :  1   sense : BRI         if-state : Shutdown    (vp-state : noShutdown)               \n\tport :  3   lp :  0   sense : POTS [FXS]  vp-state : noShutdown               \n\tport :  4   lp :  1   sense : POTS [FXS]  vp-state : noShutdown               \n\tport :  5   lp :  2   sense : POTS [FXS]  vp-state : noShutdown               \n\tport :  6   lp :  3   sense : POTS [FXS]  vp-state : noShutdown               \n",
+      "expected": {
+        "ports": {
+          "0": {
+            "lp": 0,
+            "sense": "PRI",
+            "if_state": "noShutdown",
+            "vp_state": "noShutdown"
+          },
+          "1": {
+            "lp": 0,
+            "sense": "BRI",
+            "if_state": "Shutdown",
+            "vp_state": "noShutdown"
+          },
+          "2": {
+            "lp": 1,
+            "sense": "BRI",
+            "if_state": "Shutdown",
+            "vp_state": "noShutdown"
+          },
+          "3": {
+            "lp": 0,
+            "sense": "POTS [FXS]",
+            "vp_state": "noShutdown"
+          },
+          "4": {
+            "lp": 1,
+            "sense": "POTS [FXS]",
+            "vp_state": "noShutdown"
+          },
+          "5": {
+            "lp": 2,
+            "sense": "POTS [FXS]",
+            "vp_state": "noShutdown"
+          },
+          "6": {
+            "lp": 3,
+            "sense": "POTS [FXS]",
+            "vp_state": "noShutdown"
+          }
+        }
+      }
+    }
+  ]
+}

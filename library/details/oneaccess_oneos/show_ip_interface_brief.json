@@ -1,0 +1,317 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show ip interface brief",
+  "schema": {
+    "name": "ShowIpInterfaceBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ok": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IP address and status by interface (oneos5)",
+      "input": "Interface              IP-Address      OK? Status                Protocol Description         \nGigabitEthernet 0/0       <unassigned>    YES up                    up      *** PBXPLUG 212 - BACKUP TEST - 94.105.1.119 ***\nGigabitEthernet 0/1       <unassigned>    YES up                    up      *** PBXPLUG 401 - BACKUP TEST - 94.105.34.2 ***\nGigabitEthernet 0/2       <unassigned>    YES up                    down    *IPERF*\nGigabitEthernet 0/3       <unassigned>    YES up                    down    \nFastEthernet 1/0          <unassigned>    YES up                    up      *** WAN INTERFACE ***\nFastEthernet 1/0.1        192.168.1.2     YES up                    up      *** management A-modem (modem ip = 192.168.1.1) ***\nFastEthernet 1/0.10       <unassigned>    YES up                    up      *** VT096910 - GS20170330107 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503941 ***\nDialer 1                  94.105.163.30   YES up                    up      *** VT096910 - GS20170330107 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503941\nDialer 2                  <unassigned>    NO  administratively down down    *** VT108085 - GS20190640686 - CI - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 503899 ***\nDialer 3                  94.104.254.138  YES up                    up      *** DATA VDSL shared VLAN - GSID0004_MAIN - CI TEST - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 500000***\nLoopback 0                127.0.0.1       YES up                    up      \nLoopback 1                94.105.12.148   YES up                    up      *** VT096910 - GS20170330107 ***\nLoopback 777              94.107.245.249  YES up                    up      \nBvi 10                    192.168.10.1    YES up                    up      *** VT108085 - GS20190640686 - CI ACCESS ***\nBvi 100                   192.168.100.1   YES up                    up      *** TEST MAARTEN - BACKUP SCRIPT PBXPLUG ***\nBvi 200                   94.105.16.129   YES up                    down    *IPERF*\ndot11radio 0/0.1          <unassigned>    YES up                    up      \ndot11radio 0/0.2          <unassigned>    YES up                    up      \nNull 0                    <unassigned>    YES up                    up      \ndot11radio 0/0            <unassigned>    YES up                    up      \n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet 0/0": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** PBXPLUG 212 - BACKUP TEST - 94.105.1.119 ***"
+          },
+          "GigabitEthernet 0/1": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** PBXPLUG 401 - BACKUP TEST - 94.105.34.2 ***"
+          },
+          "GigabitEthernet 0/2": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down",
+            "description": "*IPERF*"
+          },
+          "GigabitEthernet 0/3": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down"
+          },
+          "FastEthernet 1/0": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** WAN INTERFACE ***"
+          },
+          "FastEthernet 1/0.1": {
+            "ip_address": "192.168.1.2",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** management A-modem (modem ip = 192.168.1.1) ***"
+          },
+          "FastEthernet 1/0.10": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** VT096910 - GS20170330107 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503941 ***"
+          },
+          "Dialer 1": {
+            "ip_address": "94.105.163.30",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** VT096910 - GS20170330107 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503941"
+          },
+          "Dialer 2": {
+            "ok": false,
+            "status": "administratively down",
+            "protocol": "down",
+            "description": "*** VT108085 - GS20190640686 - CI - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 503899 ***"
+          },
+          "Dialer 3": {
+            "ip_address": "94.104.254.138",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** DATA VDSL shared VLAN - GSID0004_MAIN - CI TEST - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 500000***"
+          },
+          "Loopback 0": {
+            "ip_address": "127.0.0.1",
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          },
+          "Loopback 1": {
+            "ip_address": "94.105.12.148",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** VT096910 - GS20170330107 ***"
+          },
+          "Loopback 777": {
+            "ip_address": "94.107.245.249",
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          },
+          "Bvi 10": {
+            "ip_address": "192.168.10.1",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** VT108085 - GS20190640686 - CI ACCESS ***"
+          },
+          "Bvi 100": {
+            "ip_address": "192.168.100.1",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** TEST MAARTEN - BACKUP SCRIPT PBXPLUG ***"
+          },
+          "Bvi 200": {
+            "ip_address": "94.105.16.129",
+            "ok": true,
+            "status": "up",
+            "protocol": "down",
+            "description": "*IPERF*"
+          },
+          "dot11radio 0/0.1": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          },
+          "dot11radio 0/0.2": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          },
+          "Null 0": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          },
+          "dot11radio 0/0": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          }
+        }
+      }
+    },
+    {
+      "name": "IP address and status by interface (oneos6)",
+      "input": "Interface                  IP-Address       OK?  Status                 Protocol Description         \nGigabitEthernet 0/0        94.107.208.169   Yes  up                     down     *** LAN INTERFACE ***\nGigabitEthernet 0/1        20.20.20.1       Yes  up                     up       *** LAB_C891F - GigabitEthernet0 ***\nGigabitEthernet 0/2        <unassigned>     Yes  up                     down                         \nGigabitEthernet 0/3        10.100.1.254     Yes  up                     up       TO LBB156           \nGigabitEthernet 1/0        <unassigned>     Yes  up                     down     *** WAN INTERFACE ***\nGigabitEthernet 1/0.1      <unassigned>     Yes  up                     down                         \nGigabitEthernet 1/0.10     <unassigned>     No   administratively down  down                         \nGigabitEthernet 1/0.200    <unassigned>     Yes  up                     down     * VT108085 -  - GS20190640686 - CORPORATE INTERNET - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 503899 *\nGigabitEthernet 1/0.300    <unassigned>     No   administratively down  down     * VT096908 - - GS20170330105 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503210 *\nBvi 300                    94.107.224.226   Yes  up                     down                         \nVirtual-Ethernet 1         10.94.50.22      Yes  up                     up       * Mobile access 4G  - UNTRUST - CORPORATE INTERNET - 4G *\nNull 0                     <unassigned>     Yes  up                     up       Null 0              \nLoopback 0                 <unassigned>     Yes  up                     up                           \nLoopback 1                 94.105.9.192     Yes  up                     up                           \nLoopback 21                192.4.21.238     Yes  up                     up       *** Mobile access 4G - BGP PEER LOOPBACK ANT ***\nLoopback 91                192.4.91.238     Yes  up                     up       *** Mobile access 4G - BGP PEER LOOPBACK NOS ***\nTunnel 21                  94.105.9.192     Yes  up                     up       GRE tunnel to ANT-IPSEC-02 - NO IPSEC\nTunnel 91                  94.105.9.192     Yes  up                     up       GRE tunnel to NOS-IPSEC-02\nDialer 1                   <unassigned>     Yes  up                     down     * VT108085 -  - GS20190640686 - CORPORATE INTERNET - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 503899 *\nDialer 3                   <unassigned>     No   administratively down  down     * VT096908 - - GS20170330105 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503210 *\nDialer 32                  <unassigned>     Yes  up                     down                         \n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet 0/0": {
+            "ip_address": "94.107.208.169",
+            "ok": true,
+            "status": "up",
+            "protocol": "down",
+            "description": "*** LAN INTERFACE ***"
+          },
+          "GigabitEthernet 0/1": {
+            "ip_address": "20.20.20.1",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** LAB_C891F - GigabitEthernet0 ***"
+          },
+          "GigabitEthernet 0/2": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down"
+          },
+          "GigabitEthernet 0/3": {
+            "ip_address": "10.100.1.254",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "TO LBB156"
+          },
+          "GigabitEthernet 1/0": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down",
+            "description": "*** WAN INTERFACE ***"
+          },
+          "GigabitEthernet 1/0.1": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down"
+          },
+          "GigabitEthernet 1/0.10": {
+            "ok": false,
+            "status": "administratively down",
+            "protocol": "down"
+          },
+          "GigabitEthernet 1/0.200": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down",
+            "description": "* VT108085 -  - GS20190640686 - CORPORATE INTERNET - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 503899 *"
+          },
+          "GigabitEthernet 1/0.300": {
+            "ok": false,
+            "status": "administratively down",
+            "protocol": "down",
+            "description": "* VT096908 - - GS20170330105 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503210 *"
+          },
+          "Bvi 300": {
+            "ip_address": "94.107.224.226",
+            "ok": true,
+            "status": "up",
+            "protocol": "down"
+          },
+          "Virtual-Ethernet 1": {
+            "ip_address": "10.94.50.22",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "* Mobile access 4G  - UNTRUST - CORPORATE INTERNET - 4G *"
+          },
+          "Null 0": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "Null 0"
+          },
+          "Loopback 0": {
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          },
+          "Loopback 1": {
+            "ip_address": "94.105.9.192",
+            "ok": true,
+            "status": "up",
+            "protocol": "up"
+          },
+          "Loopback 21": {
+            "ip_address": "192.4.21.238",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** Mobile access 4G - BGP PEER LOOPBACK ANT ***"
+          },
+          "Loopback 91": {
+            "ip_address": "192.4.91.238",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "*** Mobile access 4G - BGP PEER LOOPBACK NOS ***"
+          },
+          "Tunnel 21": {
+            "ip_address": "94.105.9.192",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "GRE tunnel to ANT-IPSEC-02 - NO IPSEC"
+          },
+          "Tunnel 91": {
+            "ip_address": "94.105.9.192",
+            "ok": true,
+            "status": "up",
+            "protocol": "up",
+            "description": "GRE tunnel to NOS-IPSEC-02"
+          },
+          "Dialer 1": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down",
+            "description": "* VT108085 -  - GS20190640686 - CORPORATE INTERNET - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - LOOPBACK 503899 *"
+          },
+          "Dialer 3": {
+            "ok": false,
+            "status": "administratively down",
+            "protocol": "down",
+            "description": "* VT096908 - - GS20170330105 - IP-VPN - VDSL2 SHARED VLAN - NOS-EMLP-01/ANT-EMLP-01 - Loopback503210 *"
+          },
+          "Dialer 32": {
+            "ok": true,
+            "status": "up",
+            "protocol": "down"
+          }
+        }
+      }
+    }
+  ]
+}

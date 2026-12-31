@@ -1,0 +1,143 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show ip prefix-list",
+  "schema": {
+    "name": "ShowIpPrefixListResult",
+    "fields": {
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing protocol.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Prefix list name.",
+            "value": {
+              "name": "PrefixList",
+              "fields": {
+                "total_entries": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "entries": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Entry sequence number.",
+                    "value": {
+                      "name": "Rule",
+                      "fields": {
+                        "action": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "prefix": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "le": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Prefix lists by protocol, name, and sequence (oneos5)",
+      "input": "RIP: ip prefix-list DENY-BGP: 3 entries\n   Description: ** do not advertise to BGP neighbors **\n   seq 5 permit 192.4.21.0/24 le 32\n   seq 10 permit 192.4.91.0/24 le 32\n   seq 15 deny any\nOSPF: ip prefix-list DENY-BGP: 3 entries\n   Description: ** do not advertise to BGP neighbors **\n   seq 5 permit 192.4.21.0/24 le 32\n   seq 10 permit 192.4.91.0/24 le 32\n   seq 15 deny any\nBGP: ip prefix-list DENY-BGP: 3 entries\n   Description: ** do not advertise to BGP neighbors **\n   seq 5 permit 192.4.21.0/24 le 32\n   seq 10 permit 192.4.91.0/24 le 32\n   seq 15 deny any\n",
+      "expected": {
+        "protocols": {
+          "RIP": {
+            "DENY-BGP": {
+              "total_entries": 3,
+              "entries": {
+                "5": {
+                  "action": "permit",
+                  "prefix": "192.4.21.0/24",
+                  "le": 32
+                },
+                "10": {
+                  "action": "permit",
+                  "prefix": "192.4.91.0/24",
+                  "le": 32
+                },
+                "15": {
+                  "action": "deny",
+                  "prefix": "any"
+                }
+              },
+              "description": "** do not advertise to BGP neighbors **"
+            }
+          },
+          "OSPF": {
+            "DENY-BGP": {
+              "total_entries": 3,
+              "entries": {
+                "5": {
+                  "action": "permit",
+                  "prefix": "192.4.21.0/24",
+                  "le": 32
+                },
+                "10": {
+                  "action": "permit",
+                  "prefix": "192.4.91.0/24",
+                  "le": 32
+                },
+                "15": {
+                  "action": "deny",
+                  "prefix": "any"
+                }
+              },
+              "description": "** do not advertise to BGP neighbors **"
+            }
+          },
+          "BGP": {
+            "DENY-BGP": {
+              "total_entries": 3,
+              "entries": {
+                "5": {
+                  "action": "permit",
+                  "prefix": "192.4.21.0/24",
+                  "le": 32
+                },
+                "10": {
+                  "action": "permit",
+                  "prefix": "192.4.91.0/24",
+                  "le": 32
+                },
+                "15": {
+                  "action": "deny",
+                  "prefix": "any"
+                }
+              },
+              "description": "** do not advertise to BGP neighbors **"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

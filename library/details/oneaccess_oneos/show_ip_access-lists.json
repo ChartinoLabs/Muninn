@@ -1,0 +1,588 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show ip access-lists",
+  "schema": {
+    "name": "ShowIpAccessListsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Traffic direction.",
+            "value": "str"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IP access list name.",
+          "value": {
+            "name": "AccessList",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "entries": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Entry sequence number.",
+                  "value": {
+                    "name": "Rule",
+                    "fields": {
+                      "action": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol_number": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "source": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "source_wildcard": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination_wildcard": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "operator": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination_port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "log": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "rules": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "ref",
+                    "name": "Rule"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface bindings and numbered or ordered IP filter rules (oneos5)",
+      "input": "interface Bvi 20, inbound IP access list GUEST_WIFI_IN\n\nIP access list extended GRE-Tunnel21\npermit gre host 10.94.55.207 host 94.105.25.2 log (0 matches)\n\nIP access list extended GRE-Tunnel11\npermit gre host 10.94.55.207 host 94.105.25.9 log (0 matches)\n\nIP access list extended GUEST_WIFI_IN\ndeny any 10.0.0.0 0.255.255.255 (0 matches)\ndeny any 172.16.0.0 0.15.255.255 (0 matches)\ndeny any 192.168.0.0 0.0.255.255 (0 matches)\npermit any any (5164438 matches)\n\nIP access list standard 52\npermit 91.208.220.0 0.0.0.255 any (4519825 matches)\n\nIP access list extended MANAGEMENT_IN\npermit tcp 91.208.220.0 0.0.0.255 any eq ssh (2896 matches)\npermit tcp 91.208.220.0 0.0.0.255 any eq telnet (0 matches)\npermit tcp 94.104.18.0 0.0.1.255 any eq ssh (0 matches)\npermit tcp 94.104.18.0 0.0.1.255 any eq telnet (0 matches)\npermit tcp 192.4.21.0 0.0.0.255 any eq ssh (0 matches)\npermit tcp 192.4.21.0 0.0.0.255 any eq telnet (0 matches)\npermit tcp 192.4.91.0 0.0.0.255 any eq ssh (0 matches)\npermit tcp 192.4.91.0 0.0.0.255 any eq telnet (0 matches)\npermit tcp host 10.0.96.16 10.110.0.0 0.0.255.255 eq telnet (0 matches)\npermit tcp 192.0.2.0 0.0.0.255 any eq ssh (0 matches)\npermit tcp 192.0.2.0 0.0.0.255 any eq telnet (0 matches)\ndeny any any (0 matches)\n\nFor info on ACLs used by IPSEC, please refer to show crypto acl [detail <name>] command. \n",
+      "expected": {
+        "access_lists": {
+          "GRE-Tunnel21": {
+            "type": "extended",
+            "rules": [
+              {
+                "action": "permit",
+                "protocol": "gre",
+                "source": "host 10.94.55.207",
+                "destination": "host 94.105.25.2",
+                "log": true,
+                "matches": 0
+              }
+            ]
+          },
+          "GRE-Tunnel11": {
+            "type": "extended",
+            "rules": [
+              {
+                "action": "permit",
+                "protocol": "gre",
+                "source": "host 10.94.55.207",
+                "destination": "host 94.105.25.9",
+                "log": true,
+                "matches": 0
+              }
+            ]
+          },
+          "GUEST_WIFI_IN": {
+            "type": "extended",
+            "rules": [
+              {
+                "action": "deny",
+                "source": "any",
+                "destination": "10.0.0.0",
+                "destination_wildcard": "0.255.255.255",
+                "matches": 0
+              },
+              {
+                "action": "deny",
+                "source": "any",
+                "destination": "172.16.0.0",
+                "destination_wildcard": "0.15.255.255",
+                "matches": 0
+              },
+              {
+                "action": "deny",
+                "source": "any",
+                "destination": "192.168.0.0",
+                "destination_wildcard": "0.0.255.255",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "source": "any",
+                "destination": "any",
+                "matches": 5164438
+              }
+            ]
+          },
+          "52": {
+            "type": "standard",
+            "rules": [
+              {
+                "action": "permit",
+                "source": "91.208.220.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "matches": 4519825
+              }
+            ]
+          },
+          "MANAGEMENT_IN": {
+            "type": "extended",
+            "rules": [
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "91.208.220.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "ssh",
+                "matches": 2896
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "91.208.220.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "telnet",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "94.104.18.0",
+                "source_wildcard": "0.0.1.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "ssh",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "94.104.18.0",
+                "source_wildcard": "0.0.1.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "telnet",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.21.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "ssh",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.21.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "telnet",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.91.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "ssh",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.91.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "telnet",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "host 10.0.96.16",
+                "destination": "10.110.0.0",
+                "destination_wildcard": "0.0.255.255",
+                "operator": "eq",
+                "destination_port": "telnet",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.0.2.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "ssh",
+                "matches": 0
+              },
+              {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.0.2.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "any",
+                "operator": "eq",
+                "destination_port": "telnet",
+                "matches": 0
+              },
+              {
+                "action": "deny",
+                "source": "any",
+                "destination": "any",
+                "matches": 0
+              }
+            ]
+          }
+        },
+        "interfaces": {
+          "Bvi 20": {
+            "inbound": "GUEST_WIFI_IN"
+          }
+        }
+      }
+    },
+    {
+      "name": "Interface bindings and numbered or ordered IP filter rules (oneos6)",
+      "input": "ip access-list standard 52\n 1 permit 91.208.220.0 0.0.0.255 (988908 matches)\n\nip access-list standard 5\n 1 permit 172.16.8.0 0.0.0.255 (0 matches)\n\nip access-list extended GRE-Tunnel21\n 1 permit ip 47 10.94.57.196 0.0.0.0 94.105.25.2 0.0.0.0 log (0 matches)\n\nip access-list extended GRE-Tunnel91\n 1 permit ip 47 10.94.57.196 0.0.0.0 94.105.25.9 0.0.0.0 log (0 matches)\n\nip access-list extended MANAGEMENT\n 1 permit ip 0.0.0.0 255.255.255.255 91.208.220.0 0.0.0.255 (1273326 matches)\n 2 permit ip 91.208.220.0 0.0.0.255 0.0.0.0 255.255.255.255 (0 matches)\n\nip access-list extended REAL-TIME\n\nip access-list extended PREMIUM\n\nip access-list extended GOLD\n\nip access-list extended SILVER\n\nip access-list extended BRONZE\n\nip access-list extended MANAGEMENT_IN\n 1 permit tcp 91.208.220.0 0.0.0.255 0.0.0.0 255.255.255.255 22 (1128 matches)\n 2 permit tcp 91.208.220.0 0.0.0.255 0.0.0.0 255.255.255.255 23 (0 matches)\n 3 permit tcp 94.104.18.0 0.0.1.255 0.0.0.0 255.255.255.255 22 (0 matches)\n 4 permit tcp 94.104.18.0 0.0.1.255 0.0.0.0 255.255.255.255 23 (0 matches)\n 5 permit tcp 94.105.225.124 0.0.0.3 0.0.0.0 255.255.255.255 22 (0 matches)\n 6 permit tcp 94.105.225.124 0.0.0.3 0.0.0.0 255.255.255.255 23 (0 matches)\n 7 permit tcp 192.4.21.0 0.0.0.255 0.0.0.0 255.255.255.255 22 (0 matches)\n 8 permit tcp 192.4.21.0 0.0.0.255 0.0.0.0 255.255.255.255 23 (0 matches)\n 9 permit tcp 192.4.91.0 0.0.0.255 0.0.0.0 255.255.255.255 22 (0 matches)\n 10 permit tcp 192.4.91.0 0.0.0.255 0.0.0.0 255.255.255.255 23 (0 matches)\n 11 permit tcp 10.0.96.16 0.0.0.0 10.110.0.0 0.0.255.255 23 (0 matches)\n 12 permit tcp 10.0.32.16 0.0.0.0 10.110.0.0 0.0.255.255 23 (0 matches)\n 13 permit tcp 192.0.2.0 0.0.0.255 0.0.0.0 255.255.255.255 22 (0 matches)\n 14 permit tcp 192.0.2.0 0.0.0.255 0.0.0.0 255.255.255.255 23 (0 matches)\n 15 deny ip 0.0.0.0 255.255.255.255 0.0.0.0 255.255.255.255 (0 matches)\n",
+      "expected": {
+        "access_lists": {
+          "52": {
+            "type": "standard",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "source": "91.208.220.0",
+                "source_wildcard": "0.0.0.255",
+                "matches": 988908
+              }
+            }
+          },
+          "5": {
+            "type": "standard",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "source": "172.16.8.0",
+                "source_wildcard": "0.0.0.255",
+                "matches": 0
+              }
+            }
+          },
+          "GRE-Tunnel21": {
+            "type": "extended",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "protocol": "ip",
+                "protocol_number": 47,
+                "source": "10.94.57.196",
+                "source_wildcard": "0.0.0.0",
+                "destination": "94.105.25.2",
+                "destination_wildcard": "0.0.0.0",
+                "log": true,
+                "matches": 0
+              }
+            }
+          },
+          "GRE-Tunnel91": {
+            "type": "extended",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "protocol": "ip",
+                "protocol_number": 47,
+                "source": "10.94.57.196",
+                "source_wildcard": "0.0.0.0",
+                "destination": "94.105.25.9",
+                "destination_wildcard": "0.0.0.0",
+                "log": true,
+                "matches": 0
+              }
+            }
+          },
+          "MANAGEMENT": {
+            "type": "extended",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "protocol": "ip",
+                "source": "0.0.0.0",
+                "source_wildcard": "255.255.255.255",
+                "destination": "91.208.220.0",
+                "destination_wildcard": "0.0.0.255",
+                "matches": 1273326
+              },
+              "2": {
+                "action": "permit",
+                "protocol": "ip",
+                "source": "91.208.220.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "matches": 0
+              }
+            }
+          },
+          "REAL-TIME": {
+            "type": "extended",
+            "entries": {}
+          },
+          "PREMIUM": {
+            "type": "extended",
+            "entries": {}
+          },
+          "GOLD": {
+            "type": "extended",
+            "entries": {}
+          },
+          "SILVER": {
+            "type": "extended",
+            "entries": {}
+          },
+          "BRONZE": {
+            "type": "extended",
+            "entries": {}
+          },
+          "MANAGEMENT_IN": {
+            "type": "extended",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "91.208.220.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "22",
+                "matches": 1128
+              },
+              "2": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "91.208.220.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "3": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "94.104.18.0",
+                "source_wildcard": "0.0.1.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "22",
+                "matches": 0
+              },
+              "4": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "94.104.18.0",
+                "source_wildcard": "0.0.1.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "5": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "94.105.225.124",
+                "source_wildcard": "0.0.0.3",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "22",
+                "matches": 0
+              },
+              "6": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "94.105.225.124",
+                "source_wildcard": "0.0.0.3",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "7": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.21.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "22",
+                "matches": 0
+              },
+              "8": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.21.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "9": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.91.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "22",
+                "matches": 0
+              },
+              "10": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.4.91.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "11": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "10.0.96.16",
+                "source_wildcard": "0.0.0.0",
+                "destination": "10.110.0.0",
+                "destination_wildcard": "0.0.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "12": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "10.0.32.16",
+                "source_wildcard": "0.0.0.0",
+                "destination": "10.110.0.0",
+                "destination_wildcard": "0.0.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "13": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.0.2.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "22",
+                "matches": 0
+              },
+              "14": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "192.0.2.0",
+                "source_wildcard": "0.0.0.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "destination_port": "23",
+                "matches": 0
+              },
+              "15": {
+                "action": "deny",
+                "protocol": "ip",
+                "source": "0.0.0.0",
+                "source_wildcard": "255.255.255.255",
+                "destination": "0.0.0.0",
+                "destination_wildcard": "255.255.255.255",
+                "matches": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

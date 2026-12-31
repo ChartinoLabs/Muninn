@@ -1,0 +1,225 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show cellular-radio context",
+  "schema": {
+    "name": "ShowCellularRadioContextResult",
+    "fields": {
+      "contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Cellular context number.",
+          "value": {
+            "name": "Context",
+            "fields": {
+              "cellular_controller": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "internal_context_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "usb_path": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cellular_profile": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_speed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_speed_max": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_speed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_speed_max": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "call_manager_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "data_bearer_technology": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "connections": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "Connection",
+                    "fields": {
+                      "address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "subnet": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "gateway": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "primary_dns": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "secondary_dns": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "packet_data_connection": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_call_end_reason": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "data_statistics": {
+                        "type": {
+                          "name": "Statistics",
+                          "fields": {
+                            "tx_packets": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rx_packets": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "tx_packet_errors": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rx_packet_errors": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "tx_packet_overflows": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rx_packet_overflows": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "tx_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rx_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cellular contexts with counters by address family (oneos6)",
+      "input": " Context 1\n =========\n\n  Cellular controller: 0\n  Internal context Id: 1\n  Interface          : Virtual-Ethernet 1, USB-Path: /sys/class/net/wwan0\n  Cellular profile   : 1\n\n  rxSpeed/max                    : 0/0\n  txSpeed/max                    : 0/0\n\n  Call manager state             : _connected\n  Mtu                            : 1500\n  Data bearer technology         : LTE\n\n  Ipv4 connection\n   Address                       : 101.194.59.47\n   Subnet                        : 255.255.255.224\n   Gateway                       : 101.194.59.48\n   Primary Dns                   : 2.2.2.90\n   Secondary Dns                 : 2.2.2.94\n   Packet data connection        : Connected\n   Last call end reason          : <not available>\n   Data statistics               : \n    Tx packets                   : 603031\n    Rx packets                   : 572105\n    Tx packet errors             : 0\n    Rx packet errors             : 0\n    Tx packet overflows          : 0\n    Rx packet overflows          : 0\n    Tx bytes                     : 83925324\n    Rx bytes                     : 87179616\n\n  Ipv6 connection\n   Address                       : <not available>\n   Gateway                       : <not available>\n   Primary Dns                   : <not available>\n   Secondary Dns                 : <not available>\n   Packet data connection        : <not available>\n   Last call end reason          : <not available>\n   Data statistics               : <not available>\n",
+      "expected": {
+        "contexts": {
+          "1": {
+            "cellular_controller": 0,
+            "internal_context_id": 1,
+            "interface": "Virtual-Ethernet 1",
+            "usb_path": "/sys/class/net/wwan0",
+            "cellular_profile": 1,
+            "rx_speed": 0,
+            "rx_speed_max": 0,
+            "tx_speed": 0,
+            "tx_speed_max": 0,
+            "call_manager_state": "_connected",
+            "mtu": 1500,
+            "data_bearer_technology": "LTE",
+            "connections": {
+              "Ipv4": {
+                "address": "101.194.59.47",
+                "subnet": "255.255.255.224",
+                "gateway": "101.194.59.48",
+                "primary_dns": "2.2.2.90",
+                "secondary_dns": "2.2.2.94",
+                "packet_data_connection": "Connected",
+                "data_statistics": {
+                  "tx_packets": 603031,
+                  "rx_packets": 572105,
+                  "tx_packet_errors": 0,
+                  "rx_packet_errors": 0,
+                  "tx_packet_overflows": 0,
+                  "rx_packet_overflows": 0,
+                  "tx_bytes": 83925324,
+                  "rx_bytes": 87179616
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

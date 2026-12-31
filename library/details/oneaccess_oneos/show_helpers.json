@@ -1,0 +1,96 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show helpers",
+  "schema": {
+    "name": "ShowHelpersResult",
+    "fields": {
+      "forward_protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Forwarded IP protocol.",
+          "value": {
+            "type": "list",
+            "items": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Helper",
+            "fields": {
+              "broadcasts_forwarded": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "helper_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Forwarded ports and helper addresses by interface (oneos5)",
+      "input": "ip forward-protocol udp 137\nip forward-protocol udp 138\nip forward-protocol udp 67\nip forward-protocol udp 68\nip forward-protocol udp 69\nip forward-protocol udp 37\nip forward-protocol udp 42\nip forward-protocol udp 49\nip forward-protocol udp 53\nBvi 1: 0 broadcasts forwarded\n  10.1.0.151  10.2.0.20  10.88.1.11\nBvi 2: 0 broadcasts forwarded\n  10.2.0.20  10.1.0.151  10.88.1.11\nBvi 3: 0 broadcasts forwarded\n  10.1.0.151  10.2.0.20  10.88.1.11\n",
+      "expected": {
+        "forward_protocols": {
+          "udp": [
+            137,
+            138,
+            67,
+            68,
+            69,
+            37,
+            42,
+            49,
+            53
+          ]
+        },
+        "interfaces": {
+          "Bvi 1": {
+            "broadcasts_forwarded": 0,
+            "helper_addresses": [
+              "10.1.0.151",
+              "10.2.0.20",
+              "10.88.1.11"
+            ]
+          },
+          "Bvi 2": {
+            "broadcasts_forwarded": 0,
+            "helper_addresses": [
+              "10.2.0.20",
+              "10.1.0.151",
+              "10.88.1.11"
+            ]
+          },
+          "Bvi 3": {
+            "broadcasts_forwarded": 0,
+            "helper_addresses": [
+              "10.1.0.151",
+              "10.2.0.20",
+              "10.88.1.11"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

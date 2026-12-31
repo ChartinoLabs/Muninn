@@ -1,0 +1,58 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show software-image",
+  "schema": {
+    "name": "ShowSoftwareImageResult",
+    "fields": {
+      "banks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Software bank name.",
+          "value": {
+            "name": "Image",
+            "fields": {
+              "software_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "creation_date": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "header_checksum": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Software version and checksum by bank",
+      "input": "--------------- Active bank ---------------\nSoftware version : OneOS-pCPE-ARM_pi1-6.8.4\nCreation date    : 2022-08-02 16:59:01\nHeader checksum  : 0x16368E60\n\n-------------- Alternate bank -------------\nSoftware version : OneOS-pCPE-ARM_pi1-6.6.1m3\nCreation date    : 2021-03-26 11:13:54\nHeader checksum  : 0x73ED8876\n",
+      "expected": {
+        "banks": {
+          "Active": {
+            "software_version": "OneOS-pCPE-ARM_pi1-6.8.4",
+            "creation_date": "2022-08-02 16:59:01",
+            "header_checksum": "0x16368E60"
+          },
+          "Alternate": {
+            "software_version": "OneOS-pCPE-ARM_pi1-6.6.1m3",
+            "creation_date": "2021-03-26 11:13:54",
+            "header_checksum": "0x73ED8876"
+          }
+        }
+      }
+    }
+  ]
+}

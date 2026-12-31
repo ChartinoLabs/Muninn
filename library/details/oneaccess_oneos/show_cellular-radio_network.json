@@ -1,0 +1,177 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show cellular-radio network",
+  "schema": {
+    "name": "ShowCellularRadioNetworkResult",
+    "fields": {
+      "operator": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "signal_strength": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_ec_io": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rssi_dbm": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rsrq_db": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rsrp_dbm": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "snr_db": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "radio_access_technology": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "circuit_switched_register_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "packet_switched_attach_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "statistics": {
+        "type": {
+          "name": "Statistics",
+          "fields": {
+            "loss_of_registration_resets": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "failed_initial_registration_resets": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hardware_resets": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unknown_resets": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "toggle_w_disable": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "details": {
+        "type": {
+          "name": "Details",
+          "fields": {
+            "lac": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "cell_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "tac": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "plmn": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Radio signal, registration, and reset statistics (oneos5)",
+      "input": " Current selected operator                            :  Dummy Provider\n Signal strength                                      :  Good\n Total Ec/Io                                          :  <not available>\n RSSI                                                 :  -58 dBm\n RSRQ                                                 :  -9 dB\n RSRP                                                 :  -91 dBm\n SNR                                                  :  23 dB\n Current radio access technology                      :  4G\n Circuit-switched register state                      :  Registered\n Packet-switched attach state                         :  Attached\n\nStatistics: \n Reset on loss of GPRS registration                   :  1\n Reset on failed initial registration                 :  0\n Hardware reset of modem                              :  0\n Unknown reset of modem                               :  505\n Toggle w_disable of modem                            :  0\n\nDetails: \n Location Area Code (LAC)                             :  <not available>\n Cell ID                                              :  18224898\n Tracking Area Code (TAC)                             :  18300\n Current Public Land Mobile Network (PLMN = MCC+MNC)  :  20610\n",
+      "expected": {
+        "operator": "Dummy Provider",
+        "signal_strength": "Good",
+        "rssi_dbm": -58,
+        "rsrq_db": -9,
+        "rsrp_dbm": -91,
+        "snr_db": 23,
+        "radio_access_technology": "4G",
+        "circuit_switched_register_state": "Registered",
+        "packet_switched_attach_state": "Attached",
+        "statistics": {
+          "loss_of_registration_resets": 1,
+          "failed_initial_registration_resets": 0,
+          "hardware_resets": 0,
+          "unknown_resets": 505,
+          "toggle_w_disable": 0
+        },
+        "details": {
+          "cell_id": "18224898",
+          "tac": "18300",
+          "plmn": "20610"
+        }
+      }
+    },
+    {
+      "name": "Radio signal, registration, and reset statistics (oneos6)",
+      "input": " Current selected operator                            : Dummy Provider\n Signal strength                                      : Good\n Total Ec/Io                                          : <not available>\n RSSI                                                 : -70 dBm\n RSRQ                                                 : -9 dB\n RSRP                                                 : -96 dBm\n SNR                                                  : 6 dB\n Current radio access technology                      : 4G\n Circuit-switched register state                      : Registered\n Packet-switched attach state                         : Attached\n\nStatistics:\n Reset on loss of registration                        : 0\n Reset on failed initial registration                 : 0\n Hardware reset of modem                              : 0\n Unknown reset of modem                               : 0\n\nDetails:\n Location Area Code (LAC)                             : <not available>\n Cell ID                                              : 18242055\n Tracking Area Code (TAC)                             : 20300\n Public Land Mobile Network (PLMN = MCC+MNC)          : 20610\n",
+      "expected": {
+        "operator": "Dummy Provider",
+        "signal_strength": "Good",
+        "rssi_dbm": -70,
+        "rsrq_db": -9,
+        "rsrp_dbm": -96,
+        "snr_db": 6,
+        "radio_access_technology": "4G",
+        "circuit_switched_register_state": "Registered",
+        "packet_switched_attach_state": "Attached",
+        "statistics": {
+          "loss_of_registration_resets": 0,
+          "failed_initial_registration_resets": 0,
+          "hardware_resets": 0,
+          "unknown_resets": 0
+        },
+        "details": {
+          "cell_id": "18242055",
+          "tac": "20300",
+          "plmn": "20610"
+        }
+      }
+    }
+  ]
+}

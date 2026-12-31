@@ -1,0 +1,256 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show voice sip-gateway",
+  "schema": {
+    "name": "ShowVoiceSipGatewayResult",
+    "fields": {
+      "gateway_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "oper_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sockets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Socket transport protocol.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Socket index.",
+            "value": "str"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "registration_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rtp_monitoring": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "registrars": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Registrar server and port.",
+          "value": {
+            "name": "Registrar",
+            "fields": {
+              "registered_endpoints": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_to_register": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "bandwidth_used_bps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cac_bps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bandwidth_unused_bps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bandwidth_threshold": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "max_bandwidth_exceeded": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lower_switching": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "registration_errors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sip_protocol_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "configured_sip_protocol_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_calls": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "released_by_rtp_monitoring": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "authentication_rejects": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dropped_packets": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "drop_reasons": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet drop reason.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SIP gateway registration, sockets, and call statistics (plug103)",
+      "input": "\tSip-Gateway statistics : \n\tGateway state\t\t\t\tup\n\tOperstatus\t\t\t\tup\n\tSIP-GW entity opened sockets:\n\t  UDP sockets:\n\t\tSockidx: 0, 1.2.3.4:5060\n\tRegistration state\t\t\tregistered\n\tRTP monitoring\t\t\t\tdisable\n\tNb Registered endpoints/Max to register/Registrar server:\n\t\t[1/1]\t\t\t\tblabla:5060\n\tBandwidth really used/CAC value/unused\t0 / 0/ 2147483647 bps \n\tThreshold of bandwidth to switch\tunused\n\tMax Bandwidth exceeded\t\t\t0\n\tNumber of lower switching\t\t0\n\tRegistration errors\t\t\t0\n\n\tCurrent sip-protocol-mode\t\tipv4  (config : ipv4)\n\tCurrent call\t\t\t\t0\n\tCalls released by rtp monitoring\t0\n\n\tAuthentication Rejects\t\t\t0\n\n\tDropped packets\t\t\t\t0\n\t\tdue to rate limitation\t\t0\n\t\tdue to memory limitation\t0\n\t\tdue to CPU limitation\t\t0\n\t\tdue to denied by acl\t\t0\n\t\tdue to unknown proxy\t\t0\n",
+      "expected": {
+        "gateway_state": "up",
+        "oper_status": "up",
+        "sockets": {
+          "UDP": {
+            "0": "1.2.3.4:5060"
+          }
+        },
+        "registration_state": "registered",
+        "rtp_monitoring": "disable",
+        "registrars": {
+          "blabla:5060": {
+            "registered_endpoints": 1,
+            "max_to_register": 1
+          }
+        },
+        "bandwidth_used_bps": 0,
+        "cac_bps": 0,
+        "bandwidth_unused_bps": 2147483647,
+        "bandwidth_threshold": "unused",
+        "max_bandwidth_exceeded": 0,
+        "lower_switching": 0,
+        "registration_errors": 0,
+        "sip_protocol_mode": "ipv4",
+        "configured_sip_protocol_mode": "ipv4",
+        "current_calls": 0,
+        "released_by_rtp_monitoring": 0,
+        "authentication_rejects": 0,
+        "dropped_packets": 0,
+        "drop_reasons": {
+          "rate limitation": 0,
+          "memory limitation": 0,
+          "CPU limitation": 0,
+          "denied by acl": 0,
+          "unknown proxy": 0
+        }
+      }
+    },
+    {
+      "name": "SIP gateway registration, sockets, and call statistics (plug212)",
+      "input": "\tSip-Gateway statistics : \n\tGateway state\t\t\t\tup\n\tOperstatus\t\t\t\tup\n\tRegistration state\t\t\tregistered\n\tRTP monitoring\t\t\t\tdisable\n\tNb Registered endpoints/Max to register/Registrar server:\n\t\t[1/1]\t\t\t\tsip.blabla.be:5060\n\tBandwidth really used/CAC value/unused\t0 / 0/ 2147483647 bps \n\tThreshold of bandwidth to switch\tunused\n\tMax Bandwidth exceeded\t\t\t0\n\tNumber of lower switching\t\t0\n\tRegistration errors\t\t\t0\n\n\tCurrent call\t\t\t\t0\n\tCalls released by rtp monitoring\t0\n\n\tAuthentication Rejects\t\t\t0\n\n\tDropped packets\t\t\t\t0\n\t\tdue to rate limitation\t\t0\n\t\tdue to memory limitation\t0\n\t\tdue to CPU limitation\t\t0\n\t\tdue to denied by acl\t\t0\n\t\tdue to unknown proxy\t\t0\n",
+      "expected": {
+        "gateway_state": "up",
+        "oper_status": "up",
+        "registration_state": "registered",
+        "rtp_monitoring": "disable",
+        "registrars": {
+          "sip.blabla.be:5060": {
+            "registered_endpoints": 1,
+            "max_to_register": 1
+          }
+        },
+        "bandwidth_used_bps": 0,
+        "cac_bps": 0,
+        "bandwidth_unused_bps": 2147483647,
+        "bandwidth_threshold": "unused",
+        "max_bandwidth_exceeded": 0,
+        "lower_switching": 0,
+        "registration_errors": 0,
+        "current_calls": 0,
+        "released_by_rtp_monitoring": 0,
+        "authentication_rejects": 0,
+        "dropped_packets": 0,
+        "drop_reasons": {
+          "rate limitation": 0,
+          "memory limitation": 0,
+          "CPU limitation": 0,
+          "denied by acl": 0,
+          "unknown proxy": 0
+        }
+      }
+    },
+    {
+      "name": "SIP gateway registration, sockets, and call statistics (plug401)",
+      "input": "\tSip-Gateway statistics : \n\tGateway state\t\t\t\tup\n\tOperstatus\t\t\t\tup\n\tRegistration state\t\t\tregistered\n\tRTP monitoring\t\t\t\tdisable\n\tNb Registered endpoints/Max to register/Registrar server:\n\t\t[1/1]\t\t\t\tsip.blabla.be:5060\n\tBandwidth really used/CAC value/unused\t0 / 0/ 2147483647 bps \n\tThreshold of bandwidth to switch\tunused\n\tMax Bandwidth exceeded\t\t\t0\n\tNumber of lower switching\t\t0\n\tRegistration errors\t\t\t0\n\n\tCurrent sip-protocol-mode\t\tipv4  (config : ipv4)\n\tCurrent call\t\t\t\t0\n\tCalls released by rtp monitoring\t0\n\n\tAuthentication Rejects\t\t\t0\n\n\tDropped packets\t\t\t\t0\n\t\tdue to rate limitation\t\t0\n\t\tdue to memory limitation\t0\n\t\tdue to CPU limitation\t\t0\n\t\tdue to denied by acl\t\t0\n\t\tdue to unknown proxy\t\t0\n",
+      "expected": {
+        "gateway_state": "up",
+        "oper_status": "up",
+        "registration_state": "registered",
+        "rtp_monitoring": "disable",
+        "registrars": {
+          "sip.blabla.be:5060": {
+            "registered_endpoints": 1,
+            "max_to_register": 1
+          }
+        },
+        "bandwidth_used_bps": 0,
+        "cac_bps": 0,
+        "bandwidth_unused_bps": 2147483647,
+        "bandwidth_threshold": "unused",
+        "max_bandwidth_exceeded": 0,
+        "lower_switching": 0,
+        "registration_errors": 0,
+        "sip_protocol_mode": "ipv4",
+        "configured_sip_protocol_mode": "ipv4",
+        "current_calls": 0,
+        "released_by_rtp_monitoring": 0,
+        "authentication_rejects": 0,
+        "dropped_packets": 0,
+        "drop_reasons": {
+          "rate limitation": 0,
+          "memory limitation": 0,
+          "CPU limitation": 0,
+          "denied by acl": 0,
+          "unknown proxy": 0
+        }
+      }
+    }
+  ]
+}

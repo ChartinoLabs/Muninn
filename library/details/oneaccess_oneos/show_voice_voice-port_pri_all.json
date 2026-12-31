@@ -1,0 +1,424 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show voice voice-port pri all",
+  "schema": {
+    "name": "ShowVoiceVoicePortPriAllResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "VoicePort",
+            "fields": {
+              "status": {
+                "type": {
+                  "name": "LineStatus",
+                  "fields": {
+                    "physical_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "protocol_descriptor": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "linecode": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "framing": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "config_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "loop_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "layer_1_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ais": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "los": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "rai": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ais_occurrences": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "los_occurrences": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rdi_occurrences": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rai_occurrences": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "layer_2_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ces": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tei": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_d_channel_frames": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rx_d_channel_frames": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "attached_voip_dial_peer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "voice_communications": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "channels_used": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "outgoing": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Call counter or cause label.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "incoming": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Call counter or cause label.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PRI port state, channels, and call counters (plug212)",
+      "input": "\tvoice port\t\t\t\t5/0\n\t\tphysical type\t\t\tE1\n\t\tprotocol descriptor\t\tE1_PRI\n\t\tconfig state\t\t\tup\n\t\tloop state\t\t\tdown \n\t\tframing\t\t\t\tMF\n\t\tlayer 1 status\t\t\tactivated\n\t\t Alarm Indication Signal (AIS)\tOFF\n\t\t Loss Off Signal (LOS)\t\tOFF\n\t\t Remote Alarm Indication (RAI)\tOFF\n\t\t pri AIS occurrence(s)\t\t0\n\t\t pri LOS occurrence(s)\t\t0\n\t\t pri RAI occurrence(s)\t\t0\n\t\tlayer 2 status\t\t\tactivated\n                                                 ces:  1 ,   0 , established\n\n\t\t pri Tx frames on D channel\t4466\n\t\t pri Rx frames on D channel\t4466\n\t\tattached voip dial peer\t\t0\n\t\tnumber of voice communication\t0\n\t\tChannel(s) used\t\t\t\n \n\t\tOutgoing calls\t\t\t\t0\n\t\tOutgoing calls failures\t\t\t0\n\t\t\tInsufficient pots-group resource\t0\n\t\t\tPhysical Interface down\t\t\t0\n\t\t\tCause Class 0 (normal event)\t\t0\n\t\t\tCause Class 1 (normal event)\t\t0\n\t\t\t\tNormal Cause (16)\t\t0\n\t\t\t\tUser busy (17)\t\t\t0\n\t\t\t\tNo answer (18)\t\t\t0\n\t\t\tCause Class 2 (unavailable resources)\t0\n\t\t\tCause Class 3 (unavailable service)\t0\n\t\t\tCause Class 4 (service not provided)\t0\n\t\t\tCause Class 5 (invalid message)\t\t0\n\t\t\tCause Class 6 (protocol error)\t\t0\n\t\t\tCause Class 7 (interworking)\t\t0\n \n\t\tIncoming calls\t\t\t\t0\n\t\tIncoming calls backup invoked\t\t0\n\t\tIncoming calls failures\t\t\t0\n\t\t\tRemote failure\t\t\t\t0\n\t\t\tUnknown number\t\t\t\t0\n\t\t\tDSP unavailable\t\t\t\t0\n\t\t\tNo VoIP resource available\t\t0\n\t\t\tNot specified\t\t\t\t0\n",
+      "expected": {
+        "ports": {
+          "5/0": {
+            "attached_voip_dial_peer": "0",
+            "voice_communications": 0,
+            "channels_used": [],
+            "outgoing": {
+              "Outgoing calls": 0,
+              "Outgoing calls failures": 0,
+              "Insufficient pots-group resource": 0,
+              "Physical Interface down": 0,
+              "Cause Class 0 (normal event)": 0,
+              "Cause Class 1 (normal event)": 0,
+              "Normal Cause (16)": 0,
+              "User busy (17)": 0,
+              "No answer (18)": 0,
+              "Cause Class 2 (unavailable resources)": 0,
+              "Cause Class 3 (unavailable service)": 0,
+              "Cause Class 4 (service not provided)": 0,
+              "Cause Class 5 (invalid message)": 0,
+              "Cause Class 6 (protocol error)": 0,
+              "Cause Class 7 (interworking)": 0
+            },
+            "incoming": {
+              "Incoming calls": 0,
+              "Incoming calls backup invoked": 0,
+              "Incoming calls failures": 0,
+              "Remote failure": 0,
+              "Unknown number": 0,
+              "DSP unavailable": 0,
+              "No VoIP resource available": 0,
+              "Not specified": 0
+            },
+            "status": {
+              "physical_type": "E1",
+              "protocol_descriptor": "E1_PRI",
+              "config_state": "up",
+              "loop_state": "down",
+              "framing": "MF",
+              "layer_1_status": "activated",
+              "ais": "OFF",
+              "los": "OFF",
+              "rai": "OFF",
+              "ais_occurrences": 0,
+              "los_occurrences": 0,
+              "rai_occurrences": 0,
+              "layer_2_status": "activated",
+              "ces": 1,
+              "tei": 0,
+              "state": "established",
+              "tx_d_channel_frames": 4466,
+              "rx_d_channel_frames": 4466
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PRI port state, channels, and call counters (plug401)",
+      "input": "\tvoice port\t\t\t\t5/0\n\t\tphysical type\t\t\tE1\n\t\tprotocol descriptor\t\tE1_PRI\n\t\tconfig state\t\t\tup\n\t\tloop state\t\t\tdown \n\t\tframing\t\t\t\tDF\n\t\tlayer 1 status\t\t\tdeactivated\n\t\t Alarm Indication Signal (AIS)\tOFF\n\t\t Loss Off Signal (LOS)\t\tON\n\t\t Remote Alarm Indication (RAI)\tOFF\n\t\t pri AIS occurrence(s)\t\t0\n\t\t pri LOS occurrence(s)\t\t1\n\t\t pri RAI occurrence(s)\t\t0\n\t\tlayer 2 status\t\t\tdeactivated\n\t\tattached voip dial peer\t\t0\n\t\tnumber of voice communication\t0\n\t\tChannel(s) used\t\t\t\n \n\t\tOutgoing calls\t\t\t\t0\n\t\tOutgoing calls failures\t\t\t0\n\t\t\tPhysical Interface down\t\t\t0\n\t\t\tCause Class 0 (normal event)\t\t0\n\t\t\tCause Class 1 (normal event)\t\t0\n\t\t\t\tNormal Cause (16)\t\t0\n\t\t\t\tUser busy (17)\t\t\t0\n\t\t\t\tNo answer (18)\t\t\t0\n\t\t\tCause Class 2 (unavailable resources)\t0\n\t\t\tCause Class 3 (unavailable service)\t0\n\t\t\tCause Class 4 (service not provided)\t0\n\t\t\tCause Class 5 (invalid message)\t\t0\n\t\t\tCause Class 6 (protocol error)\t\t0\n\t\t\tCause Class 7 (interworking)\t\t0\n \n\t\tIncoming calls\t\t\t\t0\n\t\tIncoming calls backup invoked\t\t0\n\t\tIncoming calls failures\t\t\t0\n\t\t\tRemote failure\t\t\t\t0\n\t\t\tUnknown number\t\t\t\t0\n\t\t\tDSP unavailable\t\t\t\t0\n\t\t\tNo VoIP resource available\t\t0\n\t\t\tNot specified\t\t\t\t0\n\tvoice port\t\t\t\t5/1\n\t\tphysical type\t\t\tE1\n\t\tprotocol descriptor\t\tE1_PRI\n\t\tconfig state\t\t\tdown\n\t\tloop state\t\t\tdown \n\t\tframing\t\t\t\tDF\n\t\tlayer 1 status\t\t\tdeactivated\n\t\t Alarm Indication Signal (AIS)\tOFF\n\t\t Loss Off Signal (LOS)\t\tOFF\n\t\t Remote Alarm Indication (RAI)\tOFF\n\t\t pri AIS occurrence(s)\t\t0\n\t\t pri LOS occurrence(s)\t\t0\n\t\t pri RAI occurrence(s)\t\t0\n\t\tlayer 2 status\t\t\tdeactivated\n\t\tattached voip dial peer\t\t0\n\t\tnumber of voice communication\t0\n\t\tChannel(s) used\t\t\t\n \n\t\tOutgoing calls\t\t\t\t0\n\t\tOutgoing calls failures\t\t\t0\n\t\t\tPhysical Interface down\t\t\t0\n\t\t\tCause Class 0 (normal event)\t\t0\n\t\t\tCause Class 1 (normal event)\t\t0\n\t\t\t\tNormal Cause (16)\t\t0\n\t\t\t\tUser busy (17)\t\t\t0\n\t\t\t\tNo answer (18)\t\t\t0\n\t\t\tCause Class 2 (unavailable resources)\t0\n\t\t\tCause Class 3 (unavailable service)\t0\n\t\t\tCause Class 4 (service not provided)\t0\n\t\t\tCause Class 5 (invalid message)\t\t0\n\t\t\tCause Class 6 (protocol error)\t\t0\n\t\t\tCause Class 7 (interworking)\t\t0\n \n\t\tIncoming calls\t\t\t\t0\n\t\tIncoming calls backup invoked\t\t0\n\t\tIncoming calls failures\t\t\t0\n\t\t\tRemote failure\t\t\t\t0\n\t\t\tUnknown number\t\t\t\t0\n\t\t\tDSP unavailable\t\t\t\t0\n\t\t\tNo VoIP resource available\t\t0\n\t\t\tNot specified\t\t\t\t0\n\tvoice port\t\t\t\t5/2\n\t\tphysical type\t\t\tE1\n\t\tprotocol descriptor\t\tE1_PRI\n\t\tconfig state\t\t\tdown\n\t\tloop state\t\t\tdown \n\t\tframing\t\t\t\tDF\n\t\tlayer 1 status\t\t\tdeactivated\n\t\t Alarm Indication Signal (AIS)\tOFF\n\t\t Loss Off Signal (LOS)\t\tOFF\n\t\t Remote Alarm Indication (RAI)\tOFF\n\t\t pri AIS occurrence(s)\t\t0\n\t\t pri LOS occurrence(s)\t\t0\n\t\t pri RAI occurrence(s)\t\t0\n\t\tlayer 2 status\t\t\tdeactivated\n\t\tattached voip dial peer\t\t0\n\t\tnumber of voice communication\t0\n\t\tChannel(s) used\t\t\t\n \n\t\tOutgoing calls\t\t\t\t0\n\t\tOutgoing calls failures\t\t\t0\n\t\t\tPhysical Interface down\t\t\t0\n\t\t\tCause Class 0 (normal event)\t\t0\n\t\t\tCause Class 1 (normal event)\t\t0\n\t\t\t\tNormal Cause (16)\t\t0\n\t\t\t\tUser busy (17)\t\t\t0\n\t\t\t\tNo answer (18)\t\t\t0\n\t\t\tCause Class 2 (unavailable resources)\t0\n\t\t\tCause Class 3 (unavailable service)\t0\n\t\t\tCause Class 4 (service not provided)\t0\n\t\t\tCause Class 5 (invalid message)\t\t0\n\t\t\tCause Class 6 (protocol error)\t\t0\n\t\t\tCause Class 7 (interworking)\t\t0\n \n\t\tIncoming calls\t\t\t\t0\n\t\tIncoming calls backup invoked\t\t0\n\t\tIncoming calls failures\t\t\t0\n\t\t\tRemote failure\t\t\t\t0\n\t\t\tUnknown number\t\t\t\t0\n\t\t\tDSP unavailable\t\t\t\t0\n\t\t\tNo VoIP resource available\t\t0\n\t\t\tNot specified\t\t\t\t0\n\tvoice port\t\t\t\t5/3\n\t\tphysical type\t\t\tE1\n\t\tprotocol descriptor\t\tE1_PRI\n\t\tconfig state\t\t\tdown\n\t\tloop state\t\t\tdown \n\t\tframing\t\t\t\tDF\n\t\tlayer 1 status\t\t\tdeactivated\n\t\t Alarm Indication Signal (AIS)\tOFF\n\t\t Loss Off Signal (LOS)\t\tOFF\n\t\t Remote Alarm Indication (RAI)\tOFF\n\t\t pri AIS occurrence(s)\t\t0\n\t\t pri LOS occurrence(s)\t\t0\n\t\t pri RAI occurrence(s)\t\t0\n\t\tlayer 2 status\t\t\tdeactivated\n\t\tattached voip dial peer\t\t0\n\t\tnumber of voice communication\t0\n\t\tChannel(s) used\t\t\t\n \n\t\tOutgoing calls\t\t\t\t0\n\t\tOutgoing calls failures\t\t\t0\n\t\t\tPhysical Interface down\t\t\t0\n\t\t\tCause Class 0 (normal event)\t\t0\n\t\t\tCause Class 1 (normal event)\t\t0\n\t\t\t\tNormal Cause (16)\t\t0\n\t\t\t\tUser busy (17)\t\t\t0\n\t\t\t\tNo answer (18)\t\t\t0\n\t\t\tCause Class 2 (unavailable resources)\t0\n\t\t\tCause Class 3 (unavailable service)\t0\n\t\t\tCause Class 4 (service not provided)\t0\n\t\t\tCause Class 5 (invalid message)\t\t0\n\t\t\tCause Class 6 (protocol error)\t\t0\n\t\t\tCause Class 7 (interworking)\t\t0\n \n\t\tIncoming calls\t\t\t\t0\n\t\tIncoming calls backup invoked\t\t0\n\t\tIncoming calls failures\t\t\t0\n\t\t\tRemote failure\t\t\t\t0\n\t\t\tUnknown number\t\t\t\t0\n\t\t\tDSP unavailable\t\t\t\t0\n\t\t\tNo VoIP resource available\t\t0\n\t\t\tNot specified\t\t\t\t0\n",
+      "expected": {
+        "ports": {
+          "5/0": {
+            "attached_voip_dial_peer": "0",
+            "voice_communications": 0,
+            "channels_used": [],
+            "outgoing": {
+              "Outgoing calls": 0,
+              "Outgoing calls failures": 0,
+              "Physical Interface down": 0,
+              "Cause Class 0 (normal event)": 0,
+              "Cause Class 1 (normal event)": 0,
+              "Normal Cause (16)": 0,
+              "User busy (17)": 0,
+              "No answer (18)": 0,
+              "Cause Class 2 (unavailable resources)": 0,
+              "Cause Class 3 (unavailable service)": 0,
+              "Cause Class 4 (service not provided)": 0,
+              "Cause Class 5 (invalid message)": 0,
+              "Cause Class 6 (protocol error)": 0,
+              "Cause Class 7 (interworking)": 0
+            },
+            "incoming": {
+              "Incoming calls": 0,
+              "Incoming calls backup invoked": 0,
+              "Incoming calls failures": 0,
+              "Remote failure": 0,
+              "Unknown number": 0,
+              "DSP unavailable": 0,
+              "No VoIP resource available": 0,
+              "Not specified": 0
+            },
+            "status": {
+              "physical_type": "E1",
+              "protocol_descriptor": "E1_PRI",
+              "config_state": "up",
+              "loop_state": "down",
+              "framing": "DF",
+              "layer_1_status": "deactivated",
+              "ais": "OFF",
+              "los": "ON",
+              "rai": "OFF",
+              "ais_occurrences": 0,
+              "los_occurrences": 1,
+              "rai_occurrences": 0,
+              "layer_2_status": "deactivated"
+            }
+          },
+          "5/1": {
+            "attached_voip_dial_peer": "0",
+            "voice_communications": 0,
+            "channels_used": [],
+            "outgoing": {
+              "Outgoing calls": 0,
+              "Outgoing calls failures": 0,
+              "Physical Interface down": 0,
+              "Cause Class 0 (normal event)": 0,
+              "Cause Class 1 (normal event)": 0,
+              "Normal Cause (16)": 0,
+              "User busy (17)": 0,
+              "No answer (18)": 0,
+              "Cause Class 2 (unavailable resources)": 0,
+              "Cause Class 3 (unavailable service)": 0,
+              "Cause Class 4 (service not provided)": 0,
+              "Cause Class 5 (invalid message)": 0,
+              "Cause Class 6 (protocol error)": 0,
+              "Cause Class 7 (interworking)": 0
+            },
+            "incoming": {
+              "Incoming calls": 0,
+              "Incoming calls backup invoked": 0,
+              "Incoming calls failures": 0,
+              "Remote failure": 0,
+              "Unknown number": 0,
+              "DSP unavailable": 0,
+              "No VoIP resource available": 0,
+              "Not specified": 0
+            },
+            "status": {
+              "physical_type": "E1",
+              "protocol_descriptor": "E1_PRI",
+              "config_state": "down",
+              "loop_state": "down",
+              "framing": "DF",
+              "layer_1_status": "deactivated",
+              "ais": "OFF",
+              "los": "OFF",
+              "rai": "OFF",
+              "ais_occurrences": 0,
+              "los_occurrences": 0,
+              "rai_occurrences": 0,
+              "layer_2_status": "deactivated"
+            }
+          },
+          "5/2": {
+            "attached_voip_dial_peer": "0",
+            "voice_communications": 0,
+            "channels_used": [],
+            "outgoing": {
+              "Outgoing calls": 0,
+              "Outgoing calls failures": 0,
+              "Physical Interface down": 0,
+              "Cause Class 0 (normal event)": 0,
+              "Cause Class 1 (normal event)": 0,
+              "Normal Cause (16)": 0,
+              "User busy (17)": 0,
+              "No answer (18)": 0,
+              "Cause Class 2 (unavailable resources)": 0,
+              "Cause Class 3 (unavailable service)": 0,
+              "Cause Class 4 (service not provided)": 0,
+              "Cause Class 5 (invalid message)": 0,
+              "Cause Class 6 (protocol error)": 0,
+              "Cause Class 7 (interworking)": 0
+            },
+            "incoming": {
+              "Incoming calls": 0,
+              "Incoming calls backup invoked": 0,
+              "Incoming calls failures": 0,
+              "Remote failure": 0,
+              "Unknown number": 0,
+              "DSP unavailable": 0,
+              "No VoIP resource available": 0,
+              "Not specified": 0
+            },
+            "status": {
+              "physical_type": "E1",
+              "protocol_descriptor": "E1_PRI",
+              "config_state": "down",
+              "loop_state": "down",
+              "framing": "DF",
+              "layer_1_status": "deactivated",
+              "ais": "OFF",
+              "los": "OFF",
+              "rai": "OFF",
+              "ais_occurrences": 0,
+              "los_occurrences": 0,
+              "rai_occurrences": 0,
+              "layer_2_status": "deactivated"
+            }
+          },
+          "5/3": {
+            "attached_voip_dial_peer": "0",
+            "voice_communications": 0,
+            "channels_used": [],
+            "outgoing": {
+              "Outgoing calls": 0,
+              "Outgoing calls failures": 0,
+              "Physical Interface down": 0,
+              "Cause Class 0 (normal event)": 0,
+              "Cause Class 1 (normal event)": 0,
+              "Normal Cause (16)": 0,
+              "User busy (17)": 0,
+              "No answer (18)": 0,
+              "Cause Class 2 (unavailable resources)": 0,
+              "Cause Class 3 (unavailable service)": 0,
+              "Cause Class 4 (service not provided)": 0,
+              "Cause Class 5 (invalid message)": 0,
+              "Cause Class 6 (protocol error)": 0,
+              "Cause Class 7 (interworking)": 0
+            },
+            "incoming": {
+              "Incoming calls": 0,
+              "Incoming calls backup invoked": 0,
+              "Incoming calls failures": 0,
+              "Remote failure": 0,
+              "Unknown number": 0,
+              "DSP unavailable": 0,
+              "No VoIP resource available": 0,
+              "Not specified": 0
+            },
+            "status": {
+              "physical_type": "E1",
+              "protocol_descriptor": "E1_PRI",
+              "config_state": "down",
+              "loop_state": "down",
+              "framing": "DF",
+              "layer_1_status": "deactivated",
+              "ais": "OFF",
+              "los": "OFF",
+              "rai": "OFF",
+              "ais_occurrences": 0,
+              "los_occurrences": 0,
+              "rai_occurrences": 0,
+              "layer_2_status": "deactivated"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

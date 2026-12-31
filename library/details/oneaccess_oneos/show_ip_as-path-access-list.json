@@ -1,0 +1,52 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show ip as-path-access-list",
+  "schema": {
+    "name": "ShowIpAsPathAccessListResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AS path access list name.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "Rule",
+              "fields": {
+                "action": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "expression": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "AS path expressions in evaluation order (oneos5)",
+      "input": "AS path access list 102\n    permit ^$\n",
+      "expected": {
+        "access_lists": {
+          "102": [
+            {
+              "action": "permit",
+              "expression": "^$"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

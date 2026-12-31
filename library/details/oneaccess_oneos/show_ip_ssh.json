@@ -1,0 +1,129 @@
+{
+  "os": "oneaccess_oneos",
+  "command": "show ip ssh",
+  "schema": {
+    "name": "ShowIpSshResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "authentication_timeout_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "retries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "session_timeout_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "authentication_method": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "maximum_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "maximum_channels_per_session": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "authorized_public_keys": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "key_fingerprint": {
+        "type": {
+          "name": "Fingerprint",
+          "fields": {
+            "algorithm": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "bits": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "fingerprint": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "comment": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "scp_server": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SSH limits, public key information, and SCP status (oneos5)",
+      "input": "SSH Enabled\nAuthentication timeout 30 secs, retries 3\nSession timeout 900 secs\nAuthentication method: all\nMaximum number of sessions 5\nMaximum number of channels per session 10\nAuthorized public keys:\nnone\nKey fingerprint:\nssh-rsa 4096 bc:f8:c3:67:8f:de:f3:ec:5c:29:b5:a4:e4:25:de:7a\nSCP server enabled\n",
+      "expected": {
+        "status": "Enabled",
+        "authentication_timeout_seconds": 30,
+        "retries": 3,
+        "session_timeout_seconds": 900,
+        "authentication_method": "all",
+        "maximum_sessions": 5,
+        "maximum_channels_per_session": 10,
+        "authorized_public_keys": [],
+        "key_fingerprint": {
+          "algorithm": "ssh-rsa",
+          "bits": 4096,
+          "fingerprint": "bc:f8:c3:67:8f:de:f3:ec:5c:29:b5:a4:e4:25:de:7a"
+        },
+        "scp_server": "enabled"
+      }
+    },
+    {
+      "name": "SSH limits, public key information, and SCP status (oneos6)",
+      "input": "SSH Enabled\nAuthentication timeout 30 secs, retries 3\nSession timeout 900 secs\nAuthentication Method all\nMaximum number of sessions 5\nMaximum number of channels per session 10\nAuthorized public keys:\nnone\nKey fingerprint:\n4096 MD5:5e:70:36:5a:20:93:14:18:93:04:03:df:f0:72:f4:fc root@euroshoe01-12ton-03 (RSA)\nSCP server disabled\n",
+      "expected": {
+        "status": "Enabled",
+        "authentication_timeout_seconds": 30,
+        "retries": 3,
+        "session_timeout_seconds": 900,
+        "authentication_method": "all",
+        "maximum_sessions": 5,
+        "maximum_channels_per_session": 10,
+        "authorized_public_keys": [],
+        "key_fingerprint": {
+          "algorithm": "RSA",
+          "bits": 4096,
+          "fingerprint": "MD5:5e:70:36:5a:20:93:14:18:93:04:03:df:f0:72:f4:fc",
+          "comment": "root@euroshoe01-12ton-03"
+        },
+        "scp_server": "disabled"
+      }
+    }
+  ]
+}
