@@ -1,0 +1,199 @@
+{
+  "os": "extreme_exos",
+  "command": "show stacking",
+  "schema": {
+    "name": "ShowStackingResult",
+    "fields": {
+      "stack_topology": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_topology": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Stack node MAC address.",
+          "value": {
+            "name": "Node",
+            "fields": {
+              "this_node": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "slot": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stack_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "StackPort",
+            "fields": {
+              "configured": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "native": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "alternate": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "stacking_support": {
+        "type": {
+          "name": "Selection",
+          "fields": {
+            "configured": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "current": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "auto_discovery": {
+        "type": {
+          "type": "ref",
+          "name": "Selection"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ring topology with master, backup, and standby nodes",
+      "input": "Stack Topology is a Ring\nActive Topology is a Ring\nNode MAC Address    Slot  Stack State  Role     Flags\n------------------  ----  -----------  -------  ---\n*e0:a1:29:00:00:01  1     Active       Master   CA-\n 40:3f:43:00:00:02  2     Active       Backup   CA-\n e4:fd:8c:00:00:03  3     Active       Standby  CA-\n* - Indicates this node\nFlags:  (C) Candidate for this active topology, (A) Active Node\n        (O) node may be in Other active topology\n",
+      "expected": {
+        "stack_topology": "Ring",
+        "active_topology": "Ring",
+        "nodes": {
+          "e0:a1:29:00:00:01": {
+            "slot": 1,
+            "stack_state": "Active",
+            "role": "Master",
+            "flags": "CA-",
+            "this_node": true
+          },
+          "40:3f:43:00:00:02": {
+            "slot": 2,
+            "stack_state": "Active",
+            "role": "Backup",
+            "flags": "CA-"
+          },
+          "e4:fd:8c:00:00:03": {
+            "slot": 3,
+            "stack_state": "Active",
+            "role": "Standby",
+            "flags": "CA-"
+          }
+        }
+      }
+    },
+    {
+      "name": "Two nodes claiming the same slot",
+      "input": "Stack Topology is a Ring\nActive Topology is a Daisy-Chain\nNode MAC Address    Slot  Stack State  Role     Flags\n------------------  ----  -----------  -------  ---\n*a4:73:ab:aa:aa:aa  1     Stabilizing  Master   CA-\n a4:73:ab:bb:bb:bb  1     Stabilizing  Master   --O\n* - Indicates this node\nFlags:\t(C) Candidate for this active topology, (A) Active Node\n\t(O) node may be in Other active topology\n",
+      "expected": {
+        "stack_topology": "Ring",
+        "active_topology": "Daisy-Chain",
+        "nodes": {
+          "a4:73:ab:aa:aa:aa": {
+            "slot": 1,
+            "stack_state": "Stabilizing",
+            "role": "Master",
+            "flags": "CA-",
+            "this_node": true
+          },
+          "a4:73:ab:bb:bb:bb": {
+            "slot": 1,
+            "stack_state": "Stabilizing",
+            "role": "Master",
+            "flags": "--O"
+          }
+        }
+      }
+    },
+    {
+      "name": "Standalone port selection and stacking settings",
+      "input": "\nStack    Available Ports\nPort    Native  Alternate  Configured      Current\n-----   -----------------  --------------  --------------\n1       No      No         Native          N/A         \n2       No      No         Native          N/A         \nstacking-support:          Disabled        Disabled  \nauto-discovery:            Enabled         Enabled   \n\nFlags: * - Current stack port selection\n",
+      "expected": {
+        "ports": {
+          "1": {
+            "configured": "Native",
+            "native": false,
+            "alternate": false
+          },
+          "2": {
+            "configured": "Native",
+            "native": false,
+            "alternate": false
+          }
+        },
+        "stacking_support": {
+          "configured": "Disabled",
+          "current": "Disabled"
+        },
+        "auto_discovery": {
+          "configured": "Enabled",
+          "current": "Enabled"
+        }
+      }
+    }
+  ]
+}

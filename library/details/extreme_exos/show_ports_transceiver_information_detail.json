@@ -1,0 +1,568 @@
+{
+  "os": "extreme_exos",
+  "command": "show ports transceiver information detail",
+  "schema": {
+    "name": "ShowPortsTransceiverInformationDetailResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Transceiver",
+            "fields": {
+              "tx_power_dbm": {
+                "type": {
+                  "name": "Measurement",
+                  "fields": {
+                    "value": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "low_warn_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "high_warn_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "low_alarm_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "high_alarm_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "ddm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ddm_last_gasp": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "rx_power_dbm": {
+                "type": {
+                  "type": "ref",
+                  "name": "Measurement"
+                },
+                "required": false,
+                "description": null
+              },
+              "tx_bias_current_ma": {
+                "type": {
+                  "type": "ref",
+                  "name": "Measurement"
+                },
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "media_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sku": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vendor_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vendor_date": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vendor_revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "power_up_counter": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "wavelength_nm": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "attenuation_db": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "temp_celsius": {
+                "type": {
+                  "type": "ref",
+                  "name": "Measurement"
+                },
+                "required": false,
+                "description": null
+              },
+              "voltage_aux_1_vcc_volts": {
+                "type": {
+                  "type": "ref",
+                  "name": "Measurement"
+                },
+                "required": false,
+                "description": null
+              },
+              "channels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Transceiver channel number.",
+                  "value": {
+                    "name": "Channel",
+                    "fields": {
+                      "tx_power_dbm": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Measurement"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_power_dbm": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Measurement"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "tx_bias_current_ma": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Measurement"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unsupported diagnostics and mixed media",
+      "input": "\nPort :  1:1      \n    DDMI is not supported on this port \n\nPort :  1:2      \n    DDMI is not supported on this port \n\nPort :  1:47     \n    DDMI is not supported on this port \n\nPort :  1:48     \n    DDMI is not supported on this port \n\nPort :  1:49     \n    Transceiver is not present on this port \n\nPort :  1:54     \n\n    Media Type            : SF+_SR (Unsupported) \n    SKU                   : N/A     \n    Vendor Name           : FINISAR CORP.    \n    Vendor Date           : 04/15/13 \n    Vendor Revision       : A       \n    Part Number           : FTLX8571D3BCL    \n    Serial Number         : TESTSN00001      \n    Power Up Counter      : N/A     \n    Wavelength            : 850 nm\n\n    Temp (Celsius)            :  32.24      Status               :  Normal   \n          Low Warn Threshold  : -8.00       High Warn Threshold  :  73.00   \n          Low Alarm Threshold : -13.00      High Alarm Threshold :  78.00   \n\n    Voltage AUX-1/Vcc (Volts) :  3.28       Status               :  Normal   \n          Low Warn Threshold  :  3.00       High Warn Threshold  :  3.60    \n          Low Alarm Threshold :  2.90       High Alarm Threshold :  3.70    \n \n\n    Tx Power (dBm)            : -2.00       Status               :  Normal   \n          Low Warn Threshold  : -5.00       High Warn Threshold  : -1.00    \n          Low Alarm Threshold : -6.00       High Alarm Threshold :  0.00    \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            : -2.59       Status               :  Normal   \n          Low Warn Threshold  : -18.01      High Warn Threshold  : -1.00    \n          Low Alarm Threshold : -20.00      High Alarm Threshold :  0.00    \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  7.46       Status               :  Normal   \n          Low Warn Threshold  :  5.00       High Warn Threshold  :  12.60   \n          Low Alarm Threshold :  4.00       High Alarm Threshold :  13.20   \n\nPort :  1:55     \n\n    Media Type            : SF+_CX1m  \n    SKU                   : N/A     \n    Vendor Name           : Siemon           \n    Vendor Date           : 01/29/25 \n    Vendor Revision       : D       \n    Part Number           : 900074-10-04     \n    Serial Number         : TESTSN00002      \n    Power Up Counter      : N/A     \n    Wavelength            : 0 nm\n\n    Temp (Celsius)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n \n\n    Tx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n",
+      "expected": {
+        "ports": {
+          "1:1": {
+            "status": "DDMI is not supported on this port"
+          },
+          "1:2": {
+            "status": "DDMI is not supported on this port"
+          },
+          "1:47": {
+            "status": "DDMI is not supported on this port"
+          },
+          "1:48": {
+            "status": "DDMI is not supported on this port"
+          },
+          "1:49": {
+            "status": "Transceiver is not present on this port"
+          },
+          "1:54": {
+            "media_type": "SF+_SR (Unsupported)",
+            "vendor_name": "FINISAR CORP.",
+            "vendor_date": "04/15/13",
+            "vendor_revision": "A",
+            "part_number": "FTLX8571D3BCL",
+            "serial_number": "TESTSN00001",
+            "wavelength_nm": 850,
+            "temp_celsius": {
+              "value": 32.24,
+              "status": "Normal",
+              "low_warn_threshold": -8.0,
+              "high_warn_threshold": 73.0,
+              "low_alarm_threshold": -13.0,
+              "high_alarm_threshold": 78.0
+            },
+            "voltage_aux_1_vcc_volts": {
+              "value": 3.28,
+              "status": "Normal",
+              "low_warn_threshold": 3.0,
+              "high_warn_threshold": 3.6,
+              "low_alarm_threshold": 2.9,
+              "high_alarm_threshold": 3.7
+            },
+            "tx_power_dbm": {
+              "value": -2.0,
+              "status": "Normal",
+              "low_warn_threshold": -5.0,
+              "high_warn_threshold": -1.0,
+              "low_alarm_threshold": -6.0,
+              "high_alarm_threshold": 0.0
+            },
+            "rx_power_dbm": {
+              "value": -2.59,
+              "status": "Normal",
+              "low_warn_threshold": -18.01,
+              "high_warn_threshold": -1.0,
+              "low_alarm_threshold": -20.0,
+              "high_alarm_threshold": 0.0
+            },
+            "tx_bias_current_ma": {
+              "value": 7.46,
+              "status": "Normal",
+              "low_warn_threshold": 5.0,
+              "high_warn_threshold": 12.6,
+              "low_alarm_threshold": 4.0,
+              "high_alarm_threshold": 13.2
+            }
+          },
+          "1:55": {
+            "media_type": "SF+_CX1m",
+            "vendor_name": "Siemon",
+            "vendor_date": "01/29/25",
+            "vendor_revision": "D",
+            "part_number": "900074-10-04",
+            "serial_number": "TESTSN00002",
+            "wavelength_nm": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Multi-channel optics and cables",
+      "input": "\nPort :  43       \n    Transceiver is not present on this port \n\nPort :  44       \n\n    Media Type            : SX      \n    SKU                   : N/A     \n    Vendor Name           : AXIOM            \n    Vendor Date           : 05/16/02 \n    Vendor Revision       : N/A     \n    Part Number           : 10051-AX         \n    Serial Number         : TESTSN00001      \n    Power Up Counter      : N/A     \n    Wavelength            : 850 nm\n\n    Temp (Celsius)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n \n\n    Tx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n\nPort :  51:1     \n\n    Media Type            : Q28+SR4  \n    SKU                   : N/A     \n    Vendor Name           : FS               \n    Vendor Date           : 09/27/25 \n    Vendor Revision       : 1A      \n    Part Number           : QSFP-SR4-100G    \n    Serial Number         : TESTSN00002      \n    Power Up Counter      : N/A     \n    Wavelength            : 850 nm\n\n    Temp (Celsius)            :  28.07      Status               :  Normal   \n          Low Warn Threshold  :  0.00       High Warn Threshold  :  70.00   \n          Low Alarm Threshold : -5.00       High Alarm Threshold :  75.00   \n\n    Voltage AUX-1/Vcc (Volts) :  3.30       Status               :  Normal   \n          Low Warn Threshold  :  3.13       High Warn Threshold  :  3.46    \n          Low Alarm Threshold :  2.97       High Alarm Threshold :  3.63    \n \n------------\nChannel :  1        \n------------\n\n    Tx Power (dBm)            : -1.44       Status               :  Normal   \n          Low Warn Threshold  : -8.00       High Warn Threshold  :  3.40    \n          Low Alarm Threshold : -10.40      High Alarm Threshold :  4.40    \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  0.25       Status               :  Normal   \n          Low Warn Threshold  : -9.00       High Warn Threshold  :  2.40    \n          Low Alarm Threshold : -12.00      High Alarm Threshold :  3.40    \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  6.51       Status               :  Normal   \n          Low Warn Threshold  :  3.00       High Warn Threshold  :  10.00   \n          Low Alarm Threshold :  2.00       High Alarm Threshold :  11.00   \n\n \n------------\nChannel :  2        \n------------\n\n    Tx Power (dBm)            : -1.47       Status               :  Normal   \n          Low Warn Threshold  : -8.00       High Warn Threshold  :  3.40    \n          Low Alarm Threshold : -10.40      High Alarm Threshold :  4.40    \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            : -0.25       Status               :  Normal   \n          Low Warn Threshold  : -9.00       High Warn Threshold  :  2.40    \n          Low Alarm Threshold : -12.00      High Alarm Threshold :  3.40    \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  6.51       Status               :  Normal   \n          Low Warn Threshold  :  3.00       High Warn Threshold  :  10.00   \n          Low Alarm Threshold :  2.00       High Alarm Threshold :  11.00   \n\n \n------------\nChannel :  3        \n------------\n\n    Tx Power (dBm)            : -1.29       Status               :  Normal   \n          Low Warn Threshold  : -8.00       High Warn Threshold  :  3.40    \n          Low Alarm Threshold : -10.40      High Alarm Threshold :  4.40    \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            : -0.17       Status               :  Normal   \n          Low Warn Threshold  : -9.00       High Warn Threshold  :  2.40    \n          Low Alarm Threshold : -12.00      High Alarm Threshold :  3.40    \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  6.50       Status               :  Normal   \n          Low Warn Threshold  :  3.00       High Warn Threshold  :  10.00   \n          Low Alarm Threshold :  2.00       High Alarm Threshold :  11.00   \n\n \n------------\nChannel :  4        \n------------\n\n    Tx Power (dBm)            : -1.34       Status               :  Normal   \n          Low Warn Threshold  : -8.00       High Warn Threshold  :  3.40    \n          Low Alarm Threshold : -10.40      High Alarm Threshold :  4.40    \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  0.00       Status               :  Normal   \n          Low Warn Threshold  : -9.00       High Warn Threshold  :  2.40    \n          Low Alarm Threshold : -12.00      High Alarm Threshold :  3.40    \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  6.48       Status               :  Normal   \n          Low Warn Threshold  :  3.00       High Warn Threshold  :  10.00   \n          Low Alarm Threshold :  2.00       High Alarm Threshold :  11.00   \n\nPort :  51:2     \n    Transceiver is not present on this port \n\nPort :  55       \n\n    Media Type            : Q28+CR4_1m  \n    SKU                   : N/A     \n    Vendor Name           : FS               \n    Vendor Date           : 08/09/24 \n    Vendor Revision       : A       \n    Part Number           : QSFP-100G-PC005  \n    Serial Number         : TESTSN00003      \n    Power Up Counter      : N/A     \n    Attenuation           : 0 db\n\n    Temp (Celsius)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n \n------------\nChannel :  1        \n------------\n\n    Tx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n\n \n------------\nChannel :  2        \n------------\n\n    Tx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n\n \n------------\nChannel :  3        \n------------\n\n    Tx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n\n \n------------\nChannel :  4        \n------------\n\n    Tx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n\nPort :  57       \n    Transceiver is not present on this port \n=================================================================================\n      N/A  - parameter not applicable to transceiver connected to the port\n      -inf - negative infinity, parameter not defined\n",
+      "expected": {
+        "ports": {
+          "43": {
+            "status": "Transceiver is not present on this port"
+          },
+          "44": {
+            "media_type": "SX",
+            "vendor_name": "AXIOM",
+            "vendor_date": "05/16/02",
+            "part_number": "10051-AX",
+            "serial_number": "TESTSN00001",
+            "wavelength_nm": 850
+          },
+          "51:1": {
+            "media_type": "Q28+SR4",
+            "vendor_name": "FS",
+            "vendor_date": "09/27/25",
+            "vendor_revision": "1A",
+            "part_number": "QSFP-SR4-100G",
+            "serial_number": "TESTSN00002",
+            "wavelength_nm": 850,
+            "temp_celsius": {
+              "value": 28.07,
+              "status": "Normal",
+              "low_warn_threshold": 0.0,
+              "high_warn_threshold": 70.0,
+              "low_alarm_threshold": -5.0,
+              "high_alarm_threshold": 75.0
+            },
+            "voltage_aux_1_vcc_volts": {
+              "value": 3.3,
+              "status": "Normal",
+              "low_warn_threshold": 3.13,
+              "high_warn_threshold": 3.46,
+              "low_alarm_threshold": 2.97,
+              "high_alarm_threshold": 3.63
+            },
+            "channels": {
+              "1": {
+                "tx_power_dbm": {
+                  "value": -1.44,
+                  "status": "Normal",
+                  "low_warn_threshold": -8.0,
+                  "high_warn_threshold": 3.4,
+                  "low_alarm_threshold": -10.4,
+                  "high_alarm_threshold": 4.4
+                },
+                "rx_power_dbm": {
+                  "value": 0.25,
+                  "status": "Normal",
+                  "low_warn_threshold": -9.0,
+                  "high_warn_threshold": 2.4,
+                  "low_alarm_threshold": -12.0,
+                  "high_alarm_threshold": 3.4
+                },
+                "tx_bias_current_ma": {
+                  "value": 6.51,
+                  "status": "Normal",
+                  "low_warn_threshold": 3.0,
+                  "high_warn_threshold": 10.0,
+                  "low_alarm_threshold": 2.0,
+                  "high_alarm_threshold": 11.0
+                }
+              },
+              "2": {
+                "tx_power_dbm": {
+                  "value": -1.47,
+                  "status": "Normal",
+                  "low_warn_threshold": -8.0,
+                  "high_warn_threshold": 3.4,
+                  "low_alarm_threshold": -10.4,
+                  "high_alarm_threshold": 4.4
+                },
+                "rx_power_dbm": {
+                  "value": -0.25,
+                  "status": "Normal",
+                  "low_warn_threshold": -9.0,
+                  "high_warn_threshold": 2.4,
+                  "low_alarm_threshold": -12.0,
+                  "high_alarm_threshold": 3.4
+                },
+                "tx_bias_current_ma": {
+                  "value": 6.51,
+                  "status": "Normal",
+                  "low_warn_threshold": 3.0,
+                  "high_warn_threshold": 10.0,
+                  "low_alarm_threshold": 2.0,
+                  "high_alarm_threshold": 11.0
+                }
+              },
+              "3": {
+                "tx_power_dbm": {
+                  "value": -1.29,
+                  "status": "Normal",
+                  "low_warn_threshold": -8.0,
+                  "high_warn_threshold": 3.4,
+                  "low_alarm_threshold": -10.4,
+                  "high_alarm_threshold": 4.4
+                },
+                "rx_power_dbm": {
+                  "value": -0.17,
+                  "status": "Normal",
+                  "low_warn_threshold": -9.0,
+                  "high_warn_threshold": 2.4,
+                  "low_alarm_threshold": -12.0,
+                  "high_alarm_threshold": 3.4
+                },
+                "tx_bias_current_ma": {
+                  "value": 6.5,
+                  "status": "Normal",
+                  "low_warn_threshold": 3.0,
+                  "high_warn_threshold": 10.0,
+                  "low_alarm_threshold": 2.0,
+                  "high_alarm_threshold": 11.0
+                }
+              },
+              "4": {
+                "tx_power_dbm": {
+                  "value": -1.34,
+                  "status": "Normal",
+                  "low_warn_threshold": -8.0,
+                  "high_warn_threshold": 3.4,
+                  "low_alarm_threshold": -10.4,
+                  "high_alarm_threshold": 4.4
+                },
+                "rx_power_dbm": {
+                  "value": 0.0,
+                  "status": "Normal",
+                  "low_warn_threshold": -9.0,
+                  "high_warn_threshold": 2.4,
+                  "low_alarm_threshold": -12.0,
+                  "high_alarm_threshold": 3.4
+                },
+                "tx_bias_current_ma": {
+                  "value": 6.48,
+                  "status": "Normal",
+                  "low_warn_threshold": 3.0,
+                  "high_warn_threshold": 10.0,
+                  "low_alarm_threshold": 2.0,
+                  "high_alarm_threshold": 11.0
+                }
+              }
+            }
+          },
+          "51:2": {
+            "status": "Transceiver is not present on this port"
+          },
+          "55": {
+            "media_type": "Q28+CR4_1m",
+            "vendor_name": "FS",
+            "vendor_date": "08/09/24",
+            "vendor_revision": "A",
+            "part_number": "QSFP-100G-PC005",
+            "serial_number": "TESTSN00003",
+            "attenuation_db": 0,
+            "channels": {
+              "1": {},
+              "2": {},
+              "3": {},
+              "4": {}
+            }
+          },
+          "57": {
+            "status": "Transceiver is not present on this port"
+          }
+        }
+      }
+    },
+    {
+      "name": "Low receive power alarm",
+      "input": "\nPort :  1        \n\n    Media Type            : SF+_CX3m  \n    SKU                   : N/A     \n    Vendor Name           : FS               \n    Vendor Date           : 07/19/18 \n    Vendor Revision       : C       \n    Part Number           : SFP-10G-DAC      \n    Serial Number         : TESTSN00001      \n    Power Up Counter      : N/A     \n    Wavelength            : 0 nm\n\n    Temp (Celsius)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n \n\n    Tx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  N/A        Status               :  N/A     \n          Low Warn Threshold  :  N/A        High Warn Threshold  :  N/A     \n          Low Alarm Threshold :  N/A        High Alarm Threshold :  N/A     \n\nPort :  5        \n\n    Media Type            : SF+_SR  \n    SKU                   : N/A     \n    Vendor Name           : FINISAR CORP.    \n    Vendor Date           : 04/21/13 \n    Vendor Revision       : A       \n    Part Number           : FTLX8571D3BCL-EX \n    Serial Number         : TESTSN00002      \n    Power Up Counter      : N/A     \n    Wavelength            : 850 nm\n\n    Temp (Celsius)            :  31.88      Status               :  Normal   \n          Low Warn Threshold  : -8.00       High Warn Threshold  :  73.00   \n          Low Alarm Threshold : -13.00      High Alarm Threshold :  78.00   \n\n    Voltage AUX-1/Vcc (Volts) :  3.33       Status               :  Normal   \n          Low Warn Threshold  :  3.00       High Warn Threshold  :  3.60    \n          Low Alarm Threshold :  2.90       High Alarm Threshold :  3.70    \n \n\n    Tx Power (dBm)            : -1.98       Status               :  Normal   \n          Low Warn Threshold  : -5.00       High Warn Threshold  : -1.00    \n          Low Alarm Threshold : -6.00       High Alarm Threshold :  0.00    \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            : -33.98      Status               :  Low Alarm \n          Low Warn Threshold  : -18.01      High Warn Threshold  : -1.00    \n          Low Alarm Threshold : -20.00      High Alarm Threshold :  0.00    \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  7.06       Status               :  Normal   \n          Low Warn Threshold  :  5.00       High Warn Threshold  :  12.60   \n          Low Alarm Threshold :  4.00       High Alarm Threshold :  13.20   \n\nPort :  7        \n    Transceiver is not present on this port \n\nPort :  11       \n\n    Media Type            : SF+_LR  \n    SKU                   : N/A     \n    Vendor Name           : FS               \n    Vendor Date           : 03/21/22 \n    Vendor Revision       : N/A     \n    Part Number           : SFP-10GLR-31     \n    Serial Number         : TESTSN00003      \n    Power Up Counter      : N/A     \n    Wavelength            : 1310 nm\n\n    Temp (Celsius)            :  31.05      Status               :  Normal   \n          Low Warn Threshold  :  0.00       High Warn Threshold  :  70.00   \n          Low Alarm Threshold : -5.00       High Alarm Threshold :  75.00   \n\n    Voltage AUX-1/Vcc (Volts) :  3.33       Status               :  Normal   \n          Low Warn Threshold  :  3.13       High Warn Threshold  :  3.46    \n          Low Alarm Threshold :  2.97       High Alarm Threshold :  3.63    \n \n\n    Tx Power (dBm)            : -2.53       Status               :  Normal   \n          Low Warn Threshold  : -8.20       High Warn Threshold  :  0.50    \n          Low Alarm Threshold : -12.20      High Alarm Threshold :  3.50    \n          Tx DDM              :  N/A        Tx DDM Last Gasp     :  N/A     \n\n    Rx Power (dBm)            : -2.23       Status               :  Normal   \n          Low Warn Threshold  : -14.40      High Warn Threshold  :  0.50    \n          Low Alarm Threshold : -18.39      High Alarm Threshold :  3.50    \n          Rx DDM              :  N/A        Rx DDM Last Gasp     :  N/A     \n\n    Tx Bias Current (mA)      :  35.26      Status               :  Normal   \n          Low Warn Threshold  :  2.00       High Warn Threshold  :  100.00  \n          Low Alarm Threshold :  1.00       High Alarm Threshold :  110.00  \n=================================================================================\n      N/A  - parameter not applicable to transceiver connected to the port\n      -inf - negative infinity, parameter not defined\n",
+      "expected": {
+        "ports": {
+          "1": {
+            "media_type": "SF+_CX3m",
+            "vendor_name": "FS",
+            "vendor_date": "07/19/18",
+            "vendor_revision": "C",
+            "part_number": "SFP-10G-DAC",
+            "serial_number": "TESTSN00001",
+            "wavelength_nm": 0
+          },
+          "5": {
+            "media_type": "SF+_SR",
+            "vendor_name": "FINISAR CORP.",
+            "vendor_date": "04/21/13",
+            "vendor_revision": "A",
+            "part_number": "FTLX8571D3BCL-EX",
+            "serial_number": "TESTSN00002",
+            "wavelength_nm": 850,
+            "temp_celsius": {
+              "value": 31.88,
+              "status": "Normal",
+              "low_warn_threshold": -8.0,
+              "high_warn_threshold": 73.0,
+              "low_alarm_threshold": -13.0,
+              "high_alarm_threshold": 78.0
+            },
+            "voltage_aux_1_vcc_volts": {
+              "value": 3.33,
+              "status": "Normal",
+              "low_warn_threshold": 3.0,
+              "high_warn_threshold": 3.6,
+              "low_alarm_threshold": 2.9,
+              "high_alarm_threshold": 3.7
+            },
+            "tx_power_dbm": {
+              "value": -1.98,
+              "status": "Normal",
+              "low_warn_threshold": -5.0,
+              "high_warn_threshold": -1.0,
+              "low_alarm_threshold": -6.0,
+              "high_alarm_threshold": 0.0
+            },
+            "rx_power_dbm": {
+              "value": -33.98,
+              "status": "Low Alarm",
+              "low_warn_threshold": -18.01,
+              "high_warn_threshold": -1.0,
+              "low_alarm_threshold": -20.0,
+              "high_alarm_threshold": 0.0
+            },
+            "tx_bias_current_ma": {
+              "value": 7.06,
+              "status": "Normal",
+              "low_warn_threshold": 5.0,
+              "high_warn_threshold": 12.6,
+              "low_alarm_threshold": 4.0,
+              "high_alarm_threshold": 13.2
+            }
+          },
+          "7": {
+            "status": "Transceiver is not present on this port"
+          },
+          "11": {
+            "media_type": "SF+_LR",
+            "vendor_name": "FS",
+            "vendor_date": "03/21/22",
+            "part_number": "SFP-10GLR-31",
+            "serial_number": "TESTSN00003",
+            "wavelength_nm": 1310,
+            "temp_celsius": {
+              "value": 31.05,
+              "status": "Normal",
+              "low_warn_threshold": 0.0,
+              "high_warn_threshold": 70.0,
+              "low_alarm_threshold": -5.0,
+              "high_alarm_threshold": 75.0
+            },
+            "voltage_aux_1_vcc_volts": {
+              "value": 3.33,
+              "status": "Normal",
+              "low_warn_threshold": 3.13,
+              "high_warn_threshold": 3.46,
+              "low_alarm_threshold": 2.97,
+              "high_alarm_threshold": 3.63
+            },
+            "tx_power_dbm": {
+              "value": -2.53,
+              "status": "Normal",
+              "low_warn_threshold": -8.2,
+              "high_warn_threshold": 0.5,
+              "low_alarm_threshold": -12.2,
+              "high_alarm_threshold": 3.5
+            },
+            "rx_power_dbm": {
+              "value": -2.23,
+              "status": "Normal",
+              "low_warn_threshold": -14.4,
+              "high_warn_threshold": 0.5,
+              "low_alarm_threshold": -18.39,
+              "high_alarm_threshold": 3.5
+            },
+            "tx_bias_current_ma": {
+              "value": 35.26,
+              "status": "Normal",
+              "low_warn_threshold": 2.0,
+              "high_warn_threshold": 100.0,
+              "low_alarm_threshold": 1.0,
+              "high_alarm_threshold": 110.0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

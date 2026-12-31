@@ -1,0 +1,171 @@
+{
+  "os": "extreme_exos",
+  "command": "show ipconfig",
+  "schema": {
+    "name": "ShowIpconfigResult",
+    "fields": {
+      "use_redirects": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ip_option_lsrr": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ip_option_ssrr": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ip_option_rr": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ip_option_ts": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ip_option_ra": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "route_sharing": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "route_compression": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "originated_packets": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "max_shared_gateways_current": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_shared_gateways_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "route_sharing_hash": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "irdp": {
+        "type": {
+          "name": "Irdp",
+          "fields": {
+            "advertisement_address": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "maximum_interval": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "minimum_interval": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lifetime": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "preference": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "nsia": {
+                "type": "int",
+                "required": false,
+                "description": "Number of secondary IP addresses."
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Router discovery and interface flags",
+      "input": "       Use Redirects : Disabled\n       IpOption LSRR : Enabled\n       IpOption SSRR : Enabled\n         IpOption RR : Enabled\n         IpOption TS : Enabled\n         IpOption RA : Enabled\n       Route Sharing : Disabled\n   Route Compression : Disabled\n  Originated Packets : Don't require ipforwarding\n Max Shared Gateways : Current: 4  Configured: 4\n  Route Sharing Hash : CRC Lower\n\n      IRDP:\n         Advertisement Address: 255.255.255.255      Maximum Interval: 600\n         Minimum Interval: 450     Lifetime: 1800  Preference: 0\n\nInterface    IP Address          Flags                   nSIA\nVLAN0255     10.255.254.3    /16 EU----MPuRX---------    0\nVLAN2222     10.1.222.3      /24 EUf---MPuRX---------    0\n\nFlags: (A) Address Mask Reply Enabled (B) BOOTP Enabled\n       (b) Broadcast Forwarding Enabled\n       (D) Duplicate address detected on VLAN, (E) Interface Enabled\n       (f) Forwarding Enabled (g) Ignore IP Broadcast Enabled\n       (h) Directed Broadcast Forwarding by Hardware Enabled\n       (I) IRDP Advertisement Enabled, (M) Send Parameter Problem Enabled\n       (m) Multicast forwarding Enabled, (n) Multinetted VLAN\n       (nSIA ) Number of Secondary IP Addresses\n       (P) Send Port Unreachables Enabled, (R) Send Redirects Enabled\n       (r) Unicast Reverse Path Enabled on at least one port of the VLAN\n       (t) Tentative address, (T) Time Stamp Reply Enabled\n       (u) Send Unreachables Enabled, (U) Interface Up\n       (v) VRRP Enabled, (X) Send Time Exceeded Enabled\n",
+      "expected": {
+        "irdp": {
+          "advertisement_address": "255.255.255.255",
+          "maximum_interval": 600,
+          "minimum_interval": 450,
+          "lifetime": 1800,
+          "preference": 0
+        },
+        "use_redirects": "Disabled",
+        "ip_option_lsrr": "Enabled",
+        "ip_option_ssrr": "Enabled",
+        "ip_option_rr": "Enabled",
+        "ip_option_ts": "Enabled",
+        "ip_option_ra": "Enabled",
+        "route_sharing": "Disabled",
+        "route_compression": "Disabled",
+        "originated_packets": "Don't require ipforwarding",
+        "max_shared_gateways_current": 4,
+        "max_shared_gateways_configured": 4,
+        "route_sharing_hash": "CRC Lower",
+        "interfaces": {
+          "VLAN0255": {
+            "ip_address": "10.255.254.3/16",
+            "flags": "EU----MPuRX---------",
+            "nsia": 0
+          },
+          "VLAN2222": {
+            "ip_address": "10.1.222.3/24",
+            "flags": "EUf---MPuRX---------",
+            "nsia": 0
+          }
+        }
+      }
+    }
+  ]
+}

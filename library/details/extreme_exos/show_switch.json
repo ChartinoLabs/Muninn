@@ -1,0 +1,299 @@
+{
+  "os": "extreme_exos",
+  "command": "show switch",
+  "schema": {
+    "name": "ShowSwitchResult",
+    "fields": {
+      "sys_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sys_location": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sys_contact": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_mac": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sys_health_check": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "recovery_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_watchdog": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "trusted_delivery": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "timezone": {
+        "type": {
+          "name": "Timezone",
+          "fields": {
+            "auto_dst": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "gmt_offset_minutes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "dst_minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "dst_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "dst_begins": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "dst_ends": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "boot_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boot_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "next_reboot": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "image_selected": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "image_booted": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "primary_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "primary_patch": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "secondary_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "secondary_patch": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "config_selected": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "config_booted": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "config_automatic": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "configurations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Saved configuration filename.",
+          "value": {
+            "name": "Configuration",
+            "fields": {
+              "created_by": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size_bytes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "saved_on": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "laa_mac": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Stack with patch continuations and factory default configuration",
+      "input": "\nSysName:          exos-stack-01\nSysLocation:      \nSysContact:       https://www.extremenetworks.com/support/\nSystem MAC:       00:04:96:00:00:01\nSystem Type:      5320-48P-8XE (Stack)\n\nSysHealth check:  Enabled (Normal)\nRecovery Mode:    All\nSystem Watchdog:  Enabled\n\nCurrent Time:     Wed Jan  7 10:09:00 2026\nTimezone:         [Auto DST Enabled] GMT Offset: -360 minutes, name is not set.\n                  DST of 60 minutes is currently not in effect, name is not set.\n                  DST begins every second Sunday March at 2:00\n                  DST ends every first Sunday November at 2:00\n\nBoot Time:        Mon Jan  5 14:28:07 2026\nBoot Count:       19\nNext Reboot:      None scheduled\nSystem UpTime:    1 days 19 hours 40 minutes 52 seconds\n\nCurrent State:    OPERATIONAL             \nImage Selected:   primary                 \nImage Booted:     primary                 \nPrimary ver:      31.7.1.4                \n                  patch1-56\nSecondary ver:    30.6.1.11   \n                  patch1-11\n\nConfig Selected:  primary.cfg                                          \nConfig Booted:    Factory Default                                     \nConfig Automatic: NONE (Disabled)\n\nprimary.cfg       Created by ExtremeXOS version 31.7.1.4\n                  243764 bytes saved on Tue Jan  6 15:39:04 2026\n\n\nLAA MAC:          Locally Administered MAC Address Disabled\n",
+      "expected": {
+        "sys_name": "exos-stack-01",
+        "sys_contact": "https://www.extremenetworks.com/support/",
+        "system_mac": "00:04:96:00:00:01",
+        "system_type": "5320-48P-8XE (Stack)",
+        "sys_health_check": "Enabled (Normal)",
+        "recovery_mode": "All",
+        "system_watchdog": "Enabled",
+        "current_time": "Wed Jan  7 10:09:00 2026",
+        "timezone": {
+          "auto_dst": "Enabled",
+          "gmt_offset_minutes": -360,
+          "dst_minutes": 60,
+          "dst_status": "not in effect",
+          "dst_begins": "every second Sunday March at 2:00",
+          "dst_ends": "every first Sunday November at 2:00"
+        },
+        "boot_time": "Mon Jan  5 14:28:07 2026",
+        "boot_count": 19,
+        "next_reboot": "None scheduled",
+        "system_uptime": "1 days 19 hours 40 minutes 52 seconds",
+        "current_state": "OPERATIONAL",
+        "image_selected": "primary",
+        "image_booted": "primary",
+        "primary_version": "31.7.1.4",
+        "primary_patch": "patch1-56",
+        "secondary_version": "30.6.1.11",
+        "secondary_patch": "patch1-11",
+        "config_selected": "primary.cfg",
+        "config_booted": "Factory Default",
+        "config_automatic": "NONE (Disabled)",
+        "laa_mac": "Locally Administered MAC Address Disabled",
+        "configurations": {
+          "primary.cfg": {
+            "created_by": "ExtremeXOS",
+            "version": "31.7.1.4",
+            "size_bytes": 243764,
+            "saved_on": "Tue Jan  6 15:39:04 2026"
+          }
+        }
+      }
+    },
+    {
+      "name": "Verified image and saved Switch Engine configuration",
+      "input": "\nSysName:          exos-core-02\nSysLocation:      datacenter\nSysContact:       https://www.extremenetworks.com/support/\nSystem MAC:       00:04:96:00:00:31\nSystem Type:      7520-48Y-8C-SwitchEngine\n\nSysHealth check:  Enabled (Normal)\nRecovery Mode:    All\nSystem Watchdog:  Enabled\nTrusted Delivery: Boot Image Verified\n\nCurrent Time:     Wed Nov 25 16:34:23 2026\nTimezone:         [Auto DST Enabled] GMT Offset: -360 minutes, name is not set.\n                  DST of 60 minutes is currently not in effect, name is not set.\n                  DST begins every second Sunday March at 2:00\n                  DST ends every first Sunday November at 2:00\n\nBoot Time:        Wed Mar 12 16:26:22 2025\nBoot Count:       2\nNext Reboot:      None scheduled\nSystem UpTime:    623 days 1 hour 8 minutes \n\nCurrent State:    OPERATIONAL             \nImage Selected:   secondary               \nImage Booted:     secondary               \nPrimary ver:      32.6.3.127              \nSecondary ver:    33.1.1.31   \n\nConfig Selected:  primary.cfg                                          \nConfig Booted:    primary.cfg                                          \nConfig Automatic: NONE (Disabled)\n\nprimary.cfg       Created by Extreme Networks Switch Engine version 33.1.1.31\n                  933971 bytes saved on Wed Nov 11 08:46:10 2026\n\n\nLAA MAC:          Locally Administered MAC Address Disabled\n",
+      "expected": {
+        "sys_name": "exos-core-02",
+        "sys_location": "datacenter",
+        "sys_contact": "https://www.extremenetworks.com/support/",
+        "system_mac": "00:04:96:00:00:31",
+        "system_type": "7520-48Y-8C-SwitchEngine",
+        "sys_health_check": "Enabled (Normal)",
+        "recovery_mode": "All",
+        "system_watchdog": "Enabled",
+        "trusted_delivery": "Boot Image Verified",
+        "current_time": "Wed Nov 25 16:34:23 2026",
+        "timezone": {
+          "auto_dst": "Enabled",
+          "gmt_offset_minutes": -360,
+          "dst_minutes": 60,
+          "dst_status": "not in effect",
+          "dst_begins": "every second Sunday March at 2:00",
+          "dst_ends": "every first Sunday November at 2:00"
+        },
+        "boot_time": "Wed Mar 12 16:26:22 2025",
+        "boot_count": 2,
+        "next_reboot": "None scheduled",
+        "system_uptime": "623 days 1 hour 8 minutes",
+        "current_state": "OPERATIONAL",
+        "image_selected": "secondary",
+        "image_booted": "secondary",
+        "primary_version": "32.6.3.127",
+        "secondary_version": "33.1.1.31",
+        "config_selected": "primary.cfg",
+        "config_booted": "primary.cfg",
+        "config_automatic": "NONE (Disabled)",
+        "laa_mac": "Locally Administered MAC Address Disabled",
+        "configurations": {
+          "primary.cfg": {
+            "created_by": "Extreme Networks Switch Engine",
+            "version": "33.1.1.31",
+            "size_bytes": 933971,
+            "saved_on": "Wed Nov 11 08:46:10 2026"
+          }
+        }
+      }
+    }
+  ]
+}

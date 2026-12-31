@@ -1,0 +1,91 @@
+{
+  "os": "extreme_exos",
+  "command": "show slot",
+  "schema": {
+    "name": "ShowSlotResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot label, such as Slot-1.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "configured": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Operational and empty stack slots",
+      "input": "Slots      Type                            Configured                      State       Ports\n---------- ------------------------------- ------------------------------- ----------- -----\nSlot-1     5320-48P-8XE                    5320-48P-8XE                    Operational   56   \nSlot-2     5320-48P-8XE                    5320-48P-8XE                    Operational   56   \nSlot-3     5320-48P-8XE                    5320-48P-8XE                    Operational   56   \nSlot-4                                                                     Empty          0   \nSlot-5                                                                     Empty          0   \nSlot-6                                                                     Empty          0   \nSlot-7                                                                     Empty          0   \nSlot-8                                                                     Empty          0\n",
+      "expected": {
+        "slots": {
+          "Slot-1": {
+            "state": "Operational",
+            "ports": 56,
+            "type": "5320-48P-8XE",
+            "configured": "5320-48P-8XE"
+          },
+          "Slot-2": {
+            "state": "Operational",
+            "ports": 56,
+            "type": "5320-48P-8XE",
+            "configured": "5320-48P-8XE"
+          },
+          "Slot-3": {
+            "state": "Operational",
+            "ports": 56,
+            "type": "5320-48P-8XE",
+            "configured": "5320-48P-8XE"
+          },
+          "Slot-4": {
+            "state": "Empty",
+            "ports": 0
+          },
+          "Slot-5": {
+            "state": "Empty",
+            "ports": 0
+          },
+          "Slot-6": {
+            "state": "Empty",
+            "ports": 0
+          },
+          "Slot-7": {
+            "state": "Empty",
+            "ports": 0
+          },
+          "Slot-8": {
+            "state": "Empty",
+            "ports": 0
+          }
+        }
+      }
+    }
+  ]
+}

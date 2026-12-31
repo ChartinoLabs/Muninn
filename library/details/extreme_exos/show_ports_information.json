@@ -1,0 +1,969 @@
+{
+  "os": "extreme_exos",
+  "command": "show ports information",
+  "schema": {
+    "name": "ShowPortsInformationResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "PortInformation",
+              "fields": {
+                "flags": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "link_state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "elsm": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "oam": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "macsec": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "link_ups": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "num_stp": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "num_vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "num_proto": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "jumbo_size": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "qos_profile": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "load_master": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "load_algorithm": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ELSM and OAM columns with adjacent link counts",
+      "input": "Port      Flags               Link      ELSM Link Num Num  Num   Jumbo QOS     Load\n                              State     /OAM UPS  STP VLAN Proto Size  profile Master\n=====================================================================================\n1         Dmjla---e--fMB---x- ready     - / -  0    1 3288   1   9216  none    1 a\n2         Dmjla---e--fMB---x- ready     - / -  1    1 3288   1   9216  none    1 a\n3         Dmjla---e--fMB---x- ready     - / -  7    1 3288   1   9216  none    1 a\n4         Dmjla---e--fMB---x- ready     - / -567    1 3288   1   9216  none    1 a\n5         Emj-----e--fMB---x- active    - / -  1    0    1   0   9216  none\n6         Emj-----e--fMB---x- active    - / -  2    0   74   0   9216  none\n7         Emj-----e--fMB---x- active    - / -  2    0   74   0   9216  none\n8         Emj-----e--fMB---x- ready     - / -  0    0    0   0   9216  none\n9         Dmj-----e--fMB---x- ready     - / -  0    0    0   0   9216  none\n10        Emj-----e--fMB---x- ready     - / -  0    0    0   0   9216  none\n11        Emj-----e--fMB---x- ready     - / -  0    0    1   1   9216  none\n12        Emj-----e--fMB---x- active    - / -  0    0   97   0   9216  none\n13        Emj-----e--fMB---x- active    - / -  1    1   55   1   9216  none\n14        Emj-----e--fMB---x- active    - / - 10    1  130   1   9216  none\n15        Emj-----e--fMB---x- active    - / -  0    1  191   1   9216  none\n16        Emj-----e--fMB---x- active    - / -  1    1  312   1   9216  none\n17        Emj-----e--fMB---x- ready     - / -1234   0 3289   0   9216  none\n18        Emj-----e--fMB---x- ready     - / -  0    0    0   0   9216  none\n19        Emj-----e--fMB---x- active    - / - 22    0  176   0   9216  none\n20        Emj-----e--fMB---x- ready     - / -  0    1    7   1   9216  none\n21        Dmj-----e--fMB---x- ready     - / -  4    0    1   1   9216  none\n22        Emj-----e--fMB---x- ready     - / -  0    1   11   1   9216  none\n23        Emj-----e--fMB---x- active    - / -  2    1 3324   1   9216  none\n24        Emj-----e--fMB---x- ready     - / -  2    0    1   0   9216  none\n25        Dmj-----e--fMB---x- ready     - / -  3    0    5   0   9216  none\n26        Emj-----e--fMB---x- ready     - / -  4    0    5   0   9216  none\n27        Emj-----e--fMB---x- ready     - / - 11    0    5   0   9216  none\n28        Emj-----e--fMB---x- ready     - / -  0    0    5   0   9216  none\n29        Emjla---e--fMB---x- ready     - / - 12    0   72   0   9216  none    29 a\n30        Dmj-----e--fMB---x- ready     - / -  2    1  532   1   9216  none\n31        Emj-----e--fMB---x- ready     - / -  0    0    0   0   9216  none\n32        Emj-----e--fMB---x- ready     - / -  0    0    0   0   9216  none\n33        Emjla---e--fMB---x- active    - / -  2    0  856   0   9216  none    33 a\n34        Emjla---e--fMB---x- ready     - / -  7    0   72   0   9216  none    29 a\n35        Emjla---e--fMB---x- active    - / -  1    0  856   0   9216  none    33 a\n36        Emj-----e--fMB---x- active    - / - 10    0    0   0   9216  none\n37        Emj-----e--fMB---x- active    - / -  0    0    0   0   9216  none\n38        Emjla---e--fMB---x- ready     - / -  0    0   26   0   9216  none    38 a\n39        Emjla---e--fMB---x- ready     - / -  0    0   26   0   9216  none    38 a\n40        Emj-----e--fMB---x- ready     - / -  0    0    7   0   9216  none\n41        Emj-----e--fMB---x- ready     - / -  0    1  118   1   9216  none\n42        Emj-----e--fMB---x- ready     - / -  0    1  317   1   9216  none\n43        Emj-----e--fMB---x- ready     - / -  5    1    2   1   9216  none\n44        Emj-----e--fMB---x- active    - / -  2    0    1   1   9216  none\n45        Emj-----e--fMB----- active    - / -  1    0  388   0   9216  none\n46        Emj-----e--fMB----- active    - / - 17    0    6   0   9216  none\n47        Emj-----e--fMB----- active    - / -  0    0  261   0   9216  none\n48        Emj-----e--fMB----- active    - / -  0    0  265   0   9216  none\n=====================================================================================\n> indicates Port Display Name truncated past 8 characters\nFlags : a - Load Sharing Algorithm address-based, D - Port Disabled,\n        e - Extreme Discovery Protocol Enabled, E - Port Enabled,\n        g - Egress TOS Enabled, i - Isolation, j - Jumbo Frame Enabled,\n        l - Load Sharing Enabled, m - MACLearning Enabled,\n        n - Ingress TOS Enabled, o - Dot1p Replacement Enabled,\n        P - Software redundant port(Primary),\n        R - Software redundant port(Redundant),\n        q - Background QOS Monitoring Enabled,\n        s - diffserv Replacement Enabled,\n        v - Vman Enabled, f - Unicast Flooding Enabled,\n        M - Multicast Flooding Enabled, B - Broadcast Flooding Enabled\n        L - Extreme Link Status Monitoring Enabled\n        O - Ethernet OAM Enabled\n        w - MACLearning Disabled with Forwarding\n        b - Rx and Tx Flow Control Enabled, x - Rx Flow Control Enabled\n        p - Priority Flow Control Enabled\n",
+      "expected": {
+        "ports": {
+          "1": [
+            {
+              "flags": "Dmjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 1,
+              "num_vlan": 3288,
+              "num_proto": 1,
+              "jumbo_size": 9216,
+              "load_master": "1",
+              "load_algorithm": "a"
+            }
+          ],
+          "2": [
+            {
+              "flags": "Dmjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 1,
+              "num_stp": 1,
+              "num_vlan": 3288,
+              "num_proto": 1,
+              "jumbo_size": 9216,
+              "load_master": "1",
+              "load_algorithm": "a"
+            }
+          ],
+          "3": [
+            {
+              "flags": "Dmjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 7,
+              "num_stp": 1,
+              "num_vlan": 3288,
+              "num_proto": 1,
+              "jumbo_size": 9216,
+              "load_master": "1",
+              "load_algorithm": "a"
+            }
+          ],
+          "4": [
+            {
+              "flags": "Dmjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 567,
+              "num_stp": 1,
+              "num_vlan": 3288,
+              "num_proto": 1,
+              "jumbo_size": 9216,
+              "load_master": "1",
+              "load_algorithm": "a"
+            }
+          ],
+          "5": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "6": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 2,
+              "num_stp": 0,
+              "num_vlan": 74,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "7": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 2,
+              "num_stp": 0,
+              "num_vlan": 74,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "8": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "9": [
+            {
+              "flags": "Dmj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "10": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "11": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "12": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 97,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "13": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 1,
+              "num_vlan": 55,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "14": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 10,
+              "num_stp": 1,
+              "num_vlan": 130,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "15": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 0,
+              "num_stp": 1,
+              "num_vlan": 191,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "16": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 1,
+              "num_vlan": 312,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "17": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 1234,
+              "num_stp": 0,
+              "num_vlan": 3289,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "18": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "19": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 22,
+              "num_stp": 0,
+              "num_vlan": 176,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "20": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 1,
+              "num_vlan": 7,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "21": [
+            {
+              "flags": "Dmj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 4,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "22": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 1,
+              "num_vlan": 11,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "23": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 2,
+              "num_stp": 1,
+              "num_vlan": 3324,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "24": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 2,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "25": [
+            {
+              "flags": "Dmj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 3,
+              "num_stp": 0,
+              "num_vlan": 5,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "26": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 4,
+              "num_stp": 0,
+              "num_vlan": 5,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "27": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 11,
+              "num_stp": 0,
+              "num_vlan": 5,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "28": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 5,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "29": [
+            {
+              "flags": "Emjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 12,
+              "num_stp": 0,
+              "num_vlan": 72,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "29",
+              "load_algorithm": "a"
+            }
+          ],
+          "30": [
+            {
+              "flags": "Dmj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 2,
+              "num_stp": 1,
+              "num_vlan": 532,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "31": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "32": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "33": [
+            {
+              "flags": "Emjla---e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 2,
+              "num_stp": 0,
+              "num_vlan": 856,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "33",
+              "load_algorithm": "a"
+            }
+          ],
+          "34": [
+            {
+              "flags": "Emjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 7,
+              "num_stp": 0,
+              "num_vlan": 72,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "29",
+              "load_algorithm": "a"
+            }
+          ],
+          "35": [
+            {
+              "flags": "Emjla---e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 0,
+              "num_vlan": 856,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "33",
+              "load_algorithm": "a"
+            }
+          ],
+          "36": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 10,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "37": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "38": [
+            {
+              "flags": "Emjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 26,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "38",
+              "load_algorithm": "a"
+            }
+          ],
+          "39": [
+            {
+              "flags": "Emjla---e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 26,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "38",
+              "load_algorithm": "a"
+            }
+          ],
+          "40": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 7,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "41": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 1,
+              "num_vlan": 118,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "42": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 1,
+              "num_vlan": 317,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "43": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 5,
+              "num_stp": 1,
+              "num_vlan": 2,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "44": [
+            {
+              "flags": "Emj-----e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 2,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "45": [
+            {
+              "flags": "Emj-----e--fMB-----",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 0,
+              "num_vlan": 388,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "46": [
+            {
+              "flags": "Emj-----e--fMB-----",
+              "link_state": "active",
+              "link_ups": 17,
+              "num_stp": 0,
+              "num_vlan": 6,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "47": [
+            {
+              "flags": "Emj-----e--fMB-----",
+              "link_state": "active",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 261,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "48": [
+            {
+              "flags": "Emj-----e--fMB-----",
+              "link_state": "active",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 265,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Truncated display names and a four-digit link count",
+      "input": "                                        ELSM/                                        \nPort      Flags               Link       OAM/   Link Num  Num   Num Jumbo QOS     Load\n                              State     MACsec   UPS STP VLAN Proto  Size profile Master\n========================================================================================\nUplink-A> Em------e--fMB---x- ready     - / -/ -   0   0    1     1  9216 none    \n1:2       Em------e--fMB---x- ready     - / -/ -   0   0    1     1  9216 none    \n1:3       Em------e--fMB---x- ready     - / -/ -  52   0    1     1  9216 none    \nshort     Em------e--fMB---x- active    - / -/ -5421   0    2     2  9216 none    \nServer-1> Em-la---e--fMB---x- active    - / -/ - 295   1   12     0  9216 none    1:54 a\n2:55      Dm------e--fMB---x- NotPresent- / -/ -   0   0    0     0  9216 none    \n========================================================================================\n> indicates Port Display Name truncated past 8 characters\nFlags : a - Load Sharing Algorithm address-based,\n        b - Rx and Tx Flow Control Enabled, B - Broadcast Flooding Enabled,\n        D - Port Disabled, e - Extreme Discovery Protocol Enabled,\n        E - Port Enabled, f - Unicast Flooding Enabled,\n        x - Rx Flow Control Enabled\n",
+      "expected": {
+        "ports": {
+          "Uplink-A>": [
+            {
+              "flags": "Em------e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "1:2": [
+            {
+              "flags": "Em------e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "1:3": [
+            {
+              "flags": "Em------e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 52,
+              "num_stp": 0,
+              "num_vlan": 1,
+              "num_proto": 1,
+              "jumbo_size": 9216
+            }
+          ],
+          "short": [
+            {
+              "flags": "Em------e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 5421,
+              "num_stp": 0,
+              "num_vlan": 2,
+              "num_proto": 2,
+              "jumbo_size": 9216
+            }
+          ],
+          "Server-1>": [
+            {
+              "flags": "Em-la---e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 295,
+              "num_stp": 1,
+              "num_vlan": 12,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "1:54",
+              "load_algorithm": "a"
+            }
+          ],
+          "2:55": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "NotPresent",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Breakout lanes and load sharing masters",
+      "input": "                                        ELSM/                                        \nPort      Flags               Link       OAM/   Link Num  Num   Num Jumbo QOS     Load\n                              State     MACsec   UPS STP VLAN Proto  Size profile Master\n========================================================================================\nSwitch-1> Em-la---e--fMB--Gx- active    - / -/ -   2   1   14     0  9216 none    42 a\n43        Dm------e--fMB--Gx- ready     - / -/ -   5   0   11     0  9216 none    \n44        Em------e--fMB--Gx- ready     - / -/ -   3   0   11     0  9216 none    \nSwitch-2> Em-la---e--fMB--Gx- active    - / -/ -  18   1   12     0  9216 none    45 a\nSwitch-3> Em-la---e--fMB--Gx- active    - / -/ -   3   1   12     0  9216 none    46 a\nSwitch-4> Em------e--fMB--Gx- active    - / -/ -   2   1   15     0  9216 none    \n48        Dm------e--fMB---x- ready     - / -/ -   0   0    0     0  9216 none    \nServer-1> Em-la---e--fMB--Gx- active    - / -/ -   1   1   60     0  9216 none    49 a\nServer-2> Em-la---e--fMB--Gx- active    - / -/ -   3   1   60     0  9216 none    49 a\nRack-A-1> Emjla---e--fMB--Gx- active    - / -/ -   1   1   43     0  9216 none    51:1 a\n51:2      Dm------e--fMB---x- NotPresent- / -/ -   0   0    0     0  9216 none    \n51:3      Dm------e--fMB---x- NotPresent- / -/ -   0   0    0     0  9216 none    \n51:4      Dm------e--fMB---x- NotPresent- / -/ -   0   0    0     0  9216 none    \nRack-A-2> Emjla---e--fMB--Gx- active    - / -/ -   1   1   43     0  9216 none    51:1 a\nRack-B-1> Emj-----e--fMB--Gx- ready     - / -/ - 104   1   43     0  9216 none    \n53:2      Dm------e--fMB---x- NotPresent- / -/ -   0   0    0     0  9216 none    \n53:3      Dm------e--fMB---x- NotPresent- / -/ -   0   0    0     0  9216 none    \n53:4      Dm------e--fMB---x- NotPresent- / -/ -   0   0    0     0  9216 none    \nRack-B-2> Emj-----e--fMB--Gx- ready     - / -/ -   2   1   43     0  9216 none    \nISL       Ewjla---e--fMB---x- active    - / -/ -   1   1   61     0  9216 none    55 a\n========================================================================================\n> indicates Port Display Name truncated past 8 characters\nFlags : a - Load Sharing Algorithm address-based,\n        b - Rx and Tx Flow Control Enabled, B - Broadcast Flooding Enabled,\n        D - Port Disabled, e - Extreme Discovery Protocol Enabled,\n        E - Port Enabled, f - Unicast Flooding Enabled,\n        x - Rx Flow Control Enabled\n",
+      "expected": {
+        "ports": {
+          "Switch-1>": [
+            {
+              "flags": "Em-la---e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 2,
+              "num_stp": 1,
+              "num_vlan": 14,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "42",
+              "load_algorithm": "a"
+            }
+          ],
+          "43": [
+            {
+              "flags": "Dm------e--fMB--Gx-",
+              "link_state": "ready",
+              "link_ups": 5,
+              "num_stp": 0,
+              "num_vlan": 11,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "44": [
+            {
+              "flags": "Em------e--fMB--Gx-",
+              "link_state": "ready",
+              "link_ups": 3,
+              "num_stp": 0,
+              "num_vlan": 11,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "Switch-2>": [
+            {
+              "flags": "Em-la---e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 18,
+              "num_stp": 1,
+              "num_vlan": 12,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "45",
+              "load_algorithm": "a"
+            }
+          ],
+          "Switch-3>": [
+            {
+              "flags": "Em-la---e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 3,
+              "num_stp": 1,
+              "num_vlan": 12,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "46",
+              "load_algorithm": "a"
+            }
+          ],
+          "Switch-4>": [
+            {
+              "flags": "Em------e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 2,
+              "num_stp": 1,
+              "num_vlan": 15,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "48": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "ready",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "Server-1>": [
+            {
+              "flags": "Em-la---e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 1,
+              "num_vlan": 60,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "49",
+              "load_algorithm": "a"
+            }
+          ],
+          "Server-2>": [
+            {
+              "flags": "Em-la---e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 3,
+              "num_stp": 1,
+              "num_vlan": 60,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "49",
+              "load_algorithm": "a"
+            }
+          ],
+          "Rack-A-1>": [
+            {
+              "flags": "Emjla---e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 1,
+              "num_vlan": 43,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "51:1",
+              "load_algorithm": "a"
+            }
+          ],
+          "51:2": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "NotPresent",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "51:3": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "NotPresent",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "51:4": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "NotPresent",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "Rack-A-2>": [
+            {
+              "flags": "Emjla---e--fMB--Gx-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 1,
+              "num_vlan": 43,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "51:1",
+              "load_algorithm": "a"
+            }
+          ],
+          "Rack-B-1>": [
+            {
+              "flags": "Emj-----e--fMB--Gx-",
+              "link_state": "ready",
+              "link_ups": 104,
+              "num_stp": 1,
+              "num_vlan": 43,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "53:2": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "NotPresent",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "53:3": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "NotPresent",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "53:4": [
+            {
+              "flags": "Dm------e--fMB---x-",
+              "link_state": "NotPresent",
+              "link_ups": 0,
+              "num_stp": 0,
+              "num_vlan": 0,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "Rack-B-2>": [
+            {
+              "flags": "Emj-----e--fMB--Gx-",
+              "link_state": "ready",
+              "link_ups": 2,
+              "num_stp": 1,
+              "num_vlan": 43,
+              "num_proto": 0,
+              "jumbo_size": 9216
+            }
+          ],
+          "ISL": [
+            {
+              "flags": "Ewjla---e--fMB---x-",
+              "link_state": "active",
+              "link_ups": 1,
+              "num_stp": 1,
+              "num_vlan": 61,
+              "num_proto": 0,
+              "jumbo_size": 9216,
+              "load_master": "55",
+              "load_algorithm": "a"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

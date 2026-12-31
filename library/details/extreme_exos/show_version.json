@@ -1,0 +1,230 @@
+{
+  "os": "extreme_exos",
+  "command": "show version",
+  "schema": {
+    "name": "ShowVersionResult",
+    "fields": {
+      "units": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch or stack slot label.",
+          "value": {
+            "name": "Unit",
+            "fields": {
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bootrom": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "image": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply label.",
+          "value": {
+            "name": "PowerSupply",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "image": {
+        "type": {
+          "name": "Image",
+          "fields": {
+            "product": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "version": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "patch": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "built_by": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "built_on": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "default_bootrom": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "alternate_bootrom": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "diagnostics": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "certified_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "build_tools_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Switch Engine stack with empty slots",
+      "input": "Slot-1          : 801106-00-AD TB0000000-00001 Rev AD BootROM: 3.4.2.11   IMG: 32.7.1.9  \nSlot-2          : 801106-00-AL TB0000000-00002 Rev AL BootROM: 3.4.2.11   IMG: 32.7.1.9  \nSlot-3          : 801106-00-AL TB0000000-00003 Rev AL BootROM: 3.4.2.11   IMG: 32.7.1.9  \nSlot-4          :\nSlot-5          :\nSlot-6          :\nSlot-7          :\nSlot-8          :\n\nImage   : Extreme Networks Switch Engine version 32.7.1.9 32.7.1.9-patch1-68 by release-manager\n          on Tue Nov 19 18:18:54 EST 2024\nBootROM : Default 3.4.2.11  Alternate 3.4.2.11\nDiagnostics : 3.0.1.17\nCertified Version : EXOS Linux 5.10.177, Extreme Networks FIPS Object Module 2.0.16a\nBuild Tools Version : exos-arm64-sdk-3.1.19.1.0\n",
+      "expected": {
+        "units": {
+          "Slot-1": {
+            "part_number": "801106-00-AD",
+            "serial_number": "TB0000000-00001",
+            "revision": "AD",
+            "image": "32.7.1.9",
+            "bootrom": "3.4.2.11"
+          },
+          "Slot-2": {
+            "part_number": "801106-00-AL",
+            "serial_number": "TB0000000-00002",
+            "revision": "AL",
+            "image": "32.7.1.9",
+            "bootrom": "3.4.2.11"
+          },
+          "Slot-3": {
+            "part_number": "801106-00-AL",
+            "serial_number": "TB0000000-00003",
+            "revision": "AL",
+            "image": "32.7.1.9",
+            "bootrom": "3.4.2.11"
+          },
+          "Slot-4": {},
+          "Slot-5": {},
+          "Slot-6": {},
+          "Slot-7": {},
+          "Slot-8": {}
+        },
+        "image": {
+          "product": "Extreme Networks Switch Engine",
+          "version": "32.7.1.9",
+          "built_by": "release-manager",
+          "built_on": "Tue Nov 19 18:18:54 EST 2024",
+          "patch": "32.7.1.9-patch1-68"
+        },
+        "default_bootrom": "3.4.2.11",
+        "alternate_bootrom": "3.4.2.11",
+        "diagnostics": "3.0.1.17",
+        "certified_version": "EXOS Linux 5.10.177, Extreme Networks FIPS Object Module 2.0.16a",
+        "build_tools_version": "exos-arm64-sdk-3.1.19.1.0"
+      }
+    },
+    {
+      "name": "Standalone switch with no BootROM version",
+      "input": "Switch          : 801122-00-AF SM0000000-00001 Rev AF BootROM: N/A        IMG: 33.1.1.31       \n\nImage   : Extreme Networks Switch Engine version 33.1.1.31 by release-manager\n          on Wed 11 Sep 2024 07:54:17 PM UTC\nDiagnostics : 1.1.5.0\nCertified Version : EXOS Linux 5.10.177, Extreme Networks FIPS Object Module 2.0.16i\nBuild Tools Version : exos-x86_64-sdk-3.1.19.1.0\n",
+      "expected": {
+        "units": {
+          "Switch": {
+            "part_number": "801122-00-AF",
+            "serial_number": "SM0000000-00001",
+            "revision": "AF",
+            "image": "33.1.1.31"
+          }
+        },
+        "image": {
+          "product": "Extreme Networks Switch Engine",
+          "version": "33.1.1.31",
+          "built_by": "release-manager",
+          "built_on": "Wed 11 Sep 2024 07:54:17 PM UTC"
+        },
+        "diagnostics": "1.1.5.0",
+        "certified_version": "EXOS Linux 5.10.177, Extreme Networks FIPS Object Module 2.0.16i",
+        "build_tools_version": "exos-x86_64-sdk-3.1.19.1.0"
+      }
+    },
+    {
+      "name": "Standalone switch with power supply entries",
+      "input": "Switch          : 800614-00-20 1234G-00001 Rev 20 BootROM: 1.0.1.8    IMG: 31.7.1.4  \nPSU-1       : Internal Power Supply  \nPSU-2       :\n\nImage   : ExtremeXOS version 31.7.1.4 31.7.1.4-patch1-56 by release-manager\n          on Mon Sep 19 09:30:16 EDT 2022\nBootROM : Default 1.0.1.8  Alternate 1.0.1.8\nDiagnostics : 5.13\nCertified Version : EXOS Linux 4.14.253, Extreme Networks FIPS Object Module 2.0.16m\nBuild Tools Version : exos-mips-sdk-3.1.10.1.0\n",
+      "expected": {
+        "units": {
+          "Switch": {
+            "part_number": "800614-00-20",
+            "serial_number": "1234G-00001",
+            "revision": "20",
+            "image": "31.7.1.4",
+            "bootrom": "1.0.1.8"
+          }
+        },
+        "power_supplies": {
+          "PSU-1": {
+            "description": "Internal Power Supply"
+          },
+          "PSU-2": {}
+        },
+        "image": {
+          "product": "ExtremeXOS",
+          "version": "31.7.1.4",
+          "built_by": "release-manager",
+          "built_on": "Mon Sep 19 09:30:16 EDT 2022",
+          "patch": "31.7.1.4-patch1-56"
+        },
+        "default_bootrom": "1.0.1.8",
+        "alternate_bootrom": "1.0.1.8",
+        "diagnostics": "5.13",
+        "certified_version": "EXOS Linux 4.14.253, Extreme Networks FIPS Object Module 2.0.16m",
+        "build_tools_version": "exos-mips-sdk-3.1.10.1.0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "os": "extreme_exos",
+  "command": "show vlan",
+  "schema": {
+    "name": "ShowVlanResult",
+    "fields": {
+      "untagged_ports_auto_move": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "virtual_routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VLAN ID.",
+            "value": {
+              "name": "Vlan",
+              "fields": {
+                "name": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "protocol_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "protocol": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "active_ports": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total_ports": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_vlans": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Virtual routers with addressed and unaddressed VLANs",
+      "input": "Untagged ports auto-move: Inform\n-----------------------------------------------------------------------------------------------\nName            VID  Protocol Addr       Flags                         Proto  Ports  Virtual   \n                                                                              Active router\n                                                                              /Total\n-----------------------------------------------------------------------------------------------\nDefault         1    192.0.2.1      /24  -f----------Tv-------------   ANY    6 /8   VR-Default \nexample-long-vlan-name 17   -----------------------------------------------   ANY    3 /5   VR-Default \nexample-vlan-15 16   -----------------------------------------------   ANY    2 /4   VR-Default \nguest           19   -----------------------------------------------   ANY    11/16  VR-Default \nLab_B           12   -----------------------------------------------   ANY    5 /9   VR-Default \nmlag-1          15   203.0.113.9    /29  ------I--------------------   ANY    1 /1   VR-Default \nMgmt            4095 -----------------------------------------------   ANY    0 /1   VR-Mgmt    \nrouted-1        13   198.51.100.1   /25  -f-----------v-------------   ANY    2 /2   VR-Default \nTest-Net        18   -----------------------------------------------   ANY    4 /7   VR-Default \nusers-a         11   -----------------------------------------------   ANY    2 /4   VR-Default \n-----------------------------------------------------------------------------------------------\nFlags : (B) BFD Enabled, (c) 802.1ad customer VLAN, (C) EAPS Control VLAN,\n        (d) Dynamically created VLAN, (D) VLAN Admin Disabled,\n        (E) ESRP Enabled, (f) IP Forwarding Enabled,\n        (F) Learning Disabled, (i) ISIS Enabled,\n        (I) Inter-Switch Connection VLAN for MLAG, (k) PTP Configured,\n        (l) MPLS Enabled, (L) Loopback Enabled, (m) IPmc Forwarding Enabled,\n        (M) Translation Member VLAN or Subscriber VLAN, (n) IP Multinetting Enabled,\n        (N) Network Login VLAN, (o) OSPF Enabled, (O) Virtual Network Overlay,\n        (p) PIM Enabled, (P) EAPS protected VLAN, (r) RIP Enabled,\n        (R) Sub-VLAN IP Range Configured, (s) Sub-VLAN, (S) Super-VLAN,\n        (t) Translation VLAN or Network VLAN, (T) Member of STP Domain,\n        (v) VRRP Enabled, (V) VPLS Enabled, (w) Layer 2 Forwarding Disabled,\n        (W) VPWS Enabled, (Y) Policy Enabled\n\nTotal number of VLAN(s) : 10\n",
+      "expected": {
+        "untagged_ports_auto_move": "Inform",
+        "virtual_routers": {
+          "VR-Default": {
+            "1": {
+              "name": "Default",
+              "protocol": "ANY",
+              "active_ports": 6,
+              "total_ports": 8,
+              "protocol_address": "192.0.2.1/24",
+              "flags": "-f----------Tv-------------"
+            },
+            "17": {
+              "name": "example-long-vlan-name",
+              "protocol": "ANY",
+              "active_ports": 3,
+              "total_ports": 5
+            },
+            "16": {
+              "name": "example-vlan-15",
+              "protocol": "ANY",
+              "active_ports": 2,
+              "total_ports": 4
+            },
+            "19": {
+              "name": "guest",
+              "protocol": "ANY",
+              "active_ports": 11,
+              "total_ports": 16
+            },
+            "12": {
+              "name": "Lab_B",
+              "protocol": "ANY",
+              "active_ports": 5,
+              "total_ports": 9
+            },
+            "15": {
+              "name": "mlag-1",
+              "protocol": "ANY",
+              "active_ports": 1,
+              "total_ports": 1,
+              "protocol_address": "203.0.113.9/29",
+              "flags": "------I--------------------"
+            },
+            "13": {
+              "name": "routed-1",
+              "protocol": "ANY",
+              "active_ports": 2,
+              "total_ports": 2,
+              "protocol_address": "198.51.100.1/25",
+              "flags": "-f-----------v-------------"
+            },
+            "18": {
+              "name": "Test-Net",
+              "protocol": "ANY",
+              "active_ports": 4,
+              "total_ports": 7
+            },
+            "11": {
+              "name": "users-a",
+              "protocol": "ANY",
+              "active_ports": 2,
+              "total_ports": 4
+            }
+          },
+          "VR-Mgmt": {
+            "4095": {
+              "name": "Mgmt",
+              "protocol": "ANY",
+              "active_ports": 0,
+              "total_ports": 1
+            }
+          }
+        },
+        "total_vlans": 10
+      }
+    }
+  ]
+}

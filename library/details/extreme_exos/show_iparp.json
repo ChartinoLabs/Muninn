@@ -1,0 +1,322 @@
+{
+  "os": "extreme_exos",
+  "command": "show iparp",
+  "schema": {
+    "name": "ShowIparpResult",
+    "fields": {
+      "virtual_routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "ARP MAC address including any parentheses.",
+              "value": {
+                "name": "Binding",
+                "fields": {
+                  "age": {
+                    "type": {
+                      "type": "union",
+                      "options": [
+                        "int",
+                        "str"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "static": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "vlan": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "vid": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "port": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "dynamic_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "static_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pending_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "in_request": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "in_response": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "out_request": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "out_response": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "failed_requests": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "proxy_answered": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rx_error": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dup_ip_addr": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rejected_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rejected_ip": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rejected_port": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rejected_interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "arp_address_check": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "arp_refresh": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "arp_sender_mac_learning": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "timeout_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "configured_timeout_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_timeout_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "locktime_milliseconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "retransmit_time_milliseconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reachable_time_milliseconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reachable_time_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "fast_convergence": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "configured_distributed_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_distributed_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "max_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_pending_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_proxy_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "configured_max_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_entries_note": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ARP bindings and global settings",
+      "input": "VR            Destination      Mac                Age  Static  VLAN          VID   Port\nVR-Default    10.128.32.4      00:d0:59:17:74:83   20      NO  bluered       4092  1:25\nVR-Default    10.128.32.8      00:01:30:ba:6a:a0    7      NO  Default       4095\n\nDynamic Entries  :           4             Static Entries            :          0\nPending Entries  :           0\n\nARP address check:    Enabled              ARP refresh               :    Enabled\nTimeout          :          20 minutes     ARP Sender-Mac Learning   :   Disabled\nLocktime         :        1000 milliseconds\nRetransmit Time  :        1000 milliseconds\nReachable Time   :      900000 milliseconds (Auto)\nFast Convergence :         Off \n\nARP Global Settings\nMax Entries         :    12288 \nMax Pending Entries :      256 \nMax Proxy Entries   :      256\n",
+      "expected": {
+        "virtual_routers": {
+          "VR-Default": {
+            "10.128.32.4": {
+              "00:d0:59:17:74:83": {
+                "vlan": "bluered",
+                "vid": 4092,
+                "age": 20,
+                "static": false,
+                "port": "1:25"
+              }
+            },
+            "10.128.32.8": {
+              "00:01:30:ba:6a:a0": {
+                "vlan": "Default",
+                "vid": 4095,
+                "age": 7,
+                "static": false
+              }
+            }
+          }
+        },
+        "dynamic_entries": 4,
+        "static_entries": 0,
+        "pending_entries": 0,
+        "arp_address_check": "Enabled",
+        "arp_refresh": "Enabled",
+        "timeout_minutes": 20,
+        "arp_sender_mac_learning": "Disabled",
+        "locktime_milliseconds": 1000,
+        "retransmit_time_milliseconds": 1000,
+        "reachable_time_milliseconds": 900000,
+        "reachable_time_mode": "Auto",
+        "fast_convergence": "Off",
+        "max_entries": 12288,
+        "max_pending_entries": 256,
+        "max_proxy_entries": 256
+      }
+    },
+    {
+      "name": "ARP statistics and configured and current settings",
+      "input": "VR            Destination      Mac                Age  Static  VLAN          VID  Port\nVR-Default    10.10.10.6       00:04:96:1f:a5:71    8      NO  bluered       4092  1\nVR-Default    10.128.32.1      (00:01:30:ba:6a:a0)  0      NO  Default       4095\nDynamic Entries  :           1             Static Entries            :          0\nPending Entries  :           0\nIn Request       :         111             In Response               :          3\nOut Request      :         110             Out Response              :        111\nFailed Requests  :           0\nProxy Answered   :           0\nRx Error         :           0             Dup IP Addr               :         0.0.0.0\nRejected Count   :                         Rejected IP               :\nRejected Port    :                         Rejected I/F              :\nMax ARP entries  :        4096             Max ARP pending entries   :        256\nARP address check:    Enabled              ARP refresh               :    Enabled\nTimeout          :    Configured:  10 minutes    Current:  30 minutes\nDistributed mode :    Configured:  On            Current:  Off\nMax ARP entries  :    Configured:  259000 (Distributed mode was turned \"on\" after boot)\nARP Sender-Mac Learning   :   Disabled\n",
+      "expected": {
+        "virtual_routers": {
+          "VR-Default": {
+            "10.10.10.6": {
+              "00:04:96:1f:a5:71": {
+                "vlan": "bluered",
+                "vid": 4092,
+                "age": 8,
+                "static": false,
+                "port": "1"
+              }
+            },
+            "10.128.32.1": {
+              "(00:01:30:ba:6a:a0)": {
+                "vlan": "Default",
+                "vid": 4095,
+                "age": 0,
+                "static": false
+              }
+            }
+          }
+        },
+        "dynamic_entries": 1,
+        "static_entries": 0,
+        "pending_entries": 0,
+        "in_request": 111,
+        "in_response": 3,
+        "out_request": 110,
+        "out_response": 111,
+        "failed_requests": 0,
+        "proxy_answered": 0,
+        "rx_error": 0,
+        "dup_ip_addr": "0.0.0.0",
+        "max_entries": 4096,
+        "max_pending_entries": 256,
+        "arp_address_check": "Enabled",
+        "arp_refresh": "Enabled",
+        "configured_timeout_minutes": 10,
+        "current_timeout_minutes": 30,
+        "configured_distributed_mode": "On",
+        "current_distributed_mode": "Off",
+        "configured_max_entries": 259000,
+        "max_entries_note": "Distributed mode was turned \"on\" after boot",
+        "arp_sender_mac_learning": "Disabled"
+      }
+    }
+  ]
+}

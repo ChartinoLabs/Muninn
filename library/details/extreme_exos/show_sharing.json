@@ -1,0 +1,550 @@
+{
+  "os": "extreme_exos",
+  "command": "show sharing",
+  "schema": {
+    "name": "ShowSharingResult",
+    "fields": {
+      "trunks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Trunk",
+            "fields": {
+              "current_master": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "agg_control": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "min_active": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "below_min_active": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "algorithm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "agg_member": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "link_state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "link_up_transitions": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "custom_algorithm_configuration": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "custom_hash_seed": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "number_of_load_sharing_trunks": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Load sharing without minimum active counts",
+      "input": "Load Sharing Monitor\nConfig    Current    Agg       Ld Share    Ld Share  Agg   Link    Link Up\nMaster    Master     Control   Algorithm   Group     Mbr   State   Transitions\n==============================================================================\n     1               LACP      L3_L4       1          -      R        0\n                               L3_L4       2          -      R        1\n                               L3_L4       3          -      R        7\n                               L3_L4       4          -      R        0\n    29               LACP      L3_L4       29         -      R       12\n                               L3_L4       34         -      R        7\n    33     33        LACP      L2          33         Y      A        2\n                               L2          35         Y      A        1\n    38               LACP      L3_L4       38         -      R        0\n                               L3_L4       39         -      R        0\n==============================================================================\nLink State: A-Active, D-Disabled, R-Ready, NP-Port not present, L-Loopback\nLoad Sharing Algorithm: (L2) Layer 2 address based, (L3) Layer 3 address based\n                        (L3_L4) Layer 3 address and Layer 4 port based\n                        (custom) User-selected address-based configuration\nCustom Algorithm Configuration: ipv4 L3-and-L4, xor\nNumber of load sharing trunks: 4\n",
+      "expected": {
+        "trunks": {
+          "1": {
+            "agg_control": "LACP",
+            "members": {
+              "1": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 0
+              },
+              "2": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 1
+              },
+              "3": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 7
+              },
+              "4": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 0
+              }
+            }
+          },
+          "29": {
+            "agg_control": "LACP",
+            "members": {
+              "29": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 12
+              },
+              "34": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 7
+              }
+            }
+          },
+          "33": {
+            "agg_control": "LACP",
+            "members": {
+              "33": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 2,
+                "agg_member": true
+              },
+              "35": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 1,
+                "agg_member": true
+              }
+            },
+            "current_master": "33"
+          },
+          "38": {
+            "agg_control": "LACP",
+            "members": {
+              "38": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 0
+              },
+              "39": {
+                "algorithm": "L3_L4",
+                "link_state": "R",
+                "link_up_transitions": 0
+              }
+            }
+          }
+        },
+        "number_of_load_sharing_trunks": 4,
+        "custom_algorithm_configuration": "ipv4 L3-and-L4, xor"
+      }
+    },
+    {
+      "name": "Static group below the active minimum",
+      "input": "Load Sharing Monitor\nConfig    Current Agg     Min    Ld Share  Flags Ld Share  Agg Link  Link Up\nMaster    Master  Control Active Algorithm       Group     Mbr State Transitions\n================================================================================\n    45            Static     1    L2        A     45        -     R       0\n                                  L2              46        -     R       0\n    47            Static    <2    L2        A     47        -     R       0\n                                  L2              48        -     R       0\n================================================================================\nLink State: A-Active, D-Disabled, R-Ready, NP-Port not present, L-Loopback\nMinimum Active: (<) Group is down. # active links less than configured minimum\nLoad Sharing Algorithm: (L2) Layer 2 address based, (L3) Layer 3 address based\n                        (L3_L4) Layer 3 address and Layer 4 port based\nDistribution Mode Flags:\n        A - All: Distribute to all members\n        L - Local Slot: Distribute to members local to ingress slot\n        P - Port Lists: Distribute to per-slot configurable subset of members\nNumber of load sharing trunks: 2\n",
+      "expected": {
+        "trunks": {
+          "45": {
+            "agg_control": "Static",
+            "members": {
+              "45": {
+                "algorithm": "L2",
+                "link_state": "R",
+                "link_up_transitions": 0
+              },
+              "46": {
+                "algorithm": "L2",
+                "link_state": "R",
+                "link_up_transitions": 0
+              }
+            },
+            "min_active": 1,
+            "flags": "A"
+          },
+          "47": {
+            "agg_control": "Static",
+            "members": {
+              "47": {
+                "algorithm": "L2",
+                "link_state": "R",
+                "link_up_transitions": 0
+              },
+              "48": {
+                "algorithm": "L2",
+                "link_state": "R",
+                "link_up_transitions": 0
+              }
+            },
+            "min_active": 2,
+            "below_min_active": true,
+            "flags": "A"
+          }
+        },
+        "number_of_load_sharing_trunks": 2
+      }
+    },
+    {
+      "name": "Lane members and custom hash seed",
+      "input": "Load Sharing Monitor\nConfig    Current Agg     Min    Ld Share        Ld Share  Agg Link  Link Up\nMaster    Master  Control Active Algorithm Flags Group     Mbr State Transitions\n================================================================================\n     1      1     LACP       1    L2        A     1         Y     A       0\n     7      7     LACP       1    L2        A     7         Y     A       0\n                                  L2              8         Y     A       0\n    39     39     LACP       1    L2        A     39        Y     A       2\n    40     40     LACP       1    L2        A     40        Y     A       0\n    41     41     LACP       1    L2        A     41        Y     A       0\n    42     42     LACP       1    L2        A     42        Y     A       1\n    45     45     LACP       1    L2        A     45        Y     A       1\n    46     46     LACP       1    L2        A     46        Y     A       2\n    49     49     LACP       1    L2        A     49        Y     A       0\n                                  L2              50        Y     A       0\n  51:1   51:1     LACP       1    L2        A     51:1      Y     A       1\n                                  L2              52        Y     A       1\n    55     55     LACP       1    L2        A     55        Y     A       0\n                                  L2              56        Y     A       0\n================================================================================\nLink State: A-Active, D-Disabled, R-Ready, NP-Port not present, L-Loopback\nMinimum Active: (<) Group is down. # active links less than configured minimum\nLoad Sharing Algorithm: (L2) Layer 2 address based, (L3) Layer 3 address based\n                        (L3_L4) Layer 3 address and Layer 4 port based\n                        (custom) User-selected address-based configuration\nCustom Algorithm Configuration: ipv4 L3-and-L4, xor\nCustom Hash Seed: Switch MAC address (0x00000000)\nFlags:\n    A - All: Distribute to all members,\n    d - Dynamically created shared port,\n    L - Local Slot: Distribute to members local to ingress slot,\n    P - Port Lists: Distribute to per-slot configurable subset of members,\n    R - Resilient Hashing enabled.\nNumber of load sharing trunks: 11\n",
+      "expected": {
+        "trunks": {
+          "1": {
+            "agg_control": "LACP",
+            "members": {
+              "1": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "1",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "7": {
+            "agg_control": "LACP",
+            "members": {
+              "7": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              },
+              "8": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "7",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "39": {
+            "agg_control": "LACP",
+            "members": {
+              "39": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 2,
+                "agg_member": true
+              }
+            },
+            "current_master": "39",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "40": {
+            "agg_control": "LACP",
+            "members": {
+              "40": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "40",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "41": {
+            "agg_control": "LACP",
+            "members": {
+              "41": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "41",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "42": {
+            "agg_control": "LACP",
+            "members": {
+              "42": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 1,
+                "agg_member": true
+              }
+            },
+            "current_master": "42",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "45": {
+            "agg_control": "LACP",
+            "members": {
+              "45": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 1,
+                "agg_member": true
+              }
+            },
+            "current_master": "45",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "46": {
+            "agg_control": "LACP",
+            "members": {
+              "46": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 2,
+                "agg_member": true
+              }
+            },
+            "current_master": "46",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "49": {
+            "agg_control": "LACP",
+            "members": {
+              "49": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              },
+              "50": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "49",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "51:1": {
+            "agg_control": "LACP",
+            "members": {
+              "51:1": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 1,
+                "agg_member": true
+              },
+              "52": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 1,
+                "agg_member": true
+              }
+            },
+            "current_master": "51:1",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "55": {
+            "agg_control": "LACP",
+            "members": {
+              "55": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              },
+              "56": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "55",
+            "min_active": 1,
+            "flags": "A"
+          }
+        },
+        "number_of_load_sharing_trunks": 11,
+        "custom_algorithm_configuration": "ipv4 L3-and-L4, xor",
+        "custom_hash_seed": "Switch MAC address (0x00000000)"
+      }
+    },
+    {
+      "name": "Static and LACP groups with missing current masters",
+      "input": "Load Sharing Monitor\nConfig    Current Agg     Min    Ld Share        Ld Share  Agg Link  Link Up\nMaster    Master  Control Active Algorithm Flags Group     Mbr State Transitions\n================================================================================\n     1      1     Static     1    L2        A     1         Y     A       0\n                                  L2              2         Y     A       0\n     3      3     LACP       1    L2        A     3         Y     A       1\n     4      4     LACP       1    L2        A     4         Y     A       1\n     5            LACP       1    L2        A     5         -     R       0\n     6            LACP       1    L2        A     6         -     R       2\n     8      8     LACP       1    L2        A     8         Y     A       0\n    11            LACP       1    L3_L4     A     11        -     A       0\n    15     15     LACP       1    L2        A     15        Y     A      54\n    16     16     LACP       1    L2        A     16        Y     A      10\n================================================================================\nLink State: A-Active, D-Disabled, R-Ready, NP-Port not present, L-Loopback\nMinimum Active: (<) Group is down. # active links less than configured minimum\nLoad Sharing Algorithm: (L2) Layer 2 address based, (L3) Layer 3 address based\n                        (L3_L4) Layer 3 address and Layer 4 port based\nFlags:\n    A - All: Distribute to all members,\n    d - Dynamically created shared port,\n    L - Local Slot: Distribute to members local to ingress slot,\n    P - Port Lists: Distribute to per-slot configurable subset of members,\n    R - Resilient Hashing enabled.\nNumber of load sharing trunks: 9\n",
+      "expected": {
+        "trunks": {
+          "1": {
+            "agg_control": "Static",
+            "members": {
+              "1": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              },
+              "2": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "1",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "3": {
+            "agg_control": "LACP",
+            "members": {
+              "3": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 1,
+                "agg_member": true
+              }
+            },
+            "current_master": "3",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "4": {
+            "agg_control": "LACP",
+            "members": {
+              "4": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 1,
+                "agg_member": true
+              }
+            },
+            "current_master": "4",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "5": {
+            "agg_control": "LACP",
+            "members": {
+              "5": {
+                "algorithm": "L2",
+                "link_state": "R",
+                "link_up_transitions": 0
+              }
+            },
+            "min_active": 1,
+            "flags": "A"
+          },
+          "6": {
+            "agg_control": "LACP",
+            "members": {
+              "6": {
+                "algorithm": "L2",
+                "link_state": "R",
+                "link_up_transitions": 2
+              }
+            },
+            "min_active": 1,
+            "flags": "A"
+          },
+          "8": {
+            "agg_control": "LACP",
+            "members": {
+              "8": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 0,
+                "agg_member": true
+              }
+            },
+            "current_master": "8",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "11": {
+            "agg_control": "LACP",
+            "members": {
+              "11": {
+                "algorithm": "L3_L4",
+                "link_state": "A",
+                "link_up_transitions": 0
+              }
+            },
+            "min_active": 1,
+            "flags": "A"
+          },
+          "15": {
+            "agg_control": "LACP",
+            "members": {
+              "15": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 54,
+                "agg_member": true
+              }
+            },
+            "current_master": "15",
+            "min_active": 1,
+            "flags": "A"
+          },
+          "16": {
+            "agg_control": "LACP",
+            "members": {
+              "16": {
+                "algorithm": "L2",
+                "link_state": "A",
+                "link_up_transitions": 10,
+                "agg_member": true
+              }
+            },
+            "current_master": "16",
+            "min_active": 1,
+            "flags": "A"
+          }
+        },
+        "number_of_load_sharing_trunks": 9
+      }
+    }
+  ]
+}

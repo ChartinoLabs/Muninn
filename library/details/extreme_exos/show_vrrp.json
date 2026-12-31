@@ -1,0 +1,177 @@
+{
+  "os": "extreme_exos",
+  "command": "show vrrp",
+  "schema": {
+    "name": "ShowVrrpResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Virtual router ID as printed.",
+            "value": {
+              "name": "VirtualRouter",
+              "fields": {
+                "vlan_state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "virtual_ip_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "master_mac_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "tracked_pings": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tracked_routes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tracked_vlans": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "preempt": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "advert_timer": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "fabric_routing": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "group": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "host_mobility": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_vrs": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Master, backup, and initializing routers",
+      "input": "                      Virtual                 Master                        \n   VLAN Name VRID Pri IP Address        State MAC Address       TP/TR/TV/P/T    /FR/G/HM\n Default(En) 0001 160 192.0.2.3          MSTR 00:00:5e:00:01:01  0  0  0 Y 1      N N  N\n Vlan-A(En)  0001 160 198.51.100.30      MSTR 00:00:5e:00:01:01  0  0  0 Y 1      N N  N\n Vlan-B(En)  0002 100 203.0.113.254      BKUP 00:00:5e:00:01:02  1  2  3 N 5      Y N  N\n Vlan-C(Ds)  0003 100 203.0.113.1        INIT 00:00:00:00:00:00  0  0  0 Y 1      N N  N\n\n  En-Enabled, Ds-Disabled, Pri-Priority, T-Advert Timer, P-Preempt\n  TP-Tracked Pings, TR-Tracked Routes, TV-Tracked VLANs, FR-Fabric Routing,\n  G-Group, HM-Host Mobility\n\nTotal number of VRs : 4\n\n",
+      "expected": {
+        "vlans": {
+          "Default": {
+            "0001": {
+              "vlan_state": "En",
+              "priority": 160,
+              "virtual_ip_address": "192.0.2.3",
+              "state": "MSTR",
+              "tracked_pings": 0,
+              "tracked_routes": 0,
+              "tracked_vlans": 0,
+              "advert_timer": 1,
+              "master_mac_address": "00:00:5e:00:01:01",
+              "preempt": true,
+              "fabric_routing": false,
+              "group": false,
+              "host_mobility": false
+            }
+          },
+          "Vlan-A": {
+            "0001": {
+              "vlan_state": "En",
+              "priority": 160,
+              "virtual_ip_address": "198.51.100.30",
+              "state": "MSTR",
+              "tracked_pings": 0,
+              "tracked_routes": 0,
+              "tracked_vlans": 0,
+              "advert_timer": 1,
+              "master_mac_address": "00:00:5e:00:01:01",
+              "preempt": true,
+              "fabric_routing": false,
+              "group": false,
+              "host_mobility": false
+            }
+          },
+          "Vlan-B": {
+            "0002": {
+              "vlan_state": "En",
+              "priority": 100,
+              "virtual_ip_address": "203.0.113.254",
+              "state": "BKUP",
+              "tracked_pings": 1,
+              "tracked_routes": 2,
+              "tracked_vlans": 3,
+              "advert_timer": 5,
+              "master_mac_address": "00:00:5e:00:01:02",
+              "preempt": false,
+              "fabric_routing": true,
+              "group": false,
+              "host_mobility": false
+            }
+          },
+          "Vlan-C": {
+            "0003": {
+              "vlan_state": "Ds",
+              "priority": 100,
+              "virtual_ip_address": "203.0.113.1",
+              "state": "INIT",
+              "tracked_pings": 0,
+              "tracked_routes": 0,
+              "tracked_vlans": 0,
+              "advert_timer": 1,
+              "master_mac_address": "00:00:00:00:00:00",
+              "preempt": true,
+              "fabric_routing": false,
+              "group": false,
+              "host_mobility": false
+            }
+          }
+        },
+        "total_vrs": 4
+      }
+    }
+  ]
+}

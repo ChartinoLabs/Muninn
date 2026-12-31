@@ -1,0 +1,179 @@
+{
+  "os": "extreme_exos",
+  "command": "show fdb",
+  "schema": {
+    "name": "ShowFdbResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Forwarding database MAC address.",
+            "value": {
+              "name": "FdbEntry",
+              "fields": {
+                "vlan_name": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "age": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ports": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "static": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "permanent": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "dynamic": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "dropped": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "locked": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "locked_with_timeout": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "fdb_aging_time": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAC addresses repeated across VLANs with virtual ports",
+      "input": "MAC                                      VLAN Name( Tag)  Age  Flags          Port / Virtual Port List\n------------------------------------------------------------------------------------------------------\n00:0c:29:4b:34:cf                             v101(0101) 0041  d m D          1:2\n00:0c:29:4b:34:cf                             v100(0100) 0041  d m P          1:2\n00:0c:29:d2:2d:48                             v102(0102) 0045  d miM          1:3, 1:45\n00:0c:29:d2:2d:48                             v100(0100) 0045  d m P          1:3\n00:0c:29:f1:f2:f5                             v100(0100) 0045  d miM          1:51:1, 1:45\n00:0c:29:f1:f2:f5                             v102(0102) 0045  d m P          1:1\n00:0c:29:f1:f2:f5                             v101(0101) 0000  d m P          1:1\n\nFlags : d - Dynamic, s - Static, p - Permanent, n - NetLogin, m - MAC, i - IP,\n        x - IPX, l - lockdown MAC, L - lockdown-timeout MAC, M- Mirror, B - Egress Blackhole,\n        b - Ingress Blackhole, v - MAC-Based VLAN, P - Private VLAN, T - VLAN translation,\n        D - drop packet, h - Hardware Aging (Age=0), o - IEEE 802.1ah Backbone MAC,\n        S - Software Controlled Deletion, r - MSRP,\n        X - VXLAN, E - EVPN\n\nTotal: 3 Static: 0  Perm: 0  Dyn: 3  Dropped: 1  Locked: 0  Locked with Timeout: 0\nFDB Aging time: 300\n",
+      "expected": {
+        "vlans": {
+          "0101": {
+            "00:0c:29:4b:34:cf": {
+              "vlan_name": "v101",
+              "age": 41,
+              "flags": "d m D",
+              "ports": [
+                "1:2"
+              ]
+            },
+            "00:0c:29:f1:f2:f5": {
+              "vlan_name": "v101",
+              "age": 0,
+              "flags": "d m P",
+              "ports": [
+                "1:1"
+              ]
+            }
+          },
+          "0100": {
+            "00:0c:29:4b:34:cf": {
+              "vlan_name": "v100",
+              "age": 41,
+              "flags": "d m P",
+              "ports": [
+                "1:2"
+              ]
+            },
+            "00:0c:29:d2:2d:48": {
+              "vlan_name": "v100",
+              "age": 45,
+              "flags": "d m P",
+              "ports": [
+                "1:3"
+              ]
+            },
+            "00:0c:29:f1:f2:f5": {
+              "vlan_name": "v100",
+              "age": 45,
+              "flags": "d miM",
+              "ports": [
+                "1:51:1",
+                "1:45"
+              ]
+            }
+          },
+          "0102": {
+            "00:0c:29:d2:2d:48": {
+              "vlan_name": "v102",
+              "age": 45,
+              "flags": "d miM",
+              "ports": [
+                "1:3",
+                "1:45"
+              ]
+            },
+            "00:0c:29:f1:f2:f5": {
+              "vlan_name": "v102",
+              "age": 45,
+              "flags": "d m P",
+              "ports": [
+                "1:1"
+              ]
+            }
+          }
+        },
+        "total": 3,
+        "static": 0,
+        "permanent": 0,
+        "dynamic": 3,
+        "dropped": 1,
+        "locked": 0,
+        "locked_with_timeout": 0,
+        "fdb_aging_time": 300
+      }
+    }
+  ]
+}
