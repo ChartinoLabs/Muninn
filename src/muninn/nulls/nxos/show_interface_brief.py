@@ -14,7 +14,7 @@ class EthernetEntryWithNulls(TypedDict):
     type: str
     mode: str
     status: str
-    reason: str
+    reason: str | None
     speed: str
     vlan: str | None
     port_channel: str | None
@@ -26,7 +26,7 @@ class PortChannelEntryWithNulls(TypedDict):
     type: str
     mode: str
     status: str
-    reason: str
+    reason: str | None
     speed: str
     protocol: str
     vlan: str | None

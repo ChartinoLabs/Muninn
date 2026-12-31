@@ -81,10 +81,6 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "vrf_ports_detail/001_tagged/expected.json",
         # The SR policy legend lists "none" alongside the three other metric modes.
         "iosxe/show_isis_teapp_policy_5.5.5.5/001_detail/expected.json",
-        # ACI and NX-OS print "none" as the literal Reason for an up interface.
-        "aci/show_interface_brief/001_leaf_n9k_c93180yc_fx/expected.json",
-        "aci/show_interface_brief/002_spine_n9k_c9332c/expected.json",
-        "arista_eos/show_version/004_ceos_lab/expected.json",
         # IOS-XR controller output uses "None" as a vendor-defined operational
         # mode for flowcontrol (None / Tx / Rx / Both).
         "cisco_iosxr/show_controllers_hundredgige_all/001_cpak/expected.json",
@@ -96,27 +92,12 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "ios/show_aaa_method-lists_authentication/001_basic/expected.json",
         "iosxe/show_aaa_method-lists_all/001_queues/expected.json",
         "iosxe/show_aaa_method-lists_authentication/001_queues/expected.json",
-        "arista_eos/show_version/005_ceos_clab/expected.json",
-        "ios/show_crypto_session_detail/001_basic/expected.json",
-        "ios/show_snmp_user/001_basic/expected.json",
         # "None" reports that a trustpoint has no certificate request.
         "iosxe/show_crypto_pki_trustpoint_status/001_basic/expected.json",
         "iosxe/show_crypto_pki_trustpoints_status/001_enrollment/expected.json",
         # NONE means that no version of this transceiver supports DOM.
         "iosxe/show_interfaces_transceiver_supported-list/001_management/expected.json",
         "iosxe/show_interfaces_transceiver_supported-list/002_basic/expected.json",
-        "iosxe/show_ip_dhcp_pool/001_one_subnet/expected.json",
-        "iosxe/show_netconf-yang_sessions/001_basic/expected.json",
-        "iosxe/show_redundancy/001_basic/expected.json",
-        "iosxe/show_redundancy/001_live_device/expected.json",
-        "iosxe/show_redundancy/002_no_standby/expected.json",
-        "iosxe/show_redundancy/003_asr1k/expected.json",
-        "iosxe/show_switch_detail/002_single_switch/expected.json",
-        "iosxe/show_switch_detail/003_unprovisioned_member/expected.json",
-        "linux/ip_address_show/001_standard_linux/expected.json",
-        "linux/ip_link_show/001_standard_linux/expected.json",
-        "nxos/show_interface_brief/001_basic/expected.json",
-        "nxos/show_interface_capabilities/001_basic/expected.json",
         # Explicit "No authentication" and RIP mode "none" describe the mode.
         "nxos/show_ip_ospf/001_multiple_vrfs/expected.json",
         "nxos/show_ip_ospf/002_inactive_area/expected.json",
@@ -126,12 +107,24 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "nxos/show_ip_ospf_interface/001_broadcast_loopback_shamlink/expected.json",
         "nxos/show_ip_ospf_interface/002_passive_bfd_md_auth/expected.json",
         "nxos/show_ip_ospf_interface/003_combined_ip_process_line/expected.json",
-        "nxos/show_port-channel_summary/003_down_and_empty/expected.json",
-        "paloalto_panos/show_system_info/001_pa_vm_basic/expected.json",
         # "none" is a valid Linux filesystem device name (used for tmpfs/bind
         # mounts), not a missing-value placeholder.
         "arista_eos/bash_df_-h/001_mounts/expected.json",
         "cisco_ftd/show_disk/001_basic/expected.json",
+        # EOS reports which image optimization is in use; None is one of the answers.
+        "arista_eos/show_version/004_ceos_lab/expected.json",
+        "arista_eos/show_version/005_ceos_clab/expected.json",
+        # A noAuth SNMPv3 user has the authentication protocol None.
+        "ios/show_snmp_user/001_basic/expected.json",
+        # link/none is the Linux link type of an interface without a hardware address.
+        "linux/ip_address_show/001_standard_linux/expected.json",
+        "linux/ip_link_show/001_standard_linux/expected.json",
+        # The port supports no rate mode.
+        "nxos/show_interface_capabilities/001_basic/expected.json",
+        # NONE is the protocol of a static port channel (channel-group mode on).
+        "nxos/show_port-channel_summary/003_down_and_empty/expected.json",
+        # An unlicensed VM-Series firewall reports the license none.
+        "paloalto_panos/show_system_info/001_pa_vm_basic/expected.json",
     }
 )
 

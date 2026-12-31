@@ -13,8 +13,8 @@ class StackPortEntryWithNulls(TypedDict):
 
     port1_status: str
     port2_status: str
-    port1_neighbor: str
-    port2_neighbor: str
+    port1_neighbor: str | None
+    port2_neighbor: str | None
 
 
 class SwitchEntryWithNulls(TypedDict):

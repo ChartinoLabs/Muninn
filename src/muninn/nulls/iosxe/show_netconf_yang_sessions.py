@@ -14,7 +14,7 @@ class NetconfYangSessionEntryWithNulls(TypedDict):
     transport: str
     username: str
     source_host: str
-    global_lock: str
+    global_lock: str | None
 
 
 class ShowNetconfYangSessionsResultWithNulls(TypedDict):

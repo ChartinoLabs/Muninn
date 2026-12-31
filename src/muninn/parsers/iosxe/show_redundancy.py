@@ -33,7 +33,7 @@ class ShowRedundancyResult(TypedDict):
     available_system_uptime: str
     switchovers_system_experienced: int
     standby_failures: int
-    last_switchover_reason: str
+    last_switchover_reason: NotRequired[str]
     hardware_mode: str
     configured_redundancy_mode: NotRequired[str]
     operating_redundancy_mode: NotRequired[str]
@@ -79,7 +79,10 @@ _SYSTEM_PATTERNS: tuple[tuple[re.Pattern[str], str, type], ...] = (
         int,
     ),
     (
-        re.compile(r"^Last\s+switchover\s+reason\s*=\s*(?P<value>.+)$", re.IGNORECASE),
+        re.compile(
+            r"^Last\s+switchover\s+reason\s*=(?!\s*none$)\s*(?P<value>.+)$",
+            re.IGNORECASE,
+        ),
         "last_switchover_reason",
         str,
     ),
@@ -324,7 +327,6 @@ def _validate_required_fields(result: dict[str, object]) -> None:
         "available_system_uptime",
         "switchovers_system_experienced",
         "standby_failures",
-        "last_switchover_reason",
         "hardware_mode",
         "maintenance_mode",
         "communications",

@@ -27,7 +27,7 @@ class ShowRedundancyResultWithNulls(TypedDict):
     available_system_uptime: str
     switchovers_system_experienced: int
     standby_failures: int
-    last_switchover_reason: str
+    last_switchover_reason: str | None
     hardware_mode: str
     configured_redundancy_mode: str | None
     operating_redundancy_mode: str | None

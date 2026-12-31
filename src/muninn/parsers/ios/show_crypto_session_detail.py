@@ -144,9 +144,9 @@ _STATUS_RE = re.compile(r"^\s*Status:\s+(.+?)\s*$")
 
 _SESSION_STATUS_RE = re.compile(r"^\s*Session status:\s+(.+?)\s*$")
 
-_FVRF_RE = re.compile(r"^\s*FVRF:\s+(\S+)\s*$")
+_FVRF_RE = re.compile(r"^\s*FVRF:\s+(?!none\s*$)(\S+)\s*$")
 
-_IVRF_RE = re.compile(r"^\s*IVRF:\s+(\S+)\s*$")
+_IVRF_RE = re.compile(r"^\s*IVRF:\s+(?!none\s*$)(\S+)\s*$")
 
 _PHASE1_ID_RE = re.compile(r"^\s*Phase1_id:\s+(\S+)\s*$")
 

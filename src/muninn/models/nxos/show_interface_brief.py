@@ -18,7 +18,7 @@ class EthernetEntryModel(MuninnModel):
     type: str
     mode: str
     status: str
-    reason: str
+    reason: str | None = None
     speed: str
     vlan: str | None = None
     port_channel: str | None = None
@@ -30,7 +30,7 @@ class PortChannelEntryModel(MuninnModel):
     type: str
     mode: str
     status: str
-    reason: str
+    reason: str | None = None
     speed: str
     protocol: str
     vlan: str | None = None

@@ -30,7 +30,7 @@ class ShowRedundancyModel(MuninnModel):
     available_system_uptime: str
     switchovers_system_experienced: int
     standby_failures: int
-    last_switchover_reason: str
+    last_switchover_reason: str | None = None
     hardware_mode: str
     configured_redundancy_mode: str | None = None
     operating_redundancy_mode: str | None = None

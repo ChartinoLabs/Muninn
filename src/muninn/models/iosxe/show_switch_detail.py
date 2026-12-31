@@ -15,8 +15,8 @@ class StackPortEntryModel(MuninnModel):
 
     port1_status: str
     port2_status: str
-    port1_neighbor: str
-    port2_neighbor: str
+    port1_neighbor: str | None = None
+    port2_neighbor: str | None = None
 
 
 class SwitchEntryModel(MuninnModel):
