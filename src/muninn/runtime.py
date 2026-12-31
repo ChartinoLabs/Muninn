@@ -374,6 +374,11 @@ _NOTHING_TO_REPORT = {
         r"|No SFP module present|SFP \d+/\d+:\s+No Inventory data available)"
         r"(?:\s+[^\s#>]*[#>])?"
     ),
+    OS.ALCATEL_AOS: re.compile(
+        r"(?:(?:\S+[ \t]+->|[^\s#>]*[>#])[ \t]*show port-security\s+)?"
+        r"No Port Security is configured in the system\."
+        r"(?:\s+(?:\S+[ \t]+->|[^\s#>]*[>#]))?"
+    ),
     OS.ARISTA_EOS: re.compile(
         r"% There seem to be no power supplies connected\."
         r"|Flags\s+-+(?:[ \t]+-+)*[ \t]*\n(?:[ \t]+\S - [^\n]*\n)+"

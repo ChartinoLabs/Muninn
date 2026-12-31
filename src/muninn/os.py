@@ -96,6 +96,14 @@ class CiscoIOS(OperatingSystem):
     aliases = ("ios", "cisco_ios")
 
 
+class AlcatelAOS(OperatingSystem):
+    """Alcatel-Lucent Enterprise OmniSwitch."""
+
+    name = "alcatel_aos"
+    display_name = "Alcatel-Lucent AOS"
+    aliases = ("alcatel_aos", "alcatel-aos", "omniswitch")
+
+
 class AristaEOS(OperatingSystem):
     """Arista EOS (data center and campus switches)."""
 
@@ -276,6 +284,7 @@ class OS(Enum):
     CISCO_IOSXE = CiscoIOSXE
     CISCO_IOSXR = CiscoIOSXR
     CISCO_IOS = CiscoIOS
+    ALCATEL_AOS = AlcatelAOS
     ARISTA_EOS = AristaEOS
     FORTINET_FORTIOS = FortinetFortiOS
     ARUBA_AOSCX = ArubaAOSCX
