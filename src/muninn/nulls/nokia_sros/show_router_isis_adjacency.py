@@ -14,7 +14,7 @@ class IsisAdjacencyEntryWithNulls(TypedDict):
     state: str
     hold_time: int
     interface: str
-    mt_id: int
+    mt_id: list[int]
 
 
 class ShowRouterIsisAdjacencyResultWithNulls(TypedDict):
@@ -38,3 +38,4 @@ class ShowRouterIsisAdjacencyResultWithNulls(TypedDict):
             IsisAdjacencyEntryWithNulls,
         ],
     ]
+    total_adjacencies: int | None
