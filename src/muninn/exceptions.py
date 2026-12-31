@@ -92,4 +92,4 @@ class FeatureNotEnabledError(EmptyOutputError):
 
 
 class CommandRejectedError(ParseError):
-    """Raised when CLI output says that the device rejected the command."""
+    """Raised when CLI output says that the command was rejected or failed."""
