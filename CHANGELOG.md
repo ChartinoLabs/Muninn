@@ -4,6 +4,360 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.20.0 - 2026-12-31
+
+### Upgrading from 0.19.0
+
+This release adds about 220 commands and command forms, three platforms (Aruba AOS-CX as `aruba_aoscx`, Fortinet FortiOS as `fortinet_fortios` and HP Comware as `hp_comware`), and many layouts that existing parsers could not read. It changes the results of the commands below. Pin `muninn-parsers<0.20` if your scripts use them and aren't ready.
+
+#### VLAN interface names
+
+IOS, IOS-XE, NX-OS, ACI and FTD interface names printed as `Vl100` or `vlan100` are returned as `Vlan100` instead of `VLAN100`. Update scripts that look for `VLAN100`, and save results that contain it again before comparing. Names printed in capitals, such as the spanning-tree instance `VLAN0010`, don't change.
+
+#### Moved values
+
+| Platform | Command | Change |
+|---|---|---|
+| Arista EOS | `show vrf` | `vrfs[vrf]` instead of `[vrf]` |
+| IOS-XE | `show license all`, `show license status` | `trust_code_installed[serial][role]` instead of `trust_code_installed[serial]` |
+| IOS-XE | `show license all`, `show license udi` | `ha_udi[serial][role]` instead of `ha_udi[serial]` |
+| IOS-XE | `show license all`, `show license authorization` | `authorizations[serial][role]` instead of `authorizations[serial]` |
+| IOS-XE | `show l2vpn evpn default-gateway`, `show l2vpn evpn default-gateway detail` | `evis[evi][address][mac][source]` instead of `evis[evi][address][mac]` |
+| IOS-XE | `show vtemplate` | New result with `templates` keyed by interface name, `usage_summary` and request statistics |
+
+The new keys replace the `role` and `source` fields.
+
+#### Values that are now lists
+
+These are lists even when the CLI prints one value.
+
+| Platform | Command | Fields |
+|---|---|---|
+| IOS-XE | `show macsec status interface` | `receive_sc.receive_sa.an` |
+| IOS-XR | `show diag details` | `eci_number`, `envmon_information` |
+| Nokia SR OS | `show router isis adjacency` | `mt_id` |
+
+#### Corrected values
+
+IOS-XR `show platform` returned wrong values, such as `N/A` for the state, when the CLI prints a PLIM column. Save results from those routers again before comparing.
+
+#### Fields that can now be missing
+
+Layouts that raised `ParseError` in 0.19.0 can leave out the fields below. Read them with `.get()`, or call `parse_with_nulls()` to get `None` for them.
+
+| Platform | Command | Fields |
+|---|---|---|
+| Arista EOS | `dir` | `total_bytes`, `free_bytes`, file `size` and `date` |
+| Arista EOS | `show inventory` | Fan, power supply and transceiver `model`, `num_fans`, port `count`, transceiver `manufacturer` |
+| IOS, IOS-XE | `ping` | `packets_sent`, `packets_received`, `success_rate_percent` |
+| IOS, IOS-XE | `show environment` | `critical_alarms`, `sensors`, sensor `reading` |
+| IOS, IOS-XE | `show inventory` | `name` |
+| IOS, IOS-XE | `show line` | `uses`, `noise`, `hardware_overruns`, `software_overruns` |
+| IOS, IOS-XE | `show lldp neighbors detail` | LLDP-MED policy `vlan`, `layer2_priority`, `dscp` |
+| IOS, IOS-XE | `show processes cpu sorted` | Total CPU utilization, process runtime, invocations, CPU usage and `tty` |
+| IOS, IOS-XE | `show spanning-tree` | Interface `cost`, `priority`, `port_number`, `type` |
+| IOS-XE | `show environment all` | `switches`, power supply `status` |
+| IOS-XE | `show ipv6 rip` | `vrfs` |
+| IOS-XE | `show mpls traffic-eng fast-reroute database` | `prefixes` |
+| IOS-XE | `show ospfv3 database nssa-external` | `address_families` |
+| IOS-XE | `show policy-map <policy> class <class>` | `classes` |
+| IOS-XE | `show vlan dot1q tag native` | `interfaces` |
+| IOS-XR | `admin show platform` | `hw_state`, `config_state` |
+| IOS-XR | `dir` | `total_bytes`, `free_bytes`, file `links` and `size_bytes` |
+| IOS-XR | `show cdp` | `interval`, `hold_time` |
+| IOS-XR | `show install active summary` | `label`, `packages` |
+| IOS-XR | `show ip interface brief`, `show ipv4 interface brief` | `ip_address`, `interface_status`, `protocol_status`, `vrf_name` |
+| IOS-XR | `show isis interface` | Topology `enabled` |
+| IOS-XR | `show isis statistics` | Queue `current` and `maximum`, route calculation `total` |
+| Junos | `show ddos-protection statistics` | All fields |
+| Junos | `show system processes brief` | All fields, when the CLI prints a section per node; they are then under `nodes` |
+| NX-OS | `show interface brief` | Management `speed` and `mtu` |
+| NX-OS | `show license usage` | `installed`, `status` |
+| PAN-OS | `show jobs all` | `result` |
+| Viptela | `show control connections` | `connections` |
+
+IOS and IOS-XE `show lldp neighbors detail` returns `"data"` as the LLDP-MED `vlan` when the CLI prints that instead of a number.
+
+#### Replies without entries
+
+More replies that list nothing raise `EmptyOutputError` or `FeatureNotEnabledError` instead of a plain `ParseError`. Replies that say a command failed, such as `%Error: Invalid file`, raise `CommandRejectedError`.
+
+#### Local parsers
+
+Local parser directories are no longer added to `sys.path`. Use relative imports between modules in the same directory: `from ._helpers import clean` instead of `from _helpers import clean`.
+
+### Added Parsers
+
+- Added parser support for `bluetoothctl show` on Linux.
+- Added parser support for `curl -V` on Linux.
+- Added parser support for `diagnose lldprx port neighbor details <port-name>` on Fortinet FortiOS.
+- Added parser support for `diagnose sys top` on Fortinet FortiOS.
+- Added parser support for `display arp` on HP Comware.
+- Added parser support for `display bgp peer ipv4` on HP Comware.
+- Added parser support for `display clock` on HP Comware.
+- Added parser support for `display counters inbound interface` and `display counters outbound interface` on HP Comware.
+- Added parser support for `display device manuinfo` on HP Comware.
+- Added parser support for `display interface brief` on HP Comware.
+- Added parser support for `display interface` on HP Comware.
+- Added parser support for `display ip interface` on HP Comware.
+- Added parser support for `display ip routing-table` on HP Comware.
+- Added parser support for `display ip vpn-instance <instance-name>` on HP Comware.
+- Added parser support for `display ip vpn-instance` on HP Comware.
+- Added parser support for `display link-aggregation member-port` on HP Comware.
+- Added parser support for `display link-aggregation verbose` on HP Comware.
+- Added parser support for `display lldp neighbor-information list` on HP Comware.
+- Added parser support for `display mac-address` on HP Comware.
+- Added parser support for `display route-policy` on HP Comware.
+- Added parser support for `display vlan all` on HP Comware.
+- Added parser support for `display vlan brief` on HP Comware.
+- Added parser support for `execute date` on Fortinet FortiOS.
+- Added parser support for `execute dhcp lease-list` on Fortinet FortiOS.
+- Added parser support for `execute log display` on Fortinet FortiOS.
+- Added parser support for `execute ping` on Fortinet FortiOS.
+- Added parser support for `execute time` on Fortinet FortiOS.
+- Added parser support for `execute traceroute` on Fortinet FortiOS.
+- Added parser support for `fnsysctl ifconfig` on Fortinet FortiOS.
+- Added parser support for `get hardware nic <nic-name>` on Fortinet FortiOS.
+- Added parser support for `get hardware nic` on Fortinet FortiOS.
+- Added parser support for `get router info bgp neighbors` on Fortinet FortiOS.
+- Added parser support for `get router info bgp summary` on Fortinet FortiOS.
+- Added parser support for `get router info ospf status` on Fortinet FortiOS.
+- Added parser support for `get router info routing-table all` on Fortinet FortiOS.
+- Added parser support for `get system arp` on Fortinet FortiOS.
+- Added parser support for `get system ha status` on Fortinet FortiOS.
+- Added parser support for `get system interface physical` on Fortinet FortiOS.
+- Added parser support for `get system interface` on Fortinet FortiOS.
+- Added parser support for `get system status` on Fortinet FortiOS.
+- Added parser support for `iwlist <interface> scanning` on Linux.
+- Added parser support for `ls -l` and `ls -al <path>` on Linux.
+- Added parser support for `pct list` on Linux.
+- Added parser support for `pveversion` on Linux.
+- Added parser support for `qm list` on Linux.
+- Added parser support for `show aaa authentication port-access interface all client-status` on Aruba AOS-CX.
+- Added parser support for `show arp all-vrfs` on Aruba AOS-CX.
+- Added parser support for `show bfd all-vrfs` on Aruba AOS-CX.
+- Added parser support for `show bgp all-vrfs all summary` on Aruba AOS-CX.
+- Added parser support for `show bgp vrf <vrf> <address-family> unicast local-sids` on IOS-XR.
+- Added parser support for `show flogi database` on NX-OS.
+- Added parser support for `show interface dom detail` on Aruba AOS-CX.
+- Added parser support for `show interface mgmt` on Aruba AOS-CX.
+- Added parser support for `show interface` on Aruba AOS-CX.
+- Added parser support for `show interfaces <interface>` on Junos.
+- Added parser support for `show ip cef <address>` on IOS-XE.
+- Added parser support for `show ip route all-vrfs` on Aruba AOS-CX.
+- Added parser support for `show lldp neighbors-info detail` and `show lldp neighbor-info detail` on Aruba AOS-CX.
+- Added parser support for `show mac-address-table` on Aruba AOS-CX.
+- Added parser support for `show module` on Aruba AOS-CX.
+- Added parser support for `show ntp associations` on Aruba AOS-CX.
+- Added parser support for `show ospf <process> vrf all-inclusive neighbor` on IOS-XR.
+- Added parser support for `show system inventory` on Aruba AOS-CX.
+- Added parser support for `show system` on Aruba AOS-CX.
+- Added parser support for `show utd engine standard statistics daq all` on IOS-XE.
+- Added parser support for `show vlan` on Aruba AOS-CX.
+- Added parser support for `show vpc peer-keepalive` on NX-OS.
+- Added parser support for `show vrf` on Aruba AOS-CX.
+- Added parser support for `show vsf detail` on Aruba AOS-CX.
+- Added parser support for `vim-cmd vmsvc/getallvms` on Linux.
+- Added parser support for `vim-cmd vmsvc/snapshot.get <vmid>` on Linux.
+- Added parser support for `vzlist` on Linux.
+- Added parser support for the four-column `show mpls interfaces all` table with VRF sections on IOS and IOS-XE.
+
+### Updated Parsers
+
+- Added ASIC temperatures, fan directions, and industrial switch readings to `show environment all` on IOS-XE.
+- Added ASR 901 voltages, fans, temperature alerts, events, and alarm contacts to `show environment` on IOS and IOS-XE.
+- Added IOS-XE parser support for `show diagnostic result module <module> test <test> detail` with test names and numeric ranges.
+- Added IOS-XE parser support for `show firmware version switch <switch> fantray` and `show firmware version switch <switch> all`.
+- Added IOS-XE parser support for `show idprom tan`.
+- Added IOS-XE parser support for `show logging onboard rp standby clilog detail`, including empty logs.
+- Added IOS-XE parser support for `show logging onboard rp standby counter detail`.
+- Added IOS-XE parser support for `show logging onboard rp standby environment detail`.
+- Added IOS-XE parser support for `show logging onboard rp standby message detail`.
+- Added IOS-XE parser support for `show platform hardware fed switch <switch> fwd-asic resource tcam table sghash asic_no all`.
+- Added IOS-XE parser support for `show platform software cpm switch <switch> bp active counters drop`.
+- Added IOS-XE parser support for `show platform software cpm switch <switch> bp active counters interface isis`.
+- Added IOS-XE parser support for `show platform software cpm switch <switch> bp active counters interface lacp`.
+- Added IOS-XE parser support for `show platform software fed active ip route summary` and `show platform software fed standby ip route summary`.
+- Added IOS-XE parser support for `show platform software infrastructure thread fastpath` without a trailing period.
+- Added IOS-XE parser support for `show platform sudi certificate`.
+- Added IOS-XE parser support for `show post switch <switch>`.
+- Added IOS-XE parser support for `show power inline consumption <interface>`.
+- Added IOS-XE parser support for single-number subslots in `show hw-module subslot <subslot> attribute`.
+- Added IOS-XE parser support for source and destination MAC addresses in `show platform software fed switch <switch> etherchannel <port-channel> load-balance` with `mac-vlanid`, `mac-ip-*`, and `mac-vlan-ip-*` methods.
+- Added IPv6 FQDN, per-user, MAC, and role-based rules to IOS-XE `show access-lists` and `show ip access-lists`.
+- Added LLDP, NetFlow, and DHCP details to `show monitor capture` packet displays on IOS-XE.
+- Added NX-OS parser support for `show monitor session all`.
+- Added OSPFv3 policy names, AH associations, and IPv6 error counters to IPsec SA reports on IOS and IOS-XE.
+- Added `default`, `ipv4`, `ipv6`, and `from <source-sgt> [to <destination-sgt>] <family>` selectors to `show cts role-based permissions` on IOS-XE.
+- Added `established_peers` to IOS-XE `show crypto isakmp sa detail` and `show crypto ikev2 session`, with the negotiated settings of each peer that stay the same after a rekey.
+- Added connection, IPv6, datalink, and MPLS records to IOS-XE `show flow monitor <name> cache`.
+- Added current and proposed reserved scales to `show sdm prefer custom` on IOS-XE.
+- Added interface service policies and class statistics to IOS-XE `show policy-map interface class <class-name>`.
+- Added named power stacks and automatic shutoff details to `show stack-power detail` on IOS-XE.
+- Added parser support for `show arp vrf <vrf> <interface-or-ip>` on IOS and IOS-XE.
+- Added parser support for `show dns-lookup hostname <hostname>` on IOS-XE.
+- Added parser support for `show ip dhcp snooping binding <mac>` on IOS and IOS-XE.
+- Added parser support for `show ip igmp groups <group> detail` on IOS and IOS-XE.
+- Added parser support for `show ip mrib vrf <vrf> route` on IOS-XE.
+- Added parser support for `show ip multicast vrf <vrf>` on IOS-XE.
+- Added parser support for `show ip nhrp vrf <vrf> <address>` on IOS-XE.
+- Added parser support for `show ip pim interface` on IOS-XE.
+- Added parser support for `show ip pim neighbor` on IOS-XE.
+- Added parser support for `show ip pim vrf <vrf> interface df` on IOS-XE.
+- Added parser support for `show ip vrf <vrf>` on IOS-XE.
+- Added parser support for `show ipv6 mld vrf <vrf> groups detail` on IOS-XE.
+- Added parser support for `show ipv6 mld vrf <vrf> interface` on IOS-XE.
+- Added parser support for `show ipv6 neighbors vrf <vrf> <interface>` on IOS and IOS-XE.
+- Added parser support for `show ipv6 nhrp stats` and `show ipv6 nhrp stats <tunnel>` on IOS-XE.
+- Added parser support for `show ipv6 nhrp traffic interface <interface>` on IOS-XE.
+- Added parser support for `show ipv6 pim vrf <vrf> interface` on IOS-XE.
+- Added parser support for `show ipv6 pim vrf <vrf> tunnel` on IOS-XE.
+- Added parser support for `show ipv6 routers vrf <vrf>` on IOS-XE.
+- Added parser support for `show nat64 translations protocol tcp`, `show nat64 translations v4 original <address>`, and `show nat64 translations v6 translated <address>` on IOS-XE.
+- Added parser support for `show route-map <name>` on IOS-XE.
+- Added parser support for `show table-map <name>` on IOS-XE.
+- Added parser support for `show vrf <vrf>` on IOS and IOS-XE.
+- Added per-core utilization and process tables without percent signs to `show processes cpu sorted` on IOS and IOS-XE.
+- Added priority levels, percentage shaping and policing, bandwidth ratios, and packet rates to IOS-XE `show policy-map`.
+- Added retransmission counters to IOS-XE `show crypto ikev2 stats exchange`.
+- Added running interfaces and their roles to `show cisp summary` on IOS-XE.
+- Added spaced interface names and class filters to `show policy-map interface <interface> input|output [class <class-name>]` on IOS and IOS-XE, including policing percentages, excess bursts, and queues without a heading.
+- Added support for `show bgp <address-family> unicast <prefix> detail` and `show bgp l2vpn evpn rd <rd> <prefix> detail` on IOS-XR.
+- Added support for `show bgp ipv6` on IOS-XE.
+- Added support for `show bgp l2vpn evpn all summary` and `show ip bgp l2vpn evpn all summary` on IOS-XE.
+- Added support for `show bgp l2vpn evpn route-type <route-type> vrf <vrf>` on NX-OS.
+- Added support for `show bgp l2vpn vpls all neighbors <neighbor>` on IOS and IOS-XE, including diverse-paths computation status.
+- Added support for `show bgp sessions vrf all` on NX-OS.
+- Added support for `show bgp vpnv4 unicast rd <rd> summary` and `show bgp vpnv4 unicast vrf <vrf> summary` on IOS and IOS-XE.
+- Added support for `show bgp vpnv4 unicast vrf <vrf> <prefix>` on IOS-XR.
+- Added support for `show bgp vrf <vrf> <prefix>`, `show bgp vpnv4 unicast vrf <vrf> <prefix>`, and `show ip bgp vpnv4 vrf <vrf> <prefix>` on IOS-XE, including VXLAN endpoints and additional paths.
+- Added support for `show cdp interface <interface>` on IOS-XR.
+- Added support for `show evpn evi vpn-id <vpn-id> mac` on IOS-XR.
+- Added support for `show interface <interface> stats` and `show interfaces <interface> stats` on IOS-XE.
+- Added support for `show interfaces <interface> summary` on IOS-XE.
+- Added support for `show interfaces <interface> transceiver detail` on IOS-XE.
+- Added support for `show ip bgp l2vpn evpn all`, `show ip bgp l2vpn vpls all`, `show ip bgp vpnv4 rd <rd>`, and `show ip bgp vpnv4 all neighbors <neighbor> received-routes` on IOS-XE.
+- Added support for `show ip bgp l2vpn evpn neighbors <neighbor>` and `show ip bgp link-state link-state neighbors` on IOS and IOS-XE, including BFD settings and inherited templates.
+- Added support for `show ip bgp vpnv4 rd <rd> neighbors <neighbor> advertised-routes` on IOS and IOS-XE.
+- Added support for `show ip dhcp snooping statistics vlan <vlan>` on NX-OS.
+- Added support for `show ip ospf interface vrf all` on NX-OS.
+- Added support for `show ip vrf detail` on IOS and IOS-XE, including separate VRF and table flags when the CLI omits the address family name.
+- Added support for `show ipv6 route vrf all` on NX-OS.
+- Added support for `show isis topology flex-algo <algorithm>` on IOS-XE, including the printed algorithm number.
+- Added support for `show lisp [<lisp-id>] remote-locator-set default-etrs` on IOS-XE.
+- Added support for `show lisp all extranet <extranet-name> instance-id <instance-id>` on IOS-XE, including missing table replies.
+- Added support for `show lisp all instance-id <instance-id> ethernet server reverse-address-resolution {detail | <mac>}` on IOS-XE.
+- Added support for `show lisp all instance-id <instance-id> ethernet server reverse-address-resolution` on IOS-XE for one or all instances.
+- Added support for `show lisp all` on IOS-XE.
+- Added support for `show lisp eid-table {default | vrf <vrf>} <address-family> away [<eid>]` on IOS-XE for IPv4 and IPv6 tables, addresses, and prefixes.
+- Added support for `show lisp instance-id * ipv4 database config-propagation <prefix>` on IOS-XE.
+- Added support for `show lisp instance-id <instance-id> ethernet statistics` on IOS-XE.
+- Added support for `show lisp vrf <vrf> session` on IOS-XE.
+- Added support for `show mka sessions interface <interface>` on IOS-XE.
+- Added support for `show monitor event-trace crypto from-boot <lines>` on IOS-XE.
+- Added support for `show mpls interfaces <interface>` on IOS-XR.
+- Added support for `show mpls ldp neighbor vrf <vrf> <interface> detail` on IOS-XR.
+- Added support for `show route protocol ospf`, `show route protocol ospf table <table>`, and `show route protocol static <prefix>` on Junos.
+- Added support for `show route vrf <vrf> ipv4 local` on IOS-XR.
+- Added support for `show storm-control <interface>` on IOS-XE.
+- Added support for `show tacacs public` and `show tacacs private` on IOS-XE and the optional expected replies counter on IOS and IOS-XE.
+- Added support for `show telemetry connection <index> brief` on IOS-XE.
+- Added support for `show telemetry ietf subscription all detail` on IOS-XE.
+- Added support for `show telemetry ietf subscription all` on IOS-XE.
+- Added support for `show track <track-id>` on IOS-XE and included VRF and route map names in `show track` output when present.
+- Added support for `show track ip route brief` and `show track ip sla brief` on NX-OS.
+- Added support for `show track list boolean and brief` on NX-OS.
+- Added support for directed broadcast `ping` replies without a success summary on IOS and IOS-XE.
+- Added support for grouped protocol thresholds in `show l2protocol-tunnel summary` on IOS-XE.
+- Added support for local radio endpoints, timers, and client uptime in `show dlep clients` on IOS-XE.
+- Added support for named VRFs in `show ospfv3 database nssa-external` on IOS-XE.
+- Added support for one or two file arguments to `show archive config differences` on IOS-XE.
+- Added support for protocol filters on IOS and IOS-XE, such as `show ip route eigrp` and `show ip route vrf <vrf> static`.
+- Added support for protocol filters on IOS and IOS-XE, such as `show ipv6 route static` and `show ipv6 route vrf <vrf> bgp`.
+- Added support for untagged LLDP-MED data VLAN policies in `show lldp neighbors detail` on IOS and IOS-XE.
+- Added the signature and signature version to `show platform integrity` on IOS-XE.
+- Arista EOS `dir` now reads recursive listings and entries without dates or space information.
+- Arista EOS `show inventory` now reads labeled system details, the hardware epoch, switched transceiver slots, and storage devices.
+- Extended IOS-XE `show lisp` to support router and locator table `site` lookups, `eid-table vrf` and `locator-table` server filters by `detail`, `name`, or `etr-address`, and `multihoming site-id <site-id> server detail`.
+- IOS-XE `show lisp` publisher details now include locator domain IDs, multihoming IDs, and metrics when printed.
+- Junos `show ddos-protection statistics` now accepts output without default flow modes.
+- Junos `show system processes brief` now reports resource usage by node on Junos Evolved.
+- Linux `ifconfig` now reads legacy `Link encap` interface listings.
+- More replies without data raise `EmptyOutputError` or `FeatureNotEnabledError` instead of a plain `ParseError`: EOS `show environment power` and `show port-channel summary`, IOS `show ip vrf interfaces`, IOS-XE `show flow monitor <name> cache`, `show ip cef`, `show ip mfib`, `show isis hostname` and `show switch`, and IOS-XR `show cdp` and `show controllers <interface>`.
+- NX-OS `show access-lists` now recognizes port ranges, unequal ports, address groups, TCP flags, ICMP types, and MAC class of service.
+- NX-OS `show interface brief` now includes management interfaces with no reported speed.
+- NX-OS `show ip igmp snooping` now reports the source IP proxy setting for each VLAN.
+- NX-OS `show license usage` now reads license authorization and per-package details.
+- PAN-OS `show jobs all` now reads the Dequeued and PositionInQ columns.
+- Replies saying that a command failed raise `CommandRejectedError`: IOS-XE `acm merge <file> validate` and `show meraki migration`, and Junos `show system configuration database usage`.
+- The IOS-XR `admin show platform` parser now reads node tables with a PLIM column.
+- The IOS-XR `dir` parser now reads file listings with byte totals and weekday timestamps.
+- The IOS-XR `show diag details` parser now reads modular port adapters, empty CLEI fields, and alternate IDPROM headings.
+- The IOS-XR `show evpn evi detail` parser now reads EVI tables without an encapsulation column and with optional table policies.
+- The IOS-XR `show install active summary` parser now reads default profiles and counted boot image lists.
+- The IOS-XR `show install active` parser now reads per-node boot information and active packages on 32-bit systems.
+- The IOS-XR `show ip interface brief` parser now reads interface tables without a VRF column.
+- The IOS-XR `show isis interface` parser now reads interfaces that report an invalid CLNS MTU.
+- The IOS-XR `show isis statistics` parser now reads older cache, timing, route calculation, and interface counters.
+- The IOS-XR `show mpls forwarding` parser now reads segment routing prefix and adjacency entries.
+- The IOS-XR `show platform` parser now reads CRS node tables with a PLIM column.
+- Updated `show bgp all detail` on IOS-XE to read IPv4 entries without a family heading and retain IPv6 link-local next hops and path flags.
+- Updated `show bgp all neighbors <neighbor> routes` on IOS-XE to recognize VPLS VE blocks and internal path markers attached to VPNv4 prefixes.
+- Viptela `show control connections` now reports vEdge connections by peer type, system IP, and local color.
+
+### Fixed Parsers
+
+- Fixed IOS-XE 17.15 output of `show crypto isakmp sa detail`, `show mpls traffic-eng autoroute`, `show mpls traffic-eng fast-reroute database`, `show ipv6 rip`, `show ipv6 mld interface`, `show ipv6 dhcp pool` and `show clns protocol`. `show ipv6 rip` returns `processes` when the CLI output names a RIP process instead of a VRF.
+- Fixed IOS-XE 17.18 output of `show l2vpn evpn summary`, `show l2vpn evpn evi detail` and `show vlan dot1q tag native`, and replies without entries from `show l2vpn evpn ethernet-segment`, `show dot1x all summary` and `show access-session brief`, which now raise `EmptyOutputError`.
+- Fixed IOS-XE `show authentication sessions interface` output with an Identifier column.
+- Fixed IOS-XE `show crypto isakmp sa detail` failing while a deleted SA is still listed. The SA is marked `deleted` and left out of `established_peers`.
+- Fixed IOS-XE `show ipv6 protocols` failing on BGP neighbors with a filter, weight or route map, which are now in `neighbor_policies`, and `show crypto ikev2 policy` failing on `Match application type`.
+- Fixed IOS-XE `show ipv6 protocols` failing on OSPF routers with both roles and on EIGRP NSF settings, and `show ipv6 dhcp pool` failing on a prefix delegation pool.
+- Fixed IOS-XE `show l2route evpn` tables that print only their headings, which now raise `EmptyOutputError`.
+- Fixed IOS-XE `show l2vpn evpn summary` failing on `Global Subnet Slicing` and `DHCP Relay Flooding Suppression`.
+- Fixed IOS-XE `show l2vpn evpn summary` failing on `NVE status`, and `show crypto isakmp` commands failing on `ISAKMP is turned off`, which now raises `FeatureNotEnabledError`.
+- Fixed IOS-XE `show lisp instance-id <instance-id> <service>` parsing for multiple publishers, resolver prefix lists, map-server domains, SGT, and locator settings.
+- Fixed IOS-XE `show lisp` publication detail parsing for locator domains, multihoming IDs, metrics, and merged extranet paths.
+- Fixed IOS-XE `show mka sessions` tables with Probe Count and CA-Type columns.
+- Fixed IOS-XE `show sdwan app-route sla-class` failing on a two-line heading, `show sdwan omp peers detail` failing on layer 2 counters, and `show sdwan` commands that reply `% No entries found.`, which now raise `EmptyOutputError`.
+- Fixed IOS-XE `show sdwan policy from-vsmart` failing when the default action of an app-route policy names an SLA class.
+- Fixed IOS-XE `show uac active-port` output with comma-separated pairs.
+- Fixed IOS-XE `show uac active-vlan` output with comma-separated pairs.
+- Fixed IOS-XE `show vlan dot1q tag native` when the global setting precedes the port table, and replies with only headings from `show device-tracking policies`, `show etherchannel protocol`, `show l2vpn evpn default-gateway`, `show l2vpn evpn ethernet-segment` and `show l2route evpn imet`, which now raise `EmptyOutputError`.
+- Fixed IOS-XR 7.11 output of `show vrrp statistics` and `show evpn group`, and `show dhcp ipv4 server binding` without leases, which now raises `EmptyOutputError`.
+- Fixed NX-OS 10.5 output of `show ipv6 pim interface` and `show monitor session <session>`, and replies without entries from `show monitor session <session>` and `show vpc orphan-ports`, which now raise `EmptyOutputError`.
+- Fixed NX-OS `show vpc orphan-ports` without orphan ports, which now raises `EmptyOutputError`.
+- Fixed `show bgp all neighbors` on IOS-XE for multisession peers with no parenthesized state.
+- Fixed `show interfaces switchport` on IOS and IOS-XE when the access VLAN is unassigned.
+- Fixed `show inventory` on IOS and IOS-XE to identify an unnamed chassis by its serial number.
+- Fixed `show line` on IOS and IOS-XE to read terminal tables without the Line and Int columns.
+- Fixed `show spanning-tree interface` on IOS and IOS-XE for VLAN instance names with a group prefix.
+- The IOS-XR `show cdp` parser now reads the "not enabled" state for CDPv2 advertisements.
+
+### Core Features
+
+- Added Aruba AOS-CX platform support.
+- Added Fortinet FortiOS platform support.
+- Added HP Comware platform support.
+
+### Breaking Changes
+
+- Arista EOS `show vrf` returns its VRFs under `vrfs`, so that `maximum_number_of_vrfs_allowed` has a place beside them. It also reads the layout with one row per protocol.
+- IOS-XE `show l2vpn evpn default-gateway` and `show l2vpn evpn default-gateway detail` now key entries by source below the MAC address, so an anycast gateway keeps every switch that advertises it. The `source` field is removed. In the detail command, the text printed before the source is in `label`.
+- IOS-XE `show license all`, `show license status`, `show license udi`, and `show license authorization` now preserve both supervisors when they share a serial number. In `trust_code_installed`, `ha_udi`, and `authorizations`, the former `role` field is now a key below the serial number, even for a single role.
+- IOS-XE `show macsec status interface` returns `receive_sc.receive_sa.an` as a list of integers, because the CLI can print several association numbers.
+- IOS-XE `show vtemplate` reads the layout the CLI prints and returns `templates` keyed by interface name, `usage_summary` and the request statistics. The old result, keyed by template number with `type`, `in_use` and `protect`, came from a layout with no known source and is removed.
+- In IOS-XR `show diag details`, each IDPROM's `info.eci_number` and `info.envmon_information` now hold lists of strings in CLI order. A single record is at index 0.
+- Local parser directories now load independently. Switch imports that relied on the directory being added to `sys.path` to relative imports.
+- Nokia SR OS `show router isis adjacency` returns `mt_id` as a list of integers, because the CLI can print several topology IDs. It also returns the printed `total_adjacencies`.
+- IOS, IOS-XE, NX-OS, ACI and FTD parsers return VLAN interfaces printed as `Vl100` or `vlan100` as `Vlan100` instead of `VLAN100`.
+
+### Internal
+
+- Documented relative imports inside local parser packages.
+- Speed checks in the tests no longer count parser loading or garbage collection pauses.
+
+
 ## 0.19.0 - 2026-12-28
 
 ### Upgrading from 0.18.0
