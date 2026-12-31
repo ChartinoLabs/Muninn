@@ -128,6 +128,14 @@ class HPComware(OperatingSystem):
     aliases = ("hp_comware", "comware", "hpe_comware")
 
 
+class HPProCurve(OperatingSystem):
+    """HP ProCurve (ArubaOS-Switch)."""
+
+    name = "hp_procurve"
+    display_name = "HP ProCurve"
+    aliases = ("hp_procurve", "procurve", "aruba_procurve")
+
+
 class HuaweiVRP(OperatingSystem):
     """Huawei Versatile Routing Platform."""
 
@@ -216,6 +224,7 @@ class OS(Enum):
     ARUBA_AOSCX = ArubaAOSCX
     EXTREME_EXOS = ExtremeEXOS
     HP_COMWARE = HPComware
+    HP_PROCURVE = HPProCurve
     HUAWEI_VRP = HuaweiVRP
     JUNIPER_JUNOS = JuniperJunos
     PALOALTO_PANOS = PaloAltoPanOS

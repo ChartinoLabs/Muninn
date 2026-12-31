@@ -80,6 +80,8 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # ProCurve paths can share a destination and omit both gateway and VLAN.
+        "hp_procurve/show_ip_route/001_paths/expected.json",
         # Settings shared by an IKE peer's SAs. Their only identifiers change on rekey.
         "iosxe/show_crypto_ikev2_session/001_paired_selectors/expected.json",
         "iosxe/show_crypto_ikev2_session/002_separate_selectors/expected.json",

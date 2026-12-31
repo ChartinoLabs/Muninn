@@ -14,6 +14,7 @@ from muninn.os import (
     ExtremeEXOS,
     FortinetFortiOS,
     HPComware,
+    HPProCurve,
     HuaweiVRP,
     MikroTikRouterOS,
     OperatingSystem,
@@ -102,6 +103,18 @@ class TestOperatingSystem:
         """Use Comware spellings and preserve unrecognized types."""
         assert canonical_interface_name(name, os=OS.HP_COMWARE) == expected
 
+    def test_hp_procurve(self) -> None:
+        """Resolve ProCurve by class and aliases."""
+        assert HPProCurve.name == "hp_procurve"
+        assert resolve_os(HPProCurve) is OS.HP_PROCURVE
+        for alias in ("hp_procurve", "ProCurve", "Aruba_ProCurve"):
+            assert resolve_os(alias) is OS.HP_PROCURVE
+
+    @pytest.mark.parametrize("name", ["1", "A1", "1/1", "Trk1", "1-Trk1", "F1"])
+    def test_procurve_interfaces(self, name: str) -> None:
+        """Keep native port and trunk names as printed."""
+        assert canonical_interface_name(name, os=OS.HP_PROCURVE) == name
+
     def test_huawei_vrp(self) -> None:
         """All VRP aliases resolve to the Huawei platform."""
         assert HuaweiVRP.name == "huawei_vrp"
@@ -186,6 +199,7 @@ class TestDisplayName:
             (OS.ARUBA_AOSCX, "Aruba AOS-CX"),
             (OS.EXTREME_EXOS, "Extreme EXOS"),
             (OS.HP_COMWARE, "HP Comware"),
+            (OS.HP_PROCURVE, "HP ProCurve"),
             (OS.HUAWEI_VRP, "Huawei VRP"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),
