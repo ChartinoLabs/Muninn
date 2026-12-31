@@ -136,6 +136,14 @@ class ArubaOS(OperatingSystem):
     aliases = ("aruba_arubaos", "aruba_os", "arubaos")
 
 
+class BrocadeNetIron(OperatingSystem):
+    """Brocade NetIron (MLX, XMR, CER, and CES)."""
+
+    name = "brocade_netiron"
+    display_name = "Brocade NetIron"
+    aliases = ("brocade_netiron", "netiron", "ironware")
+
+
 class ExtremeEXOS(OperatingSystem):
     """Extreme EXOS switches."""
 
@@ -273,6 +281,7 @@ class OS(Enum):
     ARUBA_AOSCX = ArubaAOSCX
     CHECKPOINT_GAIA = CheckPointGaia
     ARUBA_ARUBAOS = ArubaOS
+    BROCADE_NETIRON = BrocadeNetIron
     EXTREME_EXOS = ExtremeEXOS
     HP_COMWARE = HPComware
     HP_PROCURVE = HPProCurve

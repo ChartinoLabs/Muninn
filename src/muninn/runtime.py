@@ -381,6 +381,12 @@ _NOTHING_TO_REPORT = {
         r"Number of channels in use:\s*0\s+Number of aggregators:\s*0\s+"
         r"Port-Channel\s+Protocol\s+Ports(?:\s+-+){3}"
     ),
+    OS.BROCADE_NETIRON: re.compile(
+        r"(?:(?:[^\s#>]*[#>]\s*)?show media ethernet \d+/\d+\s+)?"
+        r"Type\s*:\s*N/A\s+Vendor:\s*N/A,\s*Version:\s*Unknown\s+"
+        r"Part#\s*:\s*Unknown,\s*Serial#:\s*Unknown(?:\s+[^\s#>]*[#>])?",
+        re.I,
+    ),
     OS.HUAWEI_VRP: re.compile(
         r"(?:<[^<>\n]+>\s*)?(?:display eth-trunk\s+)?"
         r"Info: No valid trunk in the system\.(?:\s*<[^<>\n]+>)?",
