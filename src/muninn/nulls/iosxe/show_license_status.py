@@ -18,7 +18,6 @@ class ReportingRequirementWithNulls(TypedDict):
 class TrustCodeWithNulls(TypedDict):
     """Trust code installation for a stack member."""
 
-    role: str
     pid: str
     installed_on: str
     valid_on: str | None
@@ -124,7 +123,11 @@ class ShowLicenseStatusResultWithNulls(TypedDict):
     )
     trust_code_installed: (
         dict[
-            Annotated[str, SchemaDoc(text="Product serial number.")], TrustCodeWithNulls
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                TrustCodeWithNulls,
+            ],
         ]
         | None
     )

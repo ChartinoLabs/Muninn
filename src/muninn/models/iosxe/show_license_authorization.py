@@ -13,18 +13,21 @@ from muninn.schema import SchemaDoc
 
 
 class AuthorizationModel(MuninnModel):
-    """Authorization by product serial."""
+    """Authorization for one product role."""
 
     pid: str
-    role: str
     status: str
 
 
 class ShowLicenseAuthorizationModel(MuninnModel):
-    """Authorization status by serial number and purchase information."""
+    """Authorization status by serial number and role, and purchase information."""
 
     authorizations: dict[
-        Annotated[str, SchemaDoc(text="Product serial number.")], AuthorizationModel
+        Annotated[str, SchemaDoc(text="Product serial number.")],
+        dict[
+            Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+            AuthorizationModel,
+        ],
     ]
     purchased_licenses: str | None = None
 

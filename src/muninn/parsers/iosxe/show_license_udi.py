@@ -9,11 +9,14 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._fields import add
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_udi import ShowLicenseUdiResultWithNulls
 
 
 SerialNumber = Annotated[str, SchemaDoc("Product serial number.")]
+Role = Annotated[str, SchemaDoc("Product role in the HA system.")]
 
 
 class Device(TypedDict):
@@ -26,9 +29,8 @@ class Device(TypedDict):
 
 
 class Member(TypedDict):
-    """Stack member keyed by serial."""
+    """Product identified by serial number and role."""
 
-    role: str
     pid: str
 
 
@@ -36,7 +38,7 @@ class ShowLicenseUdiResult(TypedDict):
     """Local UDI and HA members."""
 
     device: Device
-    ha_udi: NotRequired[dict[SerialNumber, Member]]
+    ha_udi: NotRequired[dict[SerialNumber, dict[Role, Member]]]
 
 
 _ID = re.compile(r"([^:]+):\s*PID:([^,\s]+),SN:(\S+)")
@@ -64,15 +66,13 @@ class ShowLicenseUdiParser(
     def parse(cls, output: str) -> ShowLicenseUdiResult:
         """Extract the reported values."""
         devices: list[Device] = []
-        members: dict[str, Member] = {}
+        members: dict[str, dict[str, Member]] = {}
         for raw in output.splitlines():
             line = raw.strip()
             if match := _ID.fullmatch(line):
                 role, pid, serial = match.groups()
                 if role != "UDI":
-                    if serial in members:
-                        raise ValueError(f"Repeated member {serial}")
-                    members[serial] = Member(role=role, pid=pid)
+                    add(members.setdefault(serial, {}), role, Member(pid=pid), line)
                     continue
                 devices.append(Device(pid=pid, serial=serial))
             elif re.match(r"(?!SlotID\b)[\w/*-]+\s+\S+\s{2,}", line):

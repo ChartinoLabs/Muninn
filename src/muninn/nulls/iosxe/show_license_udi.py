@@ -18,9 +18,8 @@ class DeviceWithNulls(TypedDict):
 
 
 class MemberWithNulls(TypedDict):
-    """Stack member keyed by serial."""
+    """Product identified by serial number and role."""
 
-    role: str
     pid: str
 
 
@@ -29,6 +28,12 @@ class ShowLicenseUdiResultWithNulls(TypedDict):
 
     device: DeviceWithNulls
     ha_udi: (
-        dict[Annotated[str, SchemaDoc(text="Product serial number.")], MemberWithNulls]
+        dict[
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                MemberWithNulls,
+            ],
+        ]
         | None
     )
