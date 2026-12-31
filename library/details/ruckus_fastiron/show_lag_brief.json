@@ -1,0 +1,146 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show lag brief",
+  "schema": {
+    "name": "ShowLagBriefResult",
+    "fields": {
+      "total_lags": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "deployed_lags": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "trunks_created": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "trunks_available": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "lacp_system_priority": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "lacp_system_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "lacp_long_timeout": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_long_timeout_default": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_short_timeout": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_short_timeout_default": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LAG name.",
+          "value": {
+            "name": "Lag",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "deploy": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "trunk": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "primary": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_list": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LACP timers and a full-width LAG name",
+      "input": "Total number of LAGs:          4\nTotal number of deployed LAGs: 4\nTotal number of trunks created:4 (116 available)\nLACP System Priority / ID:     1 / cc4e.2415.015e\nLACP Long timeout:             90, default: 90\nLACP Short timeout:            3, default: 3\n\nLAG           Type   Deploy Trunk Primary  Port List\n10G-Lag2      dynamic  Y    5     2/3/1    e 2/3/1 to 2/3/2\n1G-Lag        dynamic  Y    3     1/1/24   e 1/1/24\n1G-Lag-2      dynamic  Y    4     2/1/1    e 2/1/1\nSW2.XR-SW1A.TEdynamic  Y    1     1/3/1    e 1/3/1 to 1/3/2\n",
+      "expected": {
+        "total_lags": 4,
+        "deployed_lags": 4,
+        "trunks_created": 4,
+        "trunks_available": 116,
+        "lacp_system_priority": 1,
+        "lacp_system_id": "cc4e.2415.015e",
+        "lacp_long_timeout": 90,
+        "lacp_long_timeout_default": 90,
+        "lacp_short_timeout": 3,
+        "lacp_short_timeout_default": 3,
+        "lags": {
+          "10G-Lag2": {
+            "type": "dynamic",
+            "trunk": 5,
+            "deploy": true,
+            "primary": "2/3/1",
+            "port_list": "e 2/3/1 to 2/3/2"
+          },
+          "1G-Lag": {
+            "type": "dynamic",
+            "trunk": 3,
+            "deploy": true,
+            "primary": "1/1/24",
+            "port_list": "e 1/1/24"
+          },
+          "1G-Lag-2": {
+            "type": "dynamic",
+            "trunk": 4,
+            "deploy": true,
+            "primary": "2/1/1",
+            "port_list": "e 2/1/1"
+          },
+          "SW2.XR-SW1A.TE": {
+            "type": "dynamic",
+            "trunk": 1,
+            "deploy": true,
+            "primary": "1/3/1",
+            "port_list": "e 1/3/1 to 1/3/2"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,550 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show version",
+  "schema": {
+    "name": "ShowVersionResult",
+    "fields": {
+      "copyright": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "units": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "Unit",
+            "fields": {
+              "compiled_on": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "label": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "image_size_bytes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "image_source": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "image": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "image_format": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "software_version": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "compressed_primary_boot_code": {
+                "type": {
+                  "name": "BootImage",
+                  "fields": {
+                    "size": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "version": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "label": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "compiled_on": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "slots": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Module number.",
+                  "value": {
+                    "name": "Slot",
+                    "fields": {
+                      "module": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "serial_number": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "license": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "license_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "software_package": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_license": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "p_engines": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Packet engine or ASIC number.",
+                          "value": {
+                            "name": "Component",
+                            "fields": {
+                              "type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "revision": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "chip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "p_asics": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Packet engine or ASIC number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Component"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "boot_monitor": {
+        "type": {
+          "type": "ref",
+          "name": "BootImage"
+        },
+        "required": false,
+        "description": null
+      },
+      "hardware": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "processor_mhz": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "processor": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "architecture": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "bus_mhz": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "flash_memory_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "boot_flash_memory_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "code_flash_memory_mb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dram_mb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "system_started_at": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "started": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "stack_unit_id": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bootup_role": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Six units with a shared boot monitor and packet engines",
+      "input": "show version\n\n  Copyright (c) 1996-2016 Brocade Communications Systems, Inc. All rights reserved.\n    UNIT 1: compiled on May 19 2016 at 01:15:45 labeled as ICX64S08030h\n\t\t(8500344 bytes) from Primary ICX64S08030h.bin\n        SW: Version 08.0.30hT311\n    UNIT 2: compiled on May 19 2016 at 01:15:45 labeled as ICX64S08030h\n \t\t(8500344 bytes) from Primary ICX64S08030h.bin\n        SW: Version 08.0.30hT311\n    UNIT 3: compiled on May 19 2016 at 01:15:45 labeled as ICX64S08030h\n \t\t(8500344 bytes) from Primary ICX64S08030h.bin\n        SW: Version 08.0.30hT311\n    UNIT 4: compiled on May 19 2016 at 01:15:45 labeled as ICX64S08030h\n \t\t(8500344 bytes) from Primary ICX64S08030h.bin\n        SW: Version 08.0.30hT311\n    UNIT 5: compiled on May 19 2016 at 01:15:45 labeled as ICX64S08030h\n \t\t(8500344 bytes) from Primary ICX64S08030h.bin\n        SW: Version 08.0.30hT311\n    UNIT 6: compiled on May 19 2016 at 01:15:45 labeled as ICX64S08030h\n \t\t(8500344 bytes) from Primary ICX64S08030h.bin\n        SW: Version 08.0.30hT311\n  Boot-Monitor Image size = 786944, Version:10.1.05T310 (kxz10105)\n  HW: Stackable ICX6450-48-HPOE\n==========================================================================\nUNIT 1: SL 1: ICX6450-48P POE 48-port Management Module\n \t Serial  #: BZT3217M025\n \t License: BASE_SOFT_PACKAGE   (LID: dbvIHGMoFHK)\n \t P-ENGINE  0: type DEF0, rev 01\n \t P-ENGINE  1: type DEF0, rev 01\n==========================================================================\nUNIT 1: SL 2: ICX6450-SFP-Plus 4port 40G Module\n==========================================================================\nUNIT 2: SL 1: ICX6450-48P POE 48-port Management Module\n \t Serial  #: BZT3217M033\n \t License: BASE_SOFT_PACKAGE   (LID: dbvIHGMoFII)\n \t P-ENGINE  0: type DEF0, rev 01\n \t P-ENGINE  1: type DEF0, rev 01\n==========================================================================\nUNIT 2: SL 2: ICX6450-SFP-Plus 4port 40G Module\n==========================================================================\nUNIT 3: SL 1: ICX6450-48P POE 48-port Management Module\n \t Serial  #: BZT3217M036\n \t License: BASE_SOFT_PACKAGE   (LID: dbvIHGMoFIL)\n \t P-ENGINE  0: type DEF0, rev 01\n \t P-ENGINE  1: type DEF0, rev 01\n\n==========================================================================\nUNIT 3: SL 2: ICX6450-SFP-Plus 4port 40G Module\n==========================================================================\nUNIT 4: SL 1: ICX6450-48P POE 48-port Management Module\n \t Serial  #: BZT3217M038\n \t License: BASE_SOFT_PACKAGE   (LID: dbvIHGMoFIN)\n \t P-ENGINE  0: type DEF0, rev 01\n \t P-ENGINE  1: type DEF0, rev 01\n==========================================================================\nUNIT 4: SL 2: ICX6450-SFP-Plus 4port 40G Module\n==========================================================================\nUNIT 5: SL 1: ICX6450-48P POE 48-port Management Module\n \t Serial  #: BZT3215M02V\n \t License: BASE_SOFT_PACKAGE   (LID: dbvIHGKoFHx)\n \t P-ENGINE  0: type DEF0, rev 01\n \t P-ENGINE  1: type DEF0, rev 01\n==========================================================================\nUNIT 5: SL 2: ICX6450-SFP-Plus 4port 40G Module\n==========================================================================\nUNIT 6: SL 1: ICX6450-48P POE 48-port Management Module\n \t Serial  #: BZT3217M02G\n \t License: BASE_SOFT_PACKAGE   (LID: dbvIHGMoFHi)\n \t P-ENGINE  0: type DEF0, rev 01\n \t P-ENGINE  1: type DEF0, rev 01\n==========================================================================\nUNIT 6: SL 2: ICX6450-SFP-Plus 4port 40G Module\n==========================================================================\n\n  800 MHz ARM processor ARMv5TE, 400 MHz bus\n65536 KB flash memory\n  512 MB DRAM\nSTACKID 1  system uptime is 730 day(s) 11 hour(s) 11 second(s)\nSTACKID 2  system uptime is 707 day(s) 8 hour(s) 13 minute(s) 32 second(s)\nSTACKID 3  system uptime is 707 day(s) 8 hour(s) 13 minute(s) 32 second(s)\nSTACKID 4  system uptime is 707 day(s) 8 hour(s) 13 minute(s) 32 second(s)\nSTACKID 5  system uptime is 707 day(s) 8 hour(s) 13 minute(s) 31 second(s)\nSTACKID 6  system uptime is 730 day(s) 10 hour(s) 59 minute(s) 40 second(s)\nThe system started at 15:56:16 Pacific Fri Jul 08 2016\n\n The system : started=cold start\nMy stack unit ID = 1, bootup role = active\n",
+      "expected": {
+        "copyright": "Copyright (c) 1996-2016 Brocade Communications Systems, Inc. All rights reserved.",
+        "units": {
+          "1": {
+            "compiled_on": "May 19 2016 at 01:15:45",
+            "label": "ICX64S08030h",
+            "image_size_bytes": 8500344,
+            "image_source": "Primary",
+            "image": "ICX64S08030h.bin",
+            "software_version": "08.0.30hT311",
+            "slots": {
+              "1": {
+                "module": "ICX6450-48P POE 48-port Management Module",
+                "serial_number": "BZT3217M025",
+                "license": "BASE_SOFT_PACKAGE",
+                "license_id": "dbvIHGMoFHK",
+                "p_engines": {
+                  "0": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  },
+                  "1": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  }
+                }
+              },
+              "2": {
+                "module": "ICX6450-SFP-Plus 4port 40G Module"
+              }
+            },
+            "uptime": "730 day(s) 11 hour(s) 11 second(s)"
+          },
+          "2": {
+            "compiled_on": "May 19 2016 at 01:15:45",
+            "label": "ICX64S08030h",
+            "image_size_bytes": 8500344,
+            "image_source": "Primary",
+            "image": "ICX64S08030h.bin",
+            "software_version": "08.0.30hT311",
+            "slots": {
+              "1": {
+                "module": "ICX6450-48P POE 48-port Management Module",
+                "serial_number": "BZT3217M033",
+                "license": "BASE_SOFT_PACKAGE",
+                "license_id": "dbvIHGMoFII",
+                "p_engines": {
+                  "0": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  },
+                  "1": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  }
+                }
+              },
+              "2": {
+                "module": "ICX6450-SFP-Plus 4port 40G Module"
+              }
+            },
+            "uptime": "707 day(s) 8 hour(s) 13 minute(s) 32 second(s)"
+          },
+          "3": {
+            "compiled_on": "May 19 2016 at 01:15:45",
+            "label": "ICX64S08030h",
+            "image_size_bytes": 8500344,
+            "image_source": "Primary",
+            "image": "ICX64S08030h.bin",
+            "software_version": "08.0.30hT311",
+            "slots": {
+              "1": {
+                "module": "ICX6450-48P POE 48-port Management Module",
+                "serial_number": "BZT3217M036",
+                "license": "BASE_SOFT_PACKAGE",
+                "license_id": "dbvIHGMoFIL",
+                "p_engines": {
+                  "0": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  },
+                  "1": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  }
+                }
+              },
+              "2": {
+                "module": "ICX6450-SFP-Plus 4port 40G Module"
+              }
+            },
+            "uptime": "707 day(s) 8 hour(s) 13 minute(s) 32 second(s)"
+          },
+          "4": {
+            "compiled_on": "May 19 2016 at 01:15:45",
+            "label": "ICX64S08030h",
+            "image_size_bytes": 8500344,
+            "image_source": "Primary",
+            "image": "ICX64S08030h.bin",
+            "software_version": "08.0.30hT311",
+            "slots": {
+              "1": {
+                "module": "ICX6450-48P POE 48-port Management Module",
+                "serial_number": "BZT3217M038",
+                "license": "BASE_SOFT_PACKAGE",
+                "license_id": "dbvIHGMoFIN",
+                "p_engines": {
+                  "0": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  },
+                  "1": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  }
+                }
+              },
+              "2": {
+                "module": "ICX6450-SFP-Plus 4port 40G Module"
+              }
+            },
+            "uptime": "707 day(s) 8 hour(s) 13 minute(s) 32 second(s)"
+          },
+          "5": {
+            "compiled_on": "May 19 2016 at 01:15:45",
+            "label": "ICX64S08030h",
+            "image_size_bytes": 8500344,
+            "image_source": "Primary",
+            "image": "ICX64S08030h.bin",
+            "software_version": "08.0.30hT311",
+            "slots": {
+              "1": {
+                "module": "ICX6450-48P POE 48-port Management Module",
+                "serial_number": "BZT3215M02V",
+                "license": "BASE_SOFT_PACKAGE",
+                "license_id": "dbvIHGKoFHx",
+                "p_engines": {
+                  "0": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  },
+                  "1": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  }
+                }
+              },
+              "2": {
+                "module": "ICX6450-SFP-Plus 4port 40G Module"
+              }
+            },
+            "uptime": "707 day(s) 8 hour(s) 13 minute(s) 31 second(s)"
+          },
+          "6": {
+            "compiled_on": "May 19 2016 at 01:15:45",
+            "label": "ICX64S08030h",
+            "image_size_bytes": 8500344,
+            "image_source": "Primary",
+            "image": "ICX64S08030h.bin",
+            "software_version": "08.0.30hT311",
+            "slots": {
+              "1": {
+                "module": "ICX6450-48P POE 48-port Management Module",
+                "serial_number": "BZT3217M02G",
+                "license": "BASE_SOFT_PACKAGE",
+                "license_id": "dbvIHGMoFHi",
+                "p_engines": {
+                  "0": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  },
+                  "1": {
+                    "type": "DEF0",
+                    "revision": "01"
+                  }
+                }
+              },
+              "2": {
+                "module": "ICX6450-SFP-Plus 4port 40G Module"
+              }
+            },
+            "uptime": "730 day(s) 10 hour(s) 59 minute(s) 40 second(s)"
+          }
+        },
+        "hardware": "Stackable ICX6450-48-HPOE",
+        "processor_mhz": 800,
+        "processor": "ARM",
+        "architecture": "ARMv5TE",
+        "bus_mhz": 400,
+        "boot_monitor": {
+          "size": 786944,
+          "version": "10.1.05T310",
+          "label": "kxz10105"
+        },
+        "flash_memory_kb": 65536,
+        "dram_mb": 512,
+        "system_started_at": "15:56:16 Pacific Fri Jul 08 2016",
+        "started": "cold start",
+        "stack_unit_id": 1,
+        "bootup_role": "active"
+      }
+    },
+    {
+      "name": "Per-unit boot code, ASIC revision, and split flash memory",
+      "input": "  Copyright (c) Ruckus Networks, Inc. All rights reserved.\n    UNIT 1: compiled on Feb 19 2019 at 13:48:49 labeled as SPS08090\n      (28575972 bytes) from Primary SPS08090.bin (UFI)\n        SW: Version 08.0.90T211\n      Compressed Primary Boot Code size = 786944, Version:10.1.15T225 (mnz10115)\n       Compiled on Thu Jan 31 01:08:55 2019\n    UNIT 2: compiled on Feb 19 2019 at 13:48:49 labeled as SPS08090\n      (28575972 bytes) from Primary SPS08090.bin (UFI)\n        SW: Version 08.0.90T211\n      Compressed Primary Boot Code size = 786944, Version:10.1.15T225 (mnz10115)\n\n  HW: Stackable ICX7150-48-POEF\n==========================================================================\nUNIT 1: SL 1: ICX7150-48PF-2X10G_2X1G POE 48-port Management Module\n      Serial  #:FEE3816Q018\n      Software Package: BASE_SOFT_PACKAGE\n      Current License: 2X10G\n      P-ASIC  0: type B160, rev 11  Chip BCM56160_B0\n==========================================================================\nUNIT 1: SL 2: ICX7150-2X1GC 2-port 2G Module\n==========================================================================\nUNIT 1: SL 3: ICX7150-4X10GF 4-port 40G Module\n==========================================================================\nUNIT 2: SL 1: ICX7150-48PF-2X10G_2X1G POE 48-port Management Module\n      Serial  #:FEE3816Q017\n      Software Package: BASE_SOFT_PACKAGE\n      Current License: 2X10G\n==========================================================================\nUNIT 2: SL 2: ICX7150-2X1GC 2-port 2G Module\n==========================================================================\nUNIT 2: SL 3: ICX7150-4X10GF 4-port 40G Module\n==========================================================================\n 1000 MHz ARM processor ARMv7 88 MHz bus\n 8192 KB boot flash memory\n 2048 MB code flash memory\n 1024 MB DRAM\nSTACKID 1  system uptime is 24 day(s) 4 hour(s) 11 minute(s) 1 second(s)\nSTACKID 2  system uptime is 24 day(s) 4 hour(s) 11 minute(s) 1 second(s)\nThe system started at 18:28:15 Central Fri Dec 31 1999\n\nThe system : started=cold start\nMy stack unit ID = 1, bootup role = active\n\n",
+      "expected": {
+        "copyright": "Copyright (c) Ruckus Networks, Inc. All rights reserved.",
+        "units": {
+          "1": {
+            "compiled_on": "Feb 19 2019 at 13:48:49",
+            "label": "SPS08090",
+            "image_size_bytes": 28575972,
+            "image_source": "Primary",
+            "image": "SPS08090.bin",
+            "software_version": "08.0.90T211",
+            "image_format": "UFI",
+            "compressed_primary_boot_code": {
+              "size": 786944,
+              "version": "10.1.15T225",
+              "label": "mnz10115",
+              "compiled_on": "Thu Jan 31 01:08:55 2019"
+            },
+            "slots": {
+              "1": {
+                "module": "ICX7150-48PF-2X10G_2X1G POE 48-port Management Module",
+                "serial_number": "FEE3816Q018",
+                "software_package": "BASE_SOFT_PACKAGE",
+                "current_license": "2X10G",
+                "p_asics": {
+                  "0": {
+                    "type": "B160",
+                    "revision": "11",
+                    "chip": "BCM56160_B0"
+                  }
+                }
+              },
+              "2": {
+                "module": "ICX7150-2X1GC 2-port 2G Module"
+              },
+              "3": {
+                "module": "ICX7150-4X10GF 4-port 40G Module"
+              }
+            },
+            "uptime": "24 day(s) 4 hour(s) 11 minute(s) 1 second(s)"
+          },
+          "2": {
+            "compiled_on": "Feb 19 2019 at 13:48:49",
+            "label": "SPS08090",
+            "image_size_bytes": 28575972,
+            "image_source": "Primary",
+            "image": "SPS08090.bin",
+            "software_version": "08.0.90T211",
+            "image_format": "UFI",
+            "compressed_primary_boot_code": {
+              "size": 786944,
+              "version": "10.1.15T225",
+              "label": "mnz10115"
+            },
+            "slots": {
+              "1": {
+                "module": "ICX7150-48PF-2X10G_2X1G POE 48-port Management Module",
+                "serial_number": "FEE3816Q017",
+                "software_package": "BASE_SOFT_PACKAGE",
+                "current_license": "2X10G"
+              },
+              "2": {
+                "module": "ICX7150-2X1GC 2-port 2G Module"
+              },
+              "3": {
+                "module": "ICX7150-4X10GF 4-port 40G Module"
+              }
+            },
+            "uptime": "24 day(s) 4 hour(s) 11 minute(s) 1 second(s)"
+          }
+        },
+        "hardware": "Stackable ICX7150-48-POEF",
+        "processor_mhz": 1000,
+        "processor": "ARM",
+        "architecture": "ARMv7",
+        "bus_mhz": 88,
+        "boot_flash_memory_kb": 8192,
+        "code_flash_memory_mb": 2048,
+        "dram_mb": 1024,
+        "system_started_at": "18:28:15 Central Fri Dec 31 1999",
+        "started": "cold start",
+        "stack_unit_id": 1,
+        "bootup_role": "active"
+      }
+    }
+  ]
+}

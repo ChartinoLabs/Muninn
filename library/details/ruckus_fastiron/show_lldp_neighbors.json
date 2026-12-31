@@ -1,0 +1,67 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show lldp neighbors",
+  "schema": {
+    "name": "ShowLldpNeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's device ID, usually its hostname.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "Advertisement",
+                "fields": {
+                  "hold_time": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "capabilities": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbor with bridge and router capabilities",
+      "input": "Capability codes:\n    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device\n    (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other\nDevice ID           Local Intf     Hold-time  Capability      Port ID\ncore-sw01           Gi1/3          120        B,R             Gi0/3\nTotal entries displayed: 1\n",
+      "expected": {
+        "neighbors": {
+          "Gi1/3": {
+            "core-sw01": {
+              "Gi0/3": {
+                "hold_time": 120,
+                "capabilities": "B,R"
+              }
+            }
+          }
+        },
+        "total_entries": 1
+      }
+    }
+  ]
+}

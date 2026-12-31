@@ -1,0 +1,375 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show metro",
+  "schema": {
+    "name": "ShowMetroResult",
+    "fields": {
+      "total_mrp_entries_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Metro ring ID.",
+          "value": {
+            "name": "Ring",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "master_vlan": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "topology_group": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prefwing_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "RingInterface",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "forwarding_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "active_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "rhps_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rhps_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tc_rbpdus_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state_changes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured count and named metro rings on a stack",
+      "input": "Total MRP entries configured = 6\n\nMetro Ring 10\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n10         enabled    master     10         10         100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 1/1/24 primary        forwarding       ethernet 1/1/24  regular        \nethernet 2/1/1  secondary      blocking         ethernet 2/1/1   regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n10901939             10901939             0                    0\n\n\nMetro Ring 171 - CLMA-KSCY-STLS-10G-CLMA\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n171        enabled    member     170        170        100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 1/3/1  primary        forwarding       ethernet 1/3/1   regular        \nethernet 2/3/1  secondary      forwarding       ethernet 2/3/1   regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    10767120             0                    0\n\n\nMetro Ring 175 - CLMAMO10G-to-CLMAMOFW\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n175        enabled    member     175        175        100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 1/3/1  primary        forwarding       ethernet 1/3/1   regular        \nethernet 2/3/1  secondary      forwarding       ethernet 2/3/1   regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    10767119             3                    0\n\n\nMetro Ring 215\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n215        enabled    member     215        215        100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 2/3/1  primary        forwarding       ethernet 2/3/1   regular        \nethernet 1/3/1  secondary      forwarding       ethernet 1/3/1   regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    11175806             0                    0\n\n\nMetro Ring 13 - CLMAMO-10G\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n13         enabled    member     513        13         100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 1/3/1  primary        forwarding       ethernet 1/3/1   regular        \nethernet 2/3/1  secondary      forwarding       ethernet 2/3/1   regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    10767120             15                   0  \n\n\nMetro Ring 60 - CLMA-JFCY-FLTNHT\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n60         enabled    member     60         60         100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 1/3/1  primary        forwarding       ethernet 1/3/1   regular        \nethernet 2/3/1  secondary      forwarding       ethernet 2/3/1   regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    10767120             3                    0\n\n",
+      "expected": {
+        "rings": {
+          "10": {
+            "state": "enabled",
+            "role": "master",
+            "master_vlan": 10,
+            "topology_group": 10,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "1/1/24": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1/1/24"
+              },
+              "2/1/1": {
+                "role": "secondary",
+                "forwarding_state": "blocking",
+                "interface_type": "regular",
+                "active_interface": "2/1/1"
+              }
+            },
+            "rhps_sent": 10901939,
+            "rhps_received": 10901939,
+            "tc_rbpdus_received": 0,
+            "state_changes": 0
+          },
+          "171": {
+            "name": "CLMA-KSCY-STLS-10G-CLMA",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 170,
+            "topology_group": 170,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "1/3/1": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1/3/1"
+              },
+              "2/3/1": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2/3/1"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 10767120,
+            "tc_rbpdus_received": 0,
+            "state_changes": 0
+          },
+          "175": {
+            "name": "CLMAMO10G-to-CLMAMOFW",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 175,
+            "topology_group": 175,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "1/3/1": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1/3/1"
+              },
+              "2/3/1": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2/3/1"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 10767119,
+            "tc_rbpdus_received": 3,
+            "state_changes": 0
+          },
+          "215": {
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 215,
+            "topology_group": 215,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "2/3/1": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2/3/1"
+              },
+              "1/3/1": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1/3/1"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 11175806,
+            "tc_rbpdus_received": 0,
+            "state_changes": 0
+          },
+          "13": {
+            "name": "CLMAMO-10G",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 513,
+            "topology_group": 13,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "1/3/1": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1/3/1"
+              },
+              "2/3/1": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2/3/1"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 10767120,
+            "tc_rbpdus_received": 15,
+            "state_changes": 0
+          },
+          "60": {
+            "name": "CLMA-JFCY-FLTNHT",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 60,
+            "topology_group": 60,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "1/3/1": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1/3/1"
+              },
+              "2/3/1": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2/3/1"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 10767120,
+            "tc_rbpdus_received": 3,
+            "state_changes": 0
+          }
+        },
+        "total_mrp_entries_configured": 6
+      }
+    },
+    {
+      "name": "Rings on numbered ports without a summary",
+      "input": "Metro Ring 10\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n10         enabled    member     10         10         100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 11     primary        forwarding       ethernet 11      regular        \nethernet 2      secondary      forwarding       ethernet 2       regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    1432850207           7970                 154\n\n\nMetro Ring 14\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n14         enabled    member     14         14         100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 1      primary        forwarding       ethernet 1       regular        \nethernet 2      secondary      forwarding       ethernet 2       regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    1441064488           1728                 86\n\n\nMetro Ring 176 - CLMAMOFW-to-CLMAMO10G\n=============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n176        enabled    member     175        175        100        300\n\nRing interfaces Interface role Forwarding state Active interface interface type \nethernet 1      primary        forwarding       ethernet 1       regular        \nethernet 2      secondary      forwarding       ethernet 2       regular        \n\nRHPs sent            RHPs rcvd            TC RBPDUs rcvd       State changes\n0                    355056325            689                  9\n\n",
+      "expected": {
+        "rings": {
+          "10": {
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 10,
+            "topology_group": 10,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "11": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "11"
+              },
+              "2": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 1432850207,
+            "tc_rbpdus_received": 7970,
+            "state_changes": 154
+          },
+          "14": {
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 14,
+            "topology_group": 14,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "1": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1"
+              },
+              "2": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 1441064488,
+            "tc_rbpdus_received": 1728,
+            "state_changes": 86
+          },
+          "176": {
+            "name": "CLMAMOFW-to-CLMAMO10G",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 175,
+            "topology_group": 175,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "1": {
+                "role": "primary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "1"
+              },
+              "2": {
+                "role": "secondary",
+                "forwarding_state": "forwarding",
+                "interface_type": "regular",
+                "active_interface": "2"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 355056325,
+            "tc_rbpdus_received": 689,
+            "state_changes": 9
+          }
+        }
+      }
+    }
+  ]
+}

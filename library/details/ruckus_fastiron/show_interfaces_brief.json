@@ -1,0 +1,1803 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show interfaces brief",
+  "schema": {
+    "name": "ShowInterfacesBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceBrief",
+            "fields": {
+              "mac": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "link": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duplex": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "speed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trunk": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tag": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "pvid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single-number ports and names with spaces",
+      "input": "\nPort    Link    State   Dupl Speed Trunk Tag Pvid Pri MAC            Name      \n1       Up      Forward Full 1G    None  Yes N/A  0   001b.ed6b.2000  to MLX1-\n2       Up      Forward Full 1G    None  Yes 1    0   001b.ed6b.2001  switch1b\n3       Disable None    None None  None  No  1    0   001b.ed6b.2002          \n4       Disable None    None None  None  No  2033 0   001b.ed6b.2003  Boyce&By\n5       Disable None    None None  None  No  1    0   001b.ed6b.2004          \n6       Disable None    None None  None  No  1    0   001b.ed6b.2005          \n7       Up      Forward Full 1G    None  Yes N/A  0   001b.ed6b.2006  ms1a (4B\n8       Disable None    None None  None  No  1    0   001b.ed6b.2007          \n9       Up      Forward Full 1G    None  No  450  0   001b.ed6b.2008  warehous\n10      Up      Forward Full 1G    None  No  152  0   001b.ed6b.2009  sbc1.voi\n11      Up      Forward Full 1G    None  Yes 1    0   001b.ed6b.200a  OPTI1-MS\n12      Disable None    None None  None  No  1    0   001b.ed6b.200b          \n13      Disable None    None None  None  No  1    0   001b.ed6b.200c          \n14      Down    None    None None  None  No  154  0   001b.ed6b.200d  SocketVo\n15      Disable None    None None  None  No  1    0   001b.ed6b.200e          \n16      Up      Forward Full 1G    None  No  149  0   001b.ed6b.200f  sbc1.voi\n17      Up      Forward Full 100M  None  No  2277 0   001b.ed6b.2010  Memory B\n18      Up      Forward Full 1G    None  No  1    0   001b.ed6b.2011  voipmon1\n19      Up      Forward Full 1G    None  Yes N/A  0   001b.ed6b.2012  vmail1.v\n20      Up      Forward Full 100M  None  No  152  0   001b.ed6b.2013  VoIP-ASA\n21      Up      Forward Full 100M  None  No  149  0   001b.ed6b.2014  VoIP-ASA\n22      Up      Forward Full 1G    None  Yes N/A  0   001b.ed6b.2015  md1a (2B\n23      Up      Forward Full 1G    None  Yes 1    0   001b.ed6b.2016  MPLSPPP1\n24      Up      Forward Full 100M  None  No  450  0   001b.ed6b.2017  Socket O\n",
+      "expected": {
+        "interfaces": {
+          "1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": 0,
+            "name": "to MLX1-",
+            "tag": true,
+            "mac": "001b.ed6b.2000"
+          },
+          "2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 1,
+            "priority": 0,
+            "name": "switch1b",
+            "tag": true,
+            "mac": "001b.ed6b.2001"
+          },
+          "3": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "001b.ed6b.2002"
+          },
+          "4": {
+            "link": "Disable",
+            "pvid": 2033,
+            "priority": 0,
+            "name": "Boyce&By",
+            "tag": false,
+            "mac": "001b.ed6b.2003"
+          },
+          "5": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "001b.ed6b.2004"
+          },
+          "6": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "001b.ed6b.2005"
+          },
+          "7": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": 0,
+            "name": "ms1a (4B",
+            "tag": true,
+            "mac": "001b.ed6b.2006"
+          },
+          "8": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "001b.ed6b.2007"
+          },
+          "9": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 450,
+            "priority": 0,
+            "name": "warehous",
+            "tag": false,
+            "mac": "001b.ed6b.2008"
+          },
+          "10": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 152,
+            "priority": 0,
+            "name": "sbc1.voi",
+            "tag": false,
+            "mac": "001b.ed6b.2009"
+          },
+          "11": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 1,
+            "priority": 0,
+            "name": "OPTI1-MS",
+            "tag": true,
+            "mac": "001b.ed6b.200a"
+          },
+          "12": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "001b.ed6b.200b"
+          },
+          "13": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "001b.ed6b.200c"
+          },
+          "14": {
+            "link": "Down",
+            "pvid": 154,
+            "priority": 0,
+            "name": "SocketVo",
+            "tag": false,
+            "mac": "001b.ed6b.200d"
+          },
+          "15": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "001b.ed6b.200e"
+          },
+          "16": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 149,
+            "priority": 0,
+            "name": "sbc1.voi",
+            "tag": false,
+            "mac": "001b.ed6b.200f"
+          },
+          "17": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "100M",
+            "pvid": 2277,
+            "priority": 0,
+            "name": "Memory B",
+            "tag": false,
+            "mac": "001b.ed6b.2010"
+          },
+          "18": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 1,
+            "priority": 0,
+            "name": "voipmon1",
+            "tag": false,
+            "mac": "001b.ed6b.2011"
+          },
+          "19": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": 0,
+            "name": "vmail1.v",
+            "tag": true,
+            "mac": "001b.ed6b.2012"
+          },
+          "20": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "100M",
+            "pvid": 152,
+            "priority": 0,
+            "name": "VoIP-ASA",
+            "tag": false,
+            "mac": "001b.ed6b.2013"
+          },
+          "21": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "100M",
+            "pvid": 149,
+            "priority": 0,
+            "name": "VoIP-ASA",
+            "tag": false,
+            "mac": "001b.ed6b.2014"
+          },
+          "22": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": 0,
+            "name": "md1a (2B",
+            "tag": true,
+            "mac": "001b.ed6b.2015"
+          },
+          "23": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 1,
+            "priority": 0,
+            "name": "MPLSPPP1",
+            "tag": true,
+            "mac": "001b.ed6b.2016"
+          },
+          "24": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "100M",
+            "pvid": 450,
+            "priority": 0,
+            "name": "Socket O",
+            "tag": false,
+            "mac": "001b.ed6b.2017"
+          }
+        }
+      }
+    },
+    {
+      "name": "Stacked ports and a management port",
+      "input": "Port    Link    State   Dupl Speed Trunk Tag Pvid Pri MAC             Name\n1/1/1   Disable None    None None  None  No  1    0   cc4e.2415.015e  to switch1\n1/1/2   Up      Forward Full 1G    None  Yes N/A  0   cc4e.2415.015f  TA5000A-SM\n1/1/3   Up      Forward None None  None  No  10   0   cc4e.2415.0160  TA3KA-MGMT\n1/1/4   Up      Forward Half 10M   None  No  10   0   cc4e.2415.0161  TA5K-MGMT \n1/1/5   Up      Forward Half 100M  None  No  10   0   cc4e.2415.0162  OPTI1-MGMT\n1/1/6   Down    None    None None  None  No  330  0   cc4e.2415.0163  INSTALLERS\n1/1/7   Up      Forward Half 10M   None  No  10   0   cc4e.2415.0164  TA5KB-MGMT\n1/1/8   Up      Forward Half 10M   None  No  10   0   cc4e.2415.0165  TA3KB-MGMT\n1/1/9   Disable None    None None  None  No  1    0   cc4e.2415.0166            \n1/1/10  Disable None    None None  None  No  1    0   cc4e.2415.0167            \n1/1/11  Disable None    None None  None  No  1    0   cc4e.2415.0168            \n1/1/12  Disable None    None None  None  No  1    0   cc4e.2415.0169            \n1/1/13  Disable None    None None  None  No  1    0   cc4e.2415.016a  to 2b-1/1/\n1/1/14  Disable None    None None  None  No  1    0   cc4e.2415.016b            \n1/1/15  Disable None    None None  None  No  1    0   cc4e.2415.016c            \n1/1/16  Disable None    None None  None  No  1    0   cc4e.2415.016d            \n1/1/17  Disable None    None None  None  No  1    0   cc4e.2415.016e            \n1/1/18  Disable None    None None  None  No  1    0   cc4e.2415.016f            \n1/1/19  Disable None    None None  None  No  1    0   cc4e.2415.0170            \n1/1/20  Disable None    None None  None  No  1    0   cc4e.2415.0171            \n1/1/21  Disable None    None None  None  No  1    0   cc4e.2415.0172            \n1/1/22  Disable None    None None  None  No  1    0   cc4e.2415.0173            \n1/1/23  Disable None    None None  None  No  1    0   cc4e.2415.0174            \n1/1/24  Up      Forward Full 1G    3     Yes N/A  0   cc4e.2415.0175  1G Ring   \n1/2/1   Up      Forward Full 40G   None  No  N/A  0   cc4e.2415.0177            \n1/2/2   Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.0178            \n1/2/3   Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.0179            \n1/2/4   Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.017a            \n1/2/5   Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.017b            \n1/2/6   Up      Forward Full 40G   None  No  N/A  0   cc4e.2415.017c            \n1/2/7   Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.017d            \n1/2/8   Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.017e            \n1/2/9   Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.017f            \n1/2/10  Up      Forward Full 10G   None  No  N/A  0   cc4e.2415.0180            \n1/3/1   Up      Forward Full 10G   1     Yes N/A  0   cc4e.2415.0181  10G to XI \n1/3/2   Up      Forward Full 10G   1     Yes N/A  0   cc4e.2415.0181  10G to XI \n1/3/3   Disable None    None None  None  No  1    0   cc4e.2415.0183            \n1/3/4   Disable None    None None  None  No  1    0   cc4e.2415.0184            \n1/3/5   Disable None    None None  None  No  1    0   cc4e.2415.0185            \n1/3/6   Disable None    None None  None  No  1    0   cc4e.2415.0186            \n1/3/7   Disable None    None None  None  No  1    0   cc4e.2415.0187            \n1/3/8   Disable None    None None  None  No  1    0   cc4e.2415.0188            \n2/1/1   Up      Forward Full 1G    4     Yes N/A  0   cc4e.2417.5014  1G to CLMA\n2/1/2   Up      Forward Full 1G    None  Yes N/A  0   cc4e.2417.5015  TA5000A-SM\n2/1/3   Disable None    None None  None  No  1    0   cc4e.2417.5016            \n2/1/4   Disable None    None None  None  No  1    0   cc4e.2417.5017            \n2/1/5   Disable None    None None  None  No  1    0   cc4e.2417.5018            \n2/1/6   Disable None    None None  None  No  1    0   cc4e.2417.5019            \n2/1/7   Disable None    None None  None  No  1    0   cc4e.2417.501a            \n2/1/8   Disable None    None None  None  No  1    0   cc4e.2417.501b            \n2/1/9   Disable None    None None  None  No  1    0   cc4e.2417.501c            \n2/1/10  Disable None    None None  None  No  1    0   cc4e.2417.501d            \n2/1/11  Disable None    None None  None  No  1    0   cc4e.2417.501e            \n2/1/12  Disable None    None None  None  No  1    0   cc4e.2417.501f            \n2/1/13  Disable None    None None  None  No  1    0   cc4e.2417.5020            \n2/1/14  Disable None    None None  None  No  1    0   cc4e.2417.5021            \n2/1/15  Disable None    None None  None  No  1    0   cc4e.2417.5022            \n2/1/16  Disable None    None None  None  No  1    0   cc4e.2417.5023            \n2/1/17  Disable None    None None  None  No  1    0   cc4e.2417.5024            \n2/1/18  Disable None    None None  None  No  1    0   cc4e.2417.5025            \n2/1/19  Disable None    None None  None  No  1    0   cc4e.2417.5026            \n2/1/20  Disable None    None None  None  No  1    0   cc4e.2417.5027            \n2/1/21  Disable None    None None  None  No  1    0   cc4e.2417.5028            \n2/1/22  Disable None    None None  None  No  1    0   cc4e.2417.5029            \n2/1/23  Disable None    None None  None  No  1    0   cc4e.2417.502a            \n2/1/24  Disable None    None None  None  No  1    0   cc4e.2417.502b            \n2/2/1   Up      Forward Full 40G   None  No  N/A  0   cc4e.2417.502d            \n2/2/2   Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.502e            \n2/2/3   Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.502f            \n2/2/4   Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.5030            \n2/2/5   Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.5031            \n2/2/6   Up      Forward Full 40G   None  No  N/A  0   cc4e.2417.5032            \n2/2/7   Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.5033            \n2/2/8   Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.5034            \n2/2/9   Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.5035            \n2/2/10  Up      Forward Full 10G   None  No  N/A  0   cc4e.2417.5036            \n2/3/1   Up      Forward Full 10G   5     Yes N/A  0   cc4e.2417.5037  10G to XH \n2/3/2   Up      Forward Full 10G   5     Yes N/A  0   cc4e.2417.5037  10G to XH \n2/3/3   Disable None    None None  None  No  N/A  0   cc4e.2417.5039            \n2/3/4   Disable None    None None  None  No  N/A  0   cc4e.2417.503a            \n2/3/5   Disable None    None None  None  No  N/A  0   cc4e.2417.503b            \n2/3/6   Disable None    None None  None  No  N/A  0   cc4e.2417.503c            \n2/3/7   Disable None    None None  None  No  N/A  0   cc4e.2417.503d            \n2/3/8   Disable None    None None  None  No  N/A  0   cc4e.2417.503e            \nmgmt1   Disable None    None None  None  No  None 0   cc4e.2415.015e       \n",
+      "expected": {
+        "interfaces": {
+          "1/1/1": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "name": "to switch1",
+            "tag": false,
+            "mac": "cc4e.2415.015e"
+          },
+          "1/1/2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": 0,
+            "name": "TA5000A-SM",
+            "tag": true,
+            "mac": "cc4e.2415.015f"
+          },
+          "1/1/3": {
+            "link": "Up",
+            "state": "Forward",
+            "pvid": 10,
+            "priority": 0,
+            "name": "TA3KA-MGMT",
+            "tag": false,
+            "mac": "cc4e.2415.0160"
+          },
+          "1/1/4": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Half",
+            "speed": "10M",
+            "pvid": 10,
+            "priority": 0,
+            "name": "TA5K-MGMT",
+            "tag": false,
+            "mac": "cc4e.2415.0161"
+          },
+          "1/1/5": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Half",
+            "speed": "100M",
+            "pvid": 10,
+            "priority": 0,
+            "name": "OPTI1-MGMT",
+            "tag": false,
+            "mac": "cc4e.2415.0162"
+          },
+          "1/1/6": {
+            "link": "Down",
+            "pvid": 330,
+            "priority": 0,
+            "name": "INSTALLERS",
+            "tag": false,
+            "mac": "cc4e.2415.0163"
+          },
+          "1/1/7": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Half",
+            "speed": "10M",
+            "pvid": 10,
+            "priority": 0,
+            "name": "TA5KB-MGMT",
+            "tag": false,
+            "mac": "cc4e.2415.0164"
+          },
+          "1/1/8": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Half",
+            "speed": "10M",
+            "pvid": 10,
+            "priority": 0,
+            "name": "TA3KB-MGMT",
+            "tag": false,
+            "mac": "cc4e.2415.0165"
+          },
+          "1/1/9": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0166"
+          },
+          "1/1/10": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0167"
+          },
+          "1/1/11": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0168"
+          },
+          "1/1/12": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0169"
+          },
+          "1/1/13": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "name": "to 2b-1/1/",
+            "tag": false,
+            "mac": "cc4e.2415.016a"
+          },
+          "1/1/14": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.016b"
+          },
+          "1/1/15": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.016c"
+          },
+          "1/1/16": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.016d"
+          },
+          "1/1/17": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.016e"
+          },
+          "1/1/18": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.016f"
+          },
+          "1/1/19": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0170"
+          },
+          "1/1/20": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0171"
+          },
+          "1/1/21": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0172"
+          },
+          "1/1/22": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0173"
+          },
+          "1/1/23": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0174"
+          },
+          "1/1/24": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "trunk": 3,
+            "priority": 0,
+            "name": "1G Ring",
+            "tag": true,
+            "mac": "cc4e.2415.0175"
+          },
+          "1/2/1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "40G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0177"
+          },
+          "1/2/2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0178"
+          },
+          "1/2/3": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0179"
+          },
+          "1/2/4": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.017a"
+          },
+          "1/2/5": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.017b"
+          },
+          "1/2/6": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "40G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.017c"
+          },
+          "1/2/7": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.017d"
+          },
+          "1/2/8": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.017e"
+          },
+          "1/2/9": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.017f"
+          },
+          "1/2/10": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0180"
+          },
+          "1/3/1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 1,
+            "priority": 0,
+            "name": "10G to XI",
+            "tag": true,
+            "mac": "cc4e.2415.0181"
+          },
+          "1/3/2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 1,
+            "priority": 0,
+            "name": "10G to XI",
+            "tag": true,
+            "mac": "cc4e.2415.0181"
+          },
+          "1/3/3": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0183"
+          },
+          "1/3/4": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0184"
+          },
+          "1/3/5": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0185"
+          },
+          "1/3/6": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0186"
+          },
+          "1/3/7": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0187"
+          },
+          "1/3/8": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.0188"
+          },
+          "2/1/1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "trunk": 4,
+            "priority": 0,
+            "name": "1G to CLMA",
+            "tag": true,
+            "mac": "cc4e.2417.5014"
+          },
+          "2/1/2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": 0,
+            "name": "TA5000A-SM",
+            "tag": true,
+            "mac": "cc4e.2417.5015"
+          },
+          "2/1/3": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5016"
+          },
+          "2/1/4": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5017"
+          },
+          "2/1/5": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5018"
+          },
+          "2/1/6": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5019"
+          },
+          "2/1/7": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.501a"
+          },
+          "2/1/8": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.501b"
+          },
+          "2/1/9": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.501c"
+          },
+          "2/1/10": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.501d"
+          },
+          "2/1/11": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.501e"
+          },
+          "2/1/12": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.501f"
+          },
+          "2/1/13": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5020"
+          },
+          "2/1/14": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5021"
+          },
+          "2/1/15": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5022"
+          },
+          "2/1/16": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5023"
+          },
+          "2/1/17": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5024"
+          },
+          "2/1/18": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5025"
+          },
+          "2/1/19": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5026"
+          },
+          "2/1/20": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5027"
+          },
+          "2/1/21": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5028"
+          },
+          "2/1/22": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5029"
+          },
+          "2/1/23": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.502a"
+          },
+          "2/1/24": {
+            "link": "Disable",
+            "pvid": 1,
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.502b"
+          },
+          "2/2/1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "40G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.502d"
+          },
+          "2/2/2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.502e"
+          },
+          "2/2/3": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.502f"
+          },
+          "2/2/4": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5030"
+          },
+          "2/2/5": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5031"
+          },
+          "2/2/6": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "40G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5032"
+          },
+          "2/2/7": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5033"
+          },
+          "2/2/8": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5034"
+          },
+          "2/2/9": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5035"
+          },
+          "2/2/10": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5036"
+          },
+          "2/3/1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 5,
+            "priority": 0,
+            "name": "10G to XH",
+            "tag": true,
+            "mac": "cc4e.2417.5037"
+          },
+          "2/3/2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 5,
+            "priority": 0,
+            "name": "10G to XH",
+            "tag": true,
+            "mac": "cc4e.2417.5037"
+          },
+          "2/3/3": {
+            "link": "Disable",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.5039"
+          },
+          "2/3/4": {
+            "link": "Disable",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.503a"
+          },
+          "2/3/5": {
+            "link": "Disable",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.503b"
+          },
+          "2/3/6": {
+            "link": "Disable",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.503c"
+          },
+          "2/3/7": {
+            "link": "Disable",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.503d"
+          },
+          "2/3/8": {
+            "link": "Disable",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2417.503e"
+          },
+          "mgmt1": {
+            "link": "Disable",
+            "priority": 0,
+            "tag": false,
+            "mac": "cc4e.2415.015e"
+          }
+        }
+      }
+    },
+    {
+      "name": "Repeated header, LAGs, and virtual Ethernet ports",
+      "input": "\nPort       Link    State   Dupl Speed Trunk Tag Pvid Pri MAC             Name\n1/1/1      Up      Forward Full 10G   11    Yes N/A  0   c0c5.2050.a500  001-rk-mdf1\n1/1/2      Up      Forward Full 10G   12    Yes N/A  0   c0c5.2050.a500  001-rk-mdf2\n1/1/3      Up      Forward Full 10G   13    Yes N/A  0   c0c5.2050.a500  001-rk-mdf3\n1/1/4      Up      Forward Full 10G   14    Yes N/A  0   c0c5.2050.a500  001-rk-mdf4\n1/1/5      Up      Forward Full 10G   21    Yes N/A  0   c0c5.2050.a500  001-rk-ww1\n1/1/6      Up      Forward Full 10G   22    Yes N/A  0   c0c5.2050.a500  001-rk-ww2\n1/1/7      Up      Forward Full 10G   31    Yes N/A  0   c0c5.2050.a500  001-rk-ni1\n1/1/8      Down    None    None None  32    Yes N/A  0   c0c5.2050.a500  001-rk-ni2\n1/1/9      Up      Forward Full 10G   41    Yes N/A  0   c0c5.2050.a500  001-rk-si1\n1/1/10     Up      Forward Full 10G   51    Yes N/A  0   c0c5.2050.a500  001-rk-sd1\n1/1/11     Up      Forward Full 10G   61    Yes N/A  0   c0c5.2050.a500  001-rk-eb1\n1/1/12     Up      Forward Full 10G   71    Yes N/A  0   c0c5.2050.a500  001-rk-wb1\n1/1/13     Down    None    None None  None  No  666  0   c0c5.2050.a50c\n1/1/14     Down    None    None None  None  No  666  0   c0c5.2050.a50d\n1/1/15     Down    None    None None  None  No  666  0   c0c5.2050.a50e\n1/1/16     Down    None    None None  None  No  666  0   c0c5.2050.a50f\n1/1/17     Down    None    None None  None  No  666  0   c0c5.2050.a510\n1/1/18     Down    None    None None  None  No  666  0   c0c5.2050.a511\n1/1/19     Down    None    None None  None  No  666  0   c0c5.2050.a512\n1/1/20     Down    None    None None  None  No  666  0   c0c5.2050.a513\n1/1/21     Down    None    None None  None  No  666  0   c0c5.2050.a514\n1/1/22     Down    None    None None  None  No  666  0   c0c5.2050.a515\n1/1/23     Down    None    None None  None  No  666  0   c0c5.2050.a516\n1/1/24     Down    None    None None  None  No  666  0   c0c5.2050.a517\n1/1/25     Down    None    None None  None  No  666  0   c0c5.2050.a518\n1/1/26     Down    None    None None  None  No  666  0   c0c5.2050.a519\n1/1/27     Down    None    None None  None  No  666  0   c0c5.2050.a51a\n1/1/28     Down    None    None None  None  No  666  0   c0c5.2050.a51b\n1/1/29     Up      Forward Full 1G    None  Yes 666  0   c0c5.2050.a500\n1/1/30     Down    None    None None  None  No  1800 0   c0c5.2050.a51d\n1/1/31     Down    None    None None  None  No  666  0   c0c5.2050.a51e\n1/1/32     Down    None    None None  None  No  666  0   c0c5.2050.a51f\n1/1/33     Down    None    None None  None  No  666  0   c0c5.2050.a520\n1/1/34     Down    None    None None  None  No  666  0   c0c5.2050.a521\n1/1/35     Down    None    None None  None  No  666  0   c0c5.2050.a522\n1/1/36     Down    None    None None  None  No  666  0   c0c5.2050.a523\n1/1/37     Down    None    None None  None  No  300  0   c0c5.2050.a500  001-NAS-A\n1/1/38     Down    None    None None  None  No  300  0   c0c5.2050.a500  001-NAS-B\n1/1/39     Down    None    None None  None  No  666  0   c0c5.2050.a526\n1/1/40     Down    None    None None  None  No  1700 0   c0c5.2050.a500\n1/1/41     Down    None    None None  None  No  1800 0   c0c5.2050.a528\n1/1/42     Down    None    None None  None  No  1800 0   c0c5.2050.a529\n1/1/43     Down    None    None None  None  No  666  0   c0c5.2050.a52a\n1/1/44     Down    None    None None  None  No  666  0   c0c5.2050.a52b\n1/1/45     Up      Forward Full 1G    7     Yes N/A  0   c0c5.2050.a500  w3750\n1/1/46     Up      Forward Full 1G    7     Yes N/A  0   c0c5.2050.a500  w3750\n1/1/47     Down    None    None None  None  No  666  0   c0c5.2050.a52e\n1/1/48     Up      Forward Full 10G   None  Yes 666  0   c0c5.2050.a52f\n1/2/1      Down    None    None None  None  No  666  0   c0c5.2050.a531\n1/2/2      Down    None    None None  None  No  666  0   c0c5.2050.a535\n1/2/3      Down    None    None None  None  No  666  0   c0c5.2050.a539\n1/2/4      Down    None    None None  None  No  666  0   c0c5.2050.a53d\n1/2/5      Up      Forward Full 40G   1     Yes N/A  0   c0c5.2050.a500\n1/2/6      Up      Forward Full 40G   1     Yes N/A  0   c0c5.2050.a500\nlg1        Up      Forward Full 80G   1     Yes N/A  0   c0c5.2050.a500\nlg7        Up      Forward Full 2G    7     Yes N/A  0   c0c5.2050.a500  w3750\nlg11       Up      Forward Full 10G   11    Yes N/A  0   c0c5.2050.a500  001-rk-mdf1\nlg12       Up      Forward Full 10G   12    Yes N/A  0   c0c5.2050.a500  001-rk-mdf2\nlg13       Up      Forward Full 10G   13    Yes N/A  0   c0c5.2050.a500  001-rk-mdf3\nlg14       Up      Forward Full 10G   14    Yes N/A  0   c0c5.2050.a500  001-rk-mdf4\nlg21       Up      Forward Full 10G   21    Yes N/A  0   c0c5.2050.a500  001-rk-ww1\nlg22       Up      Forward Full 10G   22    Yes N/A  0   c0c5.2050.a500  001-rk-ww2\nlg31       Up      Forward Full 10G   31    Yes N/A  0   c0c5.2050.a500  001-rk-ni1\nlg32       Down    None    None None  32    Yes N/A  0   c0c5.2050.a500  001-rk-ni2\nlg41       Up      Forward Full 10G   41    Yes N/A  0   c0c5.2050.a500  001-rk-si1\nlg51       Up      Forward Full 10G   51    Yes N/A  0   c0c5.2050.a500  001-rk-sd1\nlg61       Up      Forward Full 10G   61    Yes N/A  0   c0c5.2050.a500  001-rk-eb1\nlg71       Up      Forward Full 10G   71    Yes N/A  0   c0c5.2050.a500  001-rk-wb1\nmgmt1      Up      None    Full 1G    None  No  None 0   c0c5.2050.a500\n\nPort       Link    State   Dupl Speed Trunk Tag Pvid Pri MAC             Name\nve1        Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve9        Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve10       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve11       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve12       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve13       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve14       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve15       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve16       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve17       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve18       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve20       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve21       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve25       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve32       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve33       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve35       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve51       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve52       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve75       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve77       Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve101      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve102      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve103      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve104      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve107      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve108      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve109      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve110      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve111      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve112      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve113      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve122      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve191      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve200      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve222      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve225      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve226      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve254      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve300      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve301      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve302      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve303      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve306      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve307      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve501      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve502      Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve1700     Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500\nve4085     Up      N/A     N/A  N/A   None  N/A N/A  N/A c0c5.2050.a500",
+      "expected": {
+        "interfaces": {
+          "1/1/1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 11,
+            "priority": 0,
+            "name": "001-rk-mdf1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/2": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 12,
+            "priority": 0,
+            "name": "001-rk-mdf2",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/3": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 13,
+            "priority": 0,
+            "name": "001-rk-mdf3",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/4": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 14,
+            "priority": 0,
+            "name": "001-rk-mdf4",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/5": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 21,
+            "priority": 0,
+            "name": "001-rk-ww1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/6": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 22,
+            "priority": 0,
+            "name": "001-rk-ww2",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/7": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 31,
+            "priority": 0,
+            "name": "001-rk-ni1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/8": {
+            "link": "Down",
+            "trunk": 32,
+            "priority": 0,
+            "name": "001-rk-ni2",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/9": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 41,
+            "priority": 0,
+            "name": "001-rk-si1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/10": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 51,
+            "priority": 0,
+            "name": "001-rk-sd1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/11": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 61,
+            "priority": 0,
+            "name": "001-rk-eb1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/12": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 71,
+            "priority": 0,
+            "name": "001-rk-wb1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/13": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a50c"
+          },
+          "1/1/14": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a50d"
+          },
+          "1/1/15": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a50e"
+          },
+          "1/1/16": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a50f"
+          },
+          "1/1/17": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a510"
+          },
+          "1/1/18": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a511"
+          },
+          "1/1/19": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a512"
+          },
+          "1/1/20": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a513"
+          },
+          "1/1/21": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a514"
+          },
+          "1/1/22": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a515"
+          },
+          "1/1/23": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a516"
+          },
+          "1/1/24": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a517"
+          },
+          "1/1/25": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a518"
+          },
+          "1/1/26": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a519"
+          },
+          "1/1/27": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a51a"
+          },
+          "1/1/28": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a51b"
+          },
+          "1/1/29": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "pvid": 666,
+            "priority": 0,
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/30": {
+            "link": "Down",
+            "pvid": 1800,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a51d"
+          },
+          "1/1/31": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a51e"
+          },
+          "1/1/32": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a51f"
+          },
+          "1/1/33": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a520"
+          },
+          "1/1/34": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a521"
+          },
+          "1/1/35": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a522"
+          },
+          "1/1/36": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a523"
+          },
+          "1/1/37": {
+            "link": "Down",
+            "pvid": 300,
+            "priority": 0,
+            "name": "001-NAS-A",
+            "tag": false,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/38": {
+            "link": "Down",
+            "pvid": 300,
+            "priority": 0,
+            "name": "001-NAS-B",
+            "tag": false,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/39": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a526"
+          },
+          "1/1/40": {
+            "link": "Down",
+            "pvid": 1700,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/41": {
+            "link": "Down",
+            "pvid": 1800,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a528"
+          },
+          "1/1/42": {
+            "link": "Down",
+            "pvid": 1800,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a529"
+          },
+          "1/1/43": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a52a"
+          },
+          "1/1/44": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a52b"
+          },
+          "1/1/45": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "trunk": 7,
+            "priority": 0,
+            "name": "w3750",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/46": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "trunk": 7,
+            "priority": 0,
+            "name": "w3750",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/1/47": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a52e"
+          },
+          "1/1/48": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "pvid": 666,
+            "priority": 0,
+            "tag": true,
+            "mac": "c0c5.2050.a52f"
+          },
+          "1/2/1": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a531"
+          },
+          "1/2/2": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a535"
+          },
+          "1/2/3": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a539"
+          },
+          "1/2/4": {
+            "link": "Down",
+            "pvid": 666,
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a53d"
+          },
+          "1/2/5": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "40G",
+            "trunk": 1,
+            "priority": 0,
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "1/2/6": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "40G",
+            "trunk": 1,
+            "priority": 0,
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg1": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "80G",
+            "trunk": 1,
+            "priority": 0,
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg7": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "2G",
+            "trunk": 7,
+            "priority": 0,
+            "name": "w3750",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg11": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 11,
+            "priority": 0,
+            "name": "001-rk-mdf1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg12": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 12,
+            "priority": 0,
+            "name": "001-rk-mdf2",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg13": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 13,
+            "priority": 0,
+            "name": "001-rk-mdf3",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg14": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 14,
+            "priority": 0,
+            "name": "001-rk-mdf4",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg21": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 21,
+            "priority": 0,
+            "name": "001-rk-ww1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg22": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 22,
+            "priority": 0,
+            "name": "001-rk-ww2",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg31": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 31,
+            "priority": 0,
+            "name": "001-rk-ni1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg32": {
+            "link": "Down",
+            "trunk": 32,
+            "priority": 0,
+            "name": "001-rk-ni2",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg41": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 41,
+            "priority": 0,
+            "name": "001-rk-si1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg51": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 51,
+            "priority": 0,
+            "name": "001-rk-sd1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg61": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 61,
+            "priority": 0,
+            "name": "001-rk-eb1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "lg71": {
+            "link": "Up",
+            "state": "Forward",
+            "duplex": "Full",
+            "speed": "10G",
+            "trunk": 71,
+            "priority": 0,
+            "name": "001-rk-wb1",
+            "tag": true,
+            "mac": "c0c5.2050.a500"
+          },
+          "mgmt1": {
+            "link": "Up",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": 0,
+            "tag": false,
+            "mac": "c0c5.2050.a500"
+          },
+          "ve1": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve9": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve10": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve11": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve12": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve13": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve14": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve15": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve16": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve17": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve18": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve20": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve21": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve25": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve32": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve33": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve35": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve51": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve52": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve75": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve77": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve101": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve102": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve103": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve104": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve107": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve108": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve109": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve110": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve111": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve112": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve113": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve122": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve191": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve200": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve222": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve225": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve226": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve254": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve300": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve301": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve302": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve303": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve306": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve307": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve501": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve502": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve1700": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          },
+          "ve4085": {
+            "link": "Up",
+            "mac": "c0c5.2050.a500"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show monitor",
+  "schema": {
+    "name": "ShowMonitorResult",
+    "fields": {
+      "monitored_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MirrorPorts",
+            "fields": {
+              "input_mirrored_by": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "output_mirrored_by": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Input and output mirror destinations",
+      "input": "Monitored Port 10\n  Input mirrored by\t:  18\n  Output mirrored by\t:  18\nMonitored Port 16\n  Input mirrored by\t:  18\n  Output mirrored by\t:  18\n",
+      "expected": {
+        "monitored_ports": {
+          "10": {
+            "input_mirrored_by": "18",
+            "output_mirrored_by": "18"
+          },
+          "16": {
+            "input_mirrored_by": "18",
+            "output_mirrored_by": "18"
+          }
+        }
+      }
+    }
+  ]
+}

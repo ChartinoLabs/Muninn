@@ -1,0 +1,1754 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show mac-address",
+  "schema": {
+    "name": "ShowMacAddressResult",
+    "fields": {
+      "total_active_entries": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address in the VLAN.",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "age": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Age column and blank type",
+      "input": "Total active entries from all ports = 236\nMAC Address     Port      Age      VLAN    Type\n\n6cae.8b2d.c979   2/1        0      1000\n3440.b5be.e3ac   2/1        0      1000\n90e2.ba5a.ab8c   2/1        0      1000",
+      "expected": {
+        "total_active_entries": 236,
+        "vlans": {
+          "1000": {
+            "6cae.8b2d.c979": {
+              "port": "2/1",
+              "age": 0
+            },
+            "3440.b5be.e3ac": {
+              "port": "2/1",
+              "age": 0
+            },
+            "90e2.ba5a.ab8c": {
+              "port": "2/1",
+              "age": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Repeated headings and static and dynamic entries on LAGs",
+      "input": "\nTotal active entries from all ports = 603\nMAC-Address     Port                 Type         VLAN \n0002.d113.1d4e  lg61                 Dynamic      191  \n0010.1848.e9ef  lg11                 Dynamic      1    \nf866.f2a8.242a  lg7                  Dynamic      1    \n6400.6a1f.f6ce  lg14                 Dynamic      10   \n54ec.2f2d.60e0  lg41                 Dynamic      110  \nd4ae.52e9.2b6d  lg11                 Dynamic      1    \n0015.5d01.300a  lg12                 Dynamic      1    \n6c2b.59de.5656  lg31                 Dynamic      101  \nd481.d786.39e9  lg21                 Dynamic      14   \na0a8.cdbe.2d1e  lg12                 Dynamic      501  \n0010.20cf.6e23  lg31                 Dynamic      111  \n54ec.2f2d.62b0  lg61                 Dynamic      110  \nf866.f2a8.3429  lg7                  Dynamic      25   \n842b.2b58.ac78  lg11                 Dynamic      50   \n34e6.d72e.51f8  lg71                 Dynamic      13   \n0010.4079.aba8  lg61                 Dynamic      111  \nd89e.f32f.3a26  lg22                 Dynamic      11   \n54ec.2f2e.9cc0  lg12                 Dynamic      110  \n02e0.5221.03de  lg1                  Static       222  \nf866.f2a8.3429  lg7                  Dynamic      112  \n6454.2206.7a86  lg41                 Dynamic      104  \nMAC-Address     Port                 Type         VLAN \n02e0.52a1.8a0b  lg1                  Static       11   \n3056.8402.66c3  lg51                 Dynamic      111  \n1866.da13.1eaf  lg41                 Dynamic      102  \n0020.6b6f.ba62  lg21                 Dynamic      14   \n0010.20cf.c30b  lg31                 Dynamic      111  \n6c2b.59eb.527c  lg21                 Dynamic      14   \n0020.6b3e.8f55  lg71                 Dynamic      13   \n3005.5c8f.7c1e  lg61                 Dynamic      9    \n54ec.2f2d.6f80  lg41                 Dynamic      110  \n000f.7c14.8226  lg13                 Dynamic      226  \n509a.4c54.55c5  lg61                 Dynamic      9    \nd4ae.52e9.2b69  lg11                 Dynamic      1    \nf866.f2a8.342a  lg7                  Dynamic      1    \n0015.5d0a.8f10  lg11                 Dynamic      300  \nc0c5.2050.8f68  lg11                 Dynamic      10   \nd89e.f32b.17d5  lg11                 Dynamic      300  \n509a.4c50.8792  lg14                 Dynamic      226  \nf866.f2a8.3429  lg7                  Dynamic      21   \n00c0.0500.093c  lg71                 Dynamic      75   \nf8bc.1270.34ad  lg41                 Dynamic      101  \ne454.e876.0e4b  lg14                 Dynamic      11   \n1866.da35.3d85  lg61                 Dynamic      9    \nMAC-Address     Port                 Type         VLAN \n782b.cb29.d613  lg11                 Dynamic      1    \na80c.0db2.05a0  lg7                  Dynamic      1    \n02e0.5234.2c66  lg1                  Static       102  \n70db.9862.1afc  1/1/29               Dynamic      1    \ne898.6d99.ce00  lg11                 Dynamic      300  \n02e0.52c6.8a0c  lg1                  Static       12   \nd89e.f32f.3c6a  lg61                 Dynamic      9    \n54bf.6474.a330  lg14                 Dynamic      14   \n0010.40b9.2c4f  lg31                 Dynamic      111  \n0010.40b3.c058  lg31                 Dynamic      111  \nd4c1.9e5d.d368  lg71                 Dynamic      300  \n54ec.2f2d.6bb0  lg41                 Dynamic      110  \nf866.f2a8.3429  lg7                  Dynamic      254  \nd4c1.9e5c.96a8  lg31                 Dynamic      300  \n3822.e2f9.6a73  lg71                 Dynamic      13   \nd4ae.52e9.2b66  lg11                 Dynamic      1    \n0010.40ad.4f65  lg51                 Dynamic      111  \nf866.f2a8.3429  lg7                  Dynamic      17   \n6c2b.59df.f57d  lg31                 Dynamic      101  \n54ec.2f2e.9c80  lg21                 Dynamic      110  \n54bf.646e.6a45  lg71                 Dynamic      13   \nf866.f2a8.3440  lg7                  Dynamic      1    \nMAC-Address     Port                 Type         VLAN \nf866.f2a8.3429  lg7                  Dynamic      32   \n54ec.2f2d.4ff0  lg61                 Dynamic      110  \n0015.5d01.be0a  lg11                 Dynamic      1    \n02e0.52eb.8a0d  lg1                  Static       13   \n02e0.52a7.8a19  lg1                  Static       25   \n02e0.5260.8afc  lg1                  Static       501  \n02e0.522f.8a01  lg1                  Static       1    \nf866.f2a8.3429  lg7                  Dynamic      51   \n0004.a3b0.d256  lg41                 Dynamic      103  \nd4c1.9e5c.a710  lg21                 Dynamic      300  \n0002.d113.1d54  lg61                 Dynamic      191  \n0009.b7f7.730d  lg11                 Dynamic      50   \n0000.aac3.7abf  lg21                 Dynamic      14   \n0021.9b92.e0dc  lg11                 Dynamic      1    \n0020.6b40.20ce  lg14                 Dynamic      1    \na0c9.a0de.6989  lg41                 Dynamic      111  \n0015.5d01.3007  lg11                 Dynamic      225  \nb083.fe80.bb2f  lg21                 Dynamic      11   \nb083.feaa.9b23  lg31                 Dynamic      101  \n484d.7ed5.5fd9  lg61                 Dynamic      107  \nd89e.f307.af58  lg61                 Dynamic      101  \n0020.6b3e.156e  lg22                 Dynamic      15   \nMAC-Address     Port                 Type         VLAN \nc8f7.50fc.9885  lg71                 Dynamic      13   \nf866.f2a8.3429  lg7                  Dynamic      13   \n484d.7ef5.e506  lg61                 Dynamic      9    \n0028.f89a.d436  lg12                 Dynamic      501  \na41f.7254.c298  lg61                 Dynamic      12   \n70db.9862.1af4  1/1/29               Dynamic      1    \n0009.b7f7.730d  lg11                 Dynamic      1    \n0002.d113.1d4f  lg61                 Dynamic      191  \n02e0.5285.8afd  lg1                  Static       502  \n0010.20d0.b215  lg61                 Dynamic      111  \n02e0.5210.8a0e  lg1                  Static       14   \n54bf.646f.d56c  lg61                 Dynamic      9    \nf078.16de.1109  lg14                 Dynamic      11   \n1866.da09.8e0e  lg41                 Dynamic      102  \ne454.e85d.92d1  lg31                 Dynamic      103  \n54bf.6461.cfc0  lg61                 Dynamic      9    \n6c2b.59df.6cda  lg31                 Dynamic      101  \nf866.f2a8.3429  lg7                  Dynamic      9    \nb8ac.6f99.9588  lg11                 Dynamic      1    \n6c2b.59dd.b693  lg31                 Dynamic      101  \ne454.e860.290b  lg31                 Dynamic      103  \n0090.c2f8.e280  lg14                 Dynamic      225  \nMAC-Address     Port                 Type         VLAN \na41f.727e.53c8  lg21                 Dynamic      14   \nd067.e5fd.3521  lg11                 Dynamic      300  \n0015.5d01.be02  lg11                 Dynamic      1    \n0019.0f04.a575  lg14                 Dynamic      35   \n0000.0c9f.f6a4  lg1                  Dynamic      1700 \n02e0.5235.8a0f  lg1                  Static       15   \n02e0.52e1.8a4b  lg1                  Static       75   \ne454.e87a.c28d  lg71                 Dynamic      13   \n02e0.5269.8a33  lg1                  Static       51   \n54ec.2f2d.6f60  lg51                 Dynamic      110  \n502f.a85c.3cf9  lg1                  Dynamic      1700 \n6c2b.59f9.219e  lg31                 Dynamic      103  \n480f.cfcd.7db9  lg71                 Dynamic      13   \nf866.f2a8.2429  lg7                  Dynamic      1    \nc81f.662e.e0a3  lg61                 Dynamic      9    \nf866.f2a8.3429  lg7                  Dynamic      77   \n02e0.529e.f7c9  lg1                  Static       301  \n0015.5d0a.8f11  lg11                 Dynamic      300  \nd0d0.fd22.75eb  lg12                 Dynamic      1    \nf8bc.125e.bd90  lg31                 Dynamic      101  \nb8ac.6f8a.66ab  lg11                 Dynamic      1    \n0030.4df5.d0ec  lg14                 Dynamic      1    \nMAC-Address     Port                 Type         VLAN \n0015.5d09.6522  lg61                 Dynamic      9    \nf866.f2a8.3429  lg7                  Dynamic      20   \n54ec.2f2e.8c30  lg71                 Dynamic      110  \n6c2b.59e0.0f92  lg31                 Dynamic      101  \n0015.5d01.3029  lg11                 Dynamic      1    \n000f.7c14.29db  lg13                 Dynamic      226  \n54a0.50e3.240a  lg12                 Dynamic      10   \n0010.18f1.1eb2  lg12                 Dynamic      306  \n02e0.525a.8a10  lg1                  Static       16   \n3c2a.f4a4.b291  lg21                 Dynamic      14   \n54bf.6476.ad35  lg41                 Dynamic      102  \nb083.fea2.29ca  lg31                 Dynamic      101  \n02e0.528e.8a34  lg1                  Static       52   \nd4c1.9e91.2540  lg51                 Dynamic      300  \n2829.8621.d207  lg11                 Dynamic      25   \n02e0.5239.426f  lg1                  Static       111  \nf866.f2a8.3429  lg7                  Dynamic      1    \n0025.64fe.33cd  lg11                 Dynamic      300  \n0015.5d01.3003  lg12                 Dynamic      1    \nd4ae.52e9.2b67  lg11                 Dynamic      1    \n6c2b.59e0.100d  lg31                 Dynamic      101  \n54ec.2f2e.9c60  lg12                 Dynamic      110  \nMAC-Address     Port                 Type         VLAN \nf866.f2a8.3429  lg7                  Dynamic      16   \na01d.4874.0817  lg22                 Dynamic      15   \nf866.f2a8.3429  lg7                  Dynamic      200  \n7845.c41b.eb92  lg13                 Dynamic      10   \n02e0.5242.8270  lg1                  Static       112  \n54bf.6475.04c2  lg41                 Dynamic      102  \n406c.8f0d.b571  lg12                 Dynamic      10   \nf866.f2a8.3429  lg7                  Dynamic      122  \n0021.b743.1f83  lg14                 Dynamic      11   \n000f.7c14.2a0d  lg13                 Dynamic      226  \nf866.f2a8.3429  lg7                  Dynamic      50   \n02e0.527f.8a11  lg1                  Static       17   \n6454.2202.5e07  lg41                 Dynamic      104  \n02e0.5230.026e  lg1                  Static       110  \nd4c1.9e5c.b3f8  lg12                 Dynamic      300  \n02e0.522b.8a4d  lg1                  Static       77   \n3005.5cec.2fdd  lg13                 Dynamic      10   \n1cdf.0fc6.816f  lg7                  Dynamic      1    \nb083.fea6.3dd2  lg31                 Dynamic      101  \nf8bc.1261.861f  lg21                 Dynamic      50   \nf866.f2a8.3429  lg7                  Dynamic      12   \nd89e.f32e.8afc  lg41                 Dynamic      102  \nMAC-Address     Port                 Type         VLAN \nf866.f2a8.3429  lg7                  Dynamic      103  \n0019.b9ea.68a5  lg11                 Dynamic      1    \n0015.5d01.300b  lg11                 Dynamic      306  \n842b.2b56.c449  lg11                 Dynamic      1    \n0015.5d01.be07  lg11                 Dynamic      1    \n1866.da35.3d28  lg41                 Dynamic      102  \n0090.c2f8.e206  lg21                 Dynamic      225  \n0024.9701.b073  lg12                 Dynamic      1    \nc0c5.2050.8f2f  1/1/48               Dynamic      666  \n54bf.646f.cdfb  lg61                 Dynamic      9    \n0010.18f1.1eb2  lg12                 Dynamic      225  \n54ec.2f2e.9c20  lg21                 Dynamic      110  \nc0c5.2050.8f00  1/1/48               Dynamic      4084 \n54bf.6461.cdca  lg22                 Dynamic      11   \n6454.2206.7b97  lg41                 Dynamic      104  \nf8bc.1261.ae08  lg61                 Dynamic      9    \n54ec.2f2e.9d00  lg21                 Dynamic      110  \nd4c1.9e5c.c850  lg61                 Dynamic      300  \nd067.e524.b242  lg14                 Dynamic      10   \n02e0.5234.a27a  lg1                  Static       122  \n0021.9b93.d7d7  lg11                 Dynamic      1    \n509a.4c50.83a2  lg61                 Dynamic      9    \nMAC-Address     Port                 Type         VLAN \n54ec.2f2d.5d00  lg61                 Dynamic      110  \n6c2b.59f9.95d1  lg31                 Dynamic      107  \n6c2b.59eb.6fe5  lg12                 Dynamic      10   \nb083.febb.908a  lg21                 Dynamic      14   \n54bf.6461.57ad  lg11                 Dynamic      200  \n0025.64fe.33d0  lg11                 Dynamic      300  \ne454.e860.12ca  lg31                 Dynamic      103  \n0014.ee02.bc43  lg11                 Dynamic      1    \n02e0.528f.8ae1  lg1                  Static       225  \nd4c1.9e5c.b468  lg11                 Dynamic      300  \nd4ae.52e9.2b6b  lg11                 Dynamic      1    \n02e0.52d0.caff  lg1                  Static       1700 \n0015.5d01.3008  lg12                 Dynamic      1    \nb083.feaa.9849  lg31                 Dynamic      101  \n0010.4079.abbd  lg31                 Dynamic      111  \nb8ac.6f99.9586  lg11                 Dynamic      1    \n0010.20cf.c0a5  lg12                 Dynamic      111  \n842b.2b58.ac7a  lg11                 Dynamic      50   \n0010.40a4.4922  lg31                 Dynamic      111  \n245e.be2d.6091  lg1                  Dynamic      300  \n02e0.5234.9068  lg1                  Static       104  \ne00e.da50.43c8  lg11                 Dynamic      300  \nMAC-Address     Port                 Type         VLAN \nf866.f2a8.3429  lg7                  Dynamic      222  \n0010.18b4.26d3  lg11                 Dynamic      1    \n6c2b.59d5.6f52  lg22                 Dynamic      11   \n0090.a9dd.c7f4  lg11                 Dynamic      1    \n54ec.2f2d.6150  lg61                 Dynamic      110  \n50f7.2228.3a41  lg12                 Dynamic      10   \ne454.e87a.ab2c  lg71                 Dynamic      13   \nf48e.3895.c396  lg71                 Dynamic      13   \n02e0.52ac.3dfe  lg1                  Static       254  \n02e0.52b4.8ae2  lg1                  Static       226  \n70db.9862.1afc  1/1/29               Dynamic      306  \n02e0.52a4.8a12  lg1                  Static       18   \n000f.7c14.8261  lg13                 Dynamic      226  \n003a.7ddf.637c  lg11                 Dynamic      300  \n00c0.0500.09f6  lg31                 Dynamic      75   \n0001.f095.0722  lg14                 Dynamic      1    \n1cdf.0fc6.816f  lg7                  Dynamic      502  \n02e0.5282.f7ce  lg1                  Static       306  \na41f.7282.d823  lg12                 Dynamic      10   \nd4c1.9e5c.6928  lg14                 Dynamic      300  \n8018.44dd.8991  lg11                 Dynamic      1    \n6400.6a20.16c0  lg14                 Dynamic      10   \nMAC-Address     Port                 Type         VLAN \n3005.5c01.3974  lg12                 Dynamic      10   \n003e.e1bf.e49d  lg21                 Dynamic      15   \n70db.9862.1afc  1/1/29               Dynamic      666  \nd89e.f32b.f084  lg14                 Dynamic      16   \n509a.4c50.adb9  lg12                 Dynamic      10   \n0025.64fe.33ce  lg11                 Dynamic      300  \nf866.f2a8.3429  lg7                  Dynamic      15   \n0021.b7b5.5fcc  lg14                 Dynamic      11   \ne454.e85d.c322  lg11                 Dynamic      300  \n1866.da18.8e60  lg41                 Dynamic      102  \n0021.b77e.b8de  lg14                 Dynamic      11   \na4bb.6dac.030e  lg12                 Dynamic      10   \n54ec.2f2e.9ca0  lg12                 Dynamic      110  \n6c2b.59f7.d715  lg14                 Dynamic      17   \n02e0.520a.8cc8  lg1                  Static       200  \n0010.20d0.b627  lg61                 Dynamic      111  \n02e0.5238.cc67  lg1                  Static       103  \n02e0.52ee.8a14  lg1                  Static       20   \n00c0.0500.08ad  lg22                 Dynamic      75   \nf866.f2a8.3429  lg7                  Dynamic      11   \n02e0.52aa.8a20  lg1                  Static       32   \n54bf.649b.9cdd  lg61                 Dynamic      9    \nMAC-Address     Port                 Type         VLAN \n0015.5d01.300d  lg12                 Dynamic      1    \nb8ac.6f8a.66ad  lg11                 Dynamic      1    \n502f.a85c.3cd1  lg1                  Dynamic      1700 \n5435.305d.f27b  lg21                 Dynamic      501  \na41f.7254.b8c4  lg22                 Dynamic      11   \n54ec.2f2d.6690  lg31                 Dynamic      110  \nd067.e5fd.3523  lg11                 Dynamic      300  \n0000.0c07.ac00  lg14                 Dynamic      1    \ne454.e87a.257d  lg22                 Dynamic      11   \n0080.643e.92c1  lg31                 Dynamic      107  \ne454.e87a.af6d  lg31                 Dynamic      101  \n0010.40b9.2afb  lg61                 Dynamic      111  \ne454.e860.251d  lg31                 Dynamic      103  \n0022.195e.5dec  lg11                 Dynamic      1    \n502f.a8a7.7aa9  lg1                  Dynamic      1700 \n509a.4c3e.94f3  lg14                 Dynamic      11   \ne454.e85d.bfad  lg31                 Dynamic      101  \n02e0.522f.8c65  lg1                  Static       101  \n24e9.b364.6b00  lg12                 Dynamic      1    \ne454.e87a.9b01  lg71                 Dynamic      13   \n001b.1700.0130  lg1                  Dynamic      1700 \nd861.6231.c94e  lg12                 Dynamic      111  \nMAC-Address     Port                 Type         VLAN \nf866.f2a8.3429  lg7                  Dynamic      191  \n02e0.52cf.8a21  lg1                  Static       33   \n02e0.5257.8a09  lg1                  Static       9    \n02e0.52a5.8abf  lg1                  Static       191  \n0010.20d0.aff7  lg31                 Dynamic      111  \n02e0.5213.8a15  lg1                  Static       21   \n0015.5d01.be00  lg11                 Dynamic      1    \n0010.40a4.4991  lg31                 Dynamic      111  \nf866.f2a8.3429  lg7                  Dynamic      113  \ne454.e84c.cd52  lg61                 Dynamic      107  \n3c2a.f41a.0f4d  lg31                 Dynamic      103  \n54ec.2f2d.4ee0  lg31                 Dynamic      110  \n02e0.520a.f7d2  lg1                  Static       300  \n0010.18b4.26d2  lg11                 Dynamic      1    \n0020.6b3d.c471  lg14                 Dynamic      11   \n484d.7eda.b9b5  lg31                 Dynamic      107  \n54ec.2f2d.35f0  lg71                 Dynamic      110  \n0010.18f1.1eb2  lg12                 Dynamic      1    \n0011.1412.47fd  lg31                 Dynamic      103  \n00e0.8615.e11b  lg11                 Dynamic      1    \n6454.2205.8e42  lg41                 Dynamic      104  \n0021.b7b9.ea96  lg14                 Dynamic      11   \nMAC-Address     Port                 Type         VLAN \n02e0.5253.646d  lg1                  Static       109  \n848a.8d01.dbc0  lg11                 Dynamic      300  \n0080.64b5.4b26  lg31                 Dynamic      107  \nf866.f2a8.3429  lg7                  Dynamic      75   \n0015.5d01.3005  lg12                 Dynamic      1    \n3c2a.f452.869d  lg14                 Dynamic      11   \nd4c1.9e5c.a898  lg22                 Dynamic      300  \nb083.fea6.fae4  lg31                 Dynamic      101  \n685b.3588.d8e1  lg21                 Dynamic      15   \n02e0.527c.8a0a  lg1                  Static       10   \n54ec.2f2d.6f00  lg41                 Dynamic      110  \n6c2b.59df.24fe  lg31                 Dynamic      101  \n02e0.52c6.f7cb  lg1                  Static       303  \nf866.f2a8.3429  lg7                  Dynamic      18   \n3e96.ecf3.395b  lg41                 Dynamic      112  \n0010.40a4.492d  lg31                 Dynamic      111  \ne454.e896.53d0  lg21                 Dynamic      14   \n02e0.5216.f7cf  lg1                  Static       307  \n1cdf.0fc6.816f  lg7                  Dynamic      33   \nd4c1.9e5e.4528  lg41                 Dynamic      300  \n6400.6a20.1689  lg14                 Dynamic      10   \nf866.f2a8.3429  lg7                  Dynamic      52   \nMAC-Address     Port                 Type         VLAN \n50f7.22ad.a7c1  lg71                 Dynamic      13   \n6c2b.59d6.a0b6  lg61                 Dynamic      9    \n6454.2206.5aa8  lg41                 Dynamic      104  \nd4c1.9e5c.a160  lg13                 Dynamic      300  \n0025.64fe.33cf  lg11                 Dynamic      300  \n50f7.22ad.a9c1  lg14                 Dynamic      11   \nf01f.af2f.1020  lg13                 Dynamic      10   \n0010.40b9.6260  lg31                 Dynamic      111  \na042.3f3b.dd1b  lg22                 Dynamic      15   \nc81f.6604.7037  lg14                 Dynamic      11   \n509a.4c42.fa15  lg61                 Dynamic      107  \n6454.2202.5a7f  lg41                 Dynamic      104  \nf866.f2a8.3429  lg7                  Dynamic      14   \n02e0.5232.f7ca  lg1                  Static       302  \n02e0.5252.3c6c  lg1                  Static       108  \n6400.6a20.1c7b  lg12                 Dynamic      10   \n1cdf.0fc6.816f  lg7                  Dynamic      501  \n02e0.5219.8a23  lg1                  Static       35   \n6c2b.59df.d5fb  lg61                 Dynamic      9    \nf866.f2a8.3429  lg7                  Dynamic      33   \n54bf.6460.ed6c  lg11                 Dynamic      300  \nc08c.6093.09b6  lg61                 Dynamic      254  \nMAC-Address     Port                 Type         VLAN \n6400.6a20.16a2  lg41                 Dynamic      101  \n0015.5d01.be09  lg11                 Dynamic      1    \nf8bc.128f.b1d0  lg61                 Dynamic      12   \n0027.e31e.ebf1  lg14                 Dynamic      1    \n0008.3246.0041  lg14                 Dynamic      11   \n02e0.524b.4c6b  lg1                  Static       107  \n54bf.646f.d11e  lg61                 Dynamic      9    \n0010.4054.6c9f  lg61                 Dynamic      111  \n6c2b.59ef.285c  lg61                 Dynamic      107  \n0010.20d0.741b  lg61                 Dynamic      111  \nd89e.f32f.3c59  lg41                 Dynamic      102  \n0004.a3b7.3156  lg11                 Dynamic      1    \ne454.e896.5459  lg61                 Dynamic      103  \nd89e.f345.609e  lg31                 Dynamic      101  \n000b.6bb4.cc74  lg41                 Dynamic      111  \n0026.b93d.2ab0  lg11                 Dynamic      226  \n54ec.2f2d.4710  lg41                 Dynamic      110  \nf866.f2a8.3429  lg7                  Dynamic      10   \n90b1.1c5d.abfe  lg12                 Dynamic      10   \n0010.40ad.039e  lg61                 Dynamic      111  \n54ec.2f2d.5e40  lg41                 Dynamic      110  \n842b.2b56.c44b  lg11                 Dynamic      1    \nMAC-Address     Port                 Type         VLAN \nf01f.af30.565c  lg11                 Dynamic      10   \n0010.40a4.48e5  lg31                 Dynamic      111  \n6400.6a15.bd50  lg61                 Dynamic      101  \nf866.f2a8.3429  lg7                  Dynamic      502  \nf866.f2a8.3429  lg7                  Dynamic      501  \nf866.f2a8.3429  lg7                  Dynamic      226  \nf866.f2a8.3429  lg7                  Dynamic      225  \nf866.f2a8.3429  lg7                  Dynamic      111  \nf866.f2a8.3429  lg7                  Dynamic      108  \nf866.f2a8.3429  lg7                  Dynamic      107  \nf866.f2a8.3429  lg7                  Dynamic      104  \nf866.f2a8.3429  lg7                  Dynamic      102  \nf866.f2a8.3429  lg7                  Dynamic      101  \nf866.f2a8.3429  lg7                  Dynamic      35   \n0010.18f1.1eb4  lg11                 Dynamic      1    \ne454.e87a.238a  lg71                 Dynamic      13   \nf866.f2a8.3429  lg7                  Dynamic      110  \nf866.f2a8.3429  lg7                  Dynamic      109  ",
+      "expected": {
+        "total_active_entries": 603,
+        "vlans": {
+          "191": {
+            "0002.d113.1d4e": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "0002.d113.1d54": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "0002.d113.1d4f": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.52a5.8abf": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "1": {
+            "0010.1848.e9ef": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.242a": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "d4ae.52e9.2b6d": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0015.5d01.300a": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "d4ae.52e9.2b69": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.342a": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "782b.cb29.d613": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "a80c.0db2.05a0": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "70db.9862.1afc": {
+              "port": "1/1/29",
+              "type": "Dynamic"
+            },
+            "d4ae.52e9.2b66": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3440": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "0015.5d01.be0a": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "02e0.522f.8a01": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "0021.9b92.e0dc": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0020.6b40.20ce": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "70db.9862.1af4": {
+              "port": "1/1/29",
+              "type": "Dynamic"
+            },
+            "0009.b7f7.730d": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "b8ac.6f99.9588": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0015.5d01.be02": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.2429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "d0d0.fd22.75eb": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "b8ac.6f8a.66ab": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0030.4df5.d0ec": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0015.5d01.3029": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "0015.5d01.3003": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "d4ae.52e9.2b67": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "1cdf.0fc6.816f": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "0019.b9ea.68a5": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "842b.2b56.c449": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0015.5d01.be07": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0024.9701.b073": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "0021.9b93.d7d7": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0014.ee02.bc43": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d4ae.52e9.2b6b": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0015.5d01.3008": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "b8ac.6f99.9586": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0010.18b4.26d3": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0090.a9dd.c7f4": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0001.f095.0722": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "8018.44dd.8991": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0015.5d01.300d": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "b8ac.6f8a.66ad": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0000.0c07.ac00": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0022.195e.5dec": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "24e9.b364.6b00": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "0015.5d01.be00": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0010.18b4.26d2": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0010.18f1.1eb2": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "00e0.8615.e11b": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0015.5d01.3005": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "0015.5d01.be09": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0027.e31e.ebf1": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0004.a3b7.3156": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "842b.2b56.c44b": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0010.18f1.1eb4": {
+              "port": "lg11",
+              "type": "Dynamic"
+            }
+          },
+          "10": {
+            "6400.6a1f.f6ce": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "c0c5.2050.8f68": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "54a0.50e3.240a": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "7845.c41b.eb92": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "406c.8f0d.b571": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "3005.5cec.2fdd": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "d067.e524.b242": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "6c2b.59eb.6fe5": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "50f7.2228.3a41": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "a41f.7282.d823": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "6400.6a20.16c0": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "3005.5c01.3974": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "509a.4c50.adb9": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "a4bb.6dac.030e": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "02e0.527c.8a0a": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "6400.6a20.1689": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "f01f.af2f.1020": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "6400.6a20.1c7b": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "90b1.1c5d.abfe": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "f01f.af30.565c": {
+              "port": "lg11",
+              "type": "Dynamic"
+            }
+          },
+          "110": {
+            "54ec.2f2d.60e0": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.62b0": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54ec.2f2e.9cc0": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.6f80": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.6bb0": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "54ec.2f2e.9c80": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.4ff0": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.6f60": {
+              "port": "lg51",
+              "type": "Dynamic"
+            },
+            "54ec.2f2e.8c30": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "54ec.2f2e.9c60": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "02e0.5230.026e": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "54ec.2f2e.9c20": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "54ec.2f2e.9d00": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.5d00": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.6150": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54ec.2f2e.9ca0": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.6690": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.4ee0": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.35f0": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.6f00": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.4710": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "54ec.2f2d.5e40": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "101": {
+            "6c2b.59de.5656": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "f8bc.1270.34ad": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "6c2b.59df.f57d": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "b083.feaa.9b23": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "d89e.f307.af58": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "6c2b.59df.6cda": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "6c2b.59dd.b693": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "f8bc.125e.bd90": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "6c2b.59e0.0f92": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "b083.fea2.29ca": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "6c2b.59e0.100d": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "b083.fea6.3dd2": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "b083.feaa.9849": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "e454.e87a.af6d": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "e454.e85d.bfad": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "02e0.522f.8c65": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "b083.fea6.fae4": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "6c2b.59df.24fe": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "6400.6a20.16a2": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "d89e.f345.609e": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "6400.6a15.bd50": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "14": {
+            "d481.d786.39e9": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "0020.6b6f.ba62": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "6c2b.59eb.527c": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "54bf.6474.a330": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0000.aac3.7abf": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "02e0.5210.8a0e": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "a41f.727e.53c8": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "3c2a.f4a4.b291": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "b083.febb.908a": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "e454.e896.53d0": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "501": {
+            "a0a8.cdbe.2d1e": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "02e0.5260.8afc": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "0028.f89a.d436": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "5435.305d.f27b": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "1cdf.0fc6.816f": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "111": {
+            "0010.20cf.6e23": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.4079.aba8": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "3056.8402.66c3": {
+              "port": "lg51",
+              "type": "Dynamic"
+            },
+            "0010.20cf.c30b": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.40b9.2c4f": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.40b3.c058": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.40ad.4f65": {
+              "port": "lg51",
+              "type": "Dynamic"
+            },
+            "a0c9.a0de.6989": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "0010.20d0.b215": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "02e0.5239.426f": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "0010.4079.abbd": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.20cf.c0a5": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "0010.40a4.4922": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.20d0.b627": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "0010.40b9.2afb": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "d861.6231.c94e": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "0010.20d0.aff7": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.40a4.4991": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.40a4.492d": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.40b9.6260": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0010.4054.6c9f": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "0010.20d0.741b": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "000b.6bb4.cc74": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "0010.40ad.039e": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "0010.40a4.48e5": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "25": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.52a7.8a19": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "2829.8621.d207": {
+              "port": "lg11",
+              "type": "Dynamic"
+            }
+          },
+          "50": {
+            "842b.2b58.ac78": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0009.b7f7.730d": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "f8bc.1261.861f": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "842b.2b58.ac7a": {
+              "port": "lg11",
+              "type": "Dynamic"
+            }
+          },
+          "13": {
+            "34e6.d72e.51f8": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "0020.6b3e.8f55": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "3822.e2f9.6a73": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "54bf.646e.6a45": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "02e0.52eb.8a0d": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "c8f7.50fc.9885": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "e454.e87a.c28d": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "480f.cfcd.7db9": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "e454.e87a.ab2c": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "f48e.3895.c396": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "e454.e87a.9b01": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "50f7.22ad.a7c1": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "e454.e87a.238a": {
+              "port": "lg71",
+              "type": "Dynamic"
+            }
+          },
+          "11": {
+            "d89e.f32f.3a26": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "02e0.52a1.8a0b": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "e454.e876.0e4b": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "b083.fe80.bb2f": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "f078.16de.1109": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0021.b743.1f83": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "54bf.6461.cdca": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "6c2b.59d5.6f52": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "0021.b7b5.5fcc": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0021.b77e.b8de": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "a41f.7254.b8c4": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "e454.e87a.257d": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "509a.4c3e.94f3": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0020.6b3d.c471": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0021.b7b9.ea96": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "3c2a.f452.869d": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "50f7.22ad.a9c1": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "c81f.6604.7037": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0008.3246.0041": {
+              "port": "lg14",
+              "type": "Dynamic"
+            }
+          },
+          "222": {
+            "02e0.5221.03de": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "112": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.5242.8270": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "3e96.ecf3.395b": {
+              "port": "lg41",
+              "type": "Dynamic"
+            }
+          },
+          "104": {
+            "6454.2206.7a86": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "6454.2202.5e07": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "6454.2206.7b97": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "02e0.5234.9068": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "6454.2205.8e42": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "6454.2206.5aa8": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "6454.2202.5a7f": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "102": {
+            "1866.da13.1eaf": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "02e0.5234.2c66": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "1866.da09.8e0e": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "54bf.6476.ad35": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "54bf.6475.04c2": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "d89e.f32e.8afc": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "1866.da35.3d28": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "1866.da18.8e60": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "d89e.f32f.3c59": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "9": {
+            "3005.5c8f.7c1e": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "509a.4c54.55c5": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "1866.da35.3d85": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "d89e.f32f.3c6a": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "484d.7ef5.e506": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54bf.646f.d56c": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54bf.6461.cfc0": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "c81f.662e.e0a3": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "0015.5d09.6522": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54bf.646f.cdfb": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "f8bc.1261.ae08": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "509a.4c50.83a2": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54bf.649b.9cdd": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "02e0.5257.8a09": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "6c2b.59d6.a0b6": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "6c2b.59df.d5fb": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "54bf.646f.d11e": {
+              "port": "lg61",
+              "type": "Dynamic"
+            }
+          },
+          "226": {
+            "000f.7c14.8226": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "509a.4c50.8792": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "000f.7c14.29db": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "000f.7c14.2a0d": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "02e0.52b4.8ae2": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "000f.7c14.8261": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "0026.b93d.2ab0": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "300": {
+            "0015.5d0a.8f10": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d89e.f32b.17d5": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "e898.6d99.ce00": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5d.d368": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.96a8": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.a710": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "d067.e5fd.3521": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0015.5d0a.8f11": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d4c1.9e91.2540": {
+              "port": "lg51",
+              "type": "Dynamic"
+            },
+            "0025.64fe.33cd": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.b3f8": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.c850": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "0025.64fe.33d0": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.b468": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "245e.be2d.6091": {
+              "port": "lg1",
+              "type": "Dynamic"
+            },
+            "e00e.da50.43c8": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "003a.7ddf.637c": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.6928": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0025.64fe.33ce": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "e454.e85d.c322": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d067.e5fd.3523": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "02e0.520a.f7d2": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "848a.8d01.dbc0": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.a898": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5e.4528": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "d4c1.9e5c.a160": {
+              "port": "lg13",
+              "type": "Dynamic"
+            },
+            "0025.64fe.33cf": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "54bf.6460.ed6c": {
+              "port": "lg11",
+              "type": "Dynamic"
+            }
+          },
+          "21": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.5213.8a15": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "75": {
+            "00c0.0500.093c": {
+              "port": "lg71",
+              "type": "Dynamic"
+            },
+            "02e0.52e1.8a4b": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "00c0.0500.09f6": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "00c0.0500.08ad": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "12": {
+            "02e0.52c6.8a0c": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "a41f.7254.c298": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "f8bc.128f.b1d0": {
+              "port": "lg61",
+              "type": "Dynamic"
+            }
+          },
+          "254": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.52ac.3dfe": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "c08c.6093.09b6": {
+              "port": "lg61",
+              "type": "Dynamic"
+            }
+          },
+          "17": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.527f.8a11": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "6c2b.59f7.d715": {
+              "port": "lg14",
+              "type": "Dynamic"
+            }
+          },
+          "32": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.52aa.8a20": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "51": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.5269.8a33": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "103": {
+            "0004.a3b0.d256": {
+              "port": "lg41",
+              "type": "Dynamic"
+            },
+            "e454.e85d.92d1": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "e454.e860.290b": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "6c2b.59f9.219e": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "e454.e860.12ca": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "02e0.5238.cc67": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "e454.e860.251d": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "3c2a.f41a.0f4d": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0011.1412.47fd": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "e454.e896.5459": {
+              "port": "lg61",
+              "type": "Dynamic"
+            }
+          },
+          "225": {
+            "0015.5d01.3007": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "0090.c2f8.e280": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "0090.c2f8.e206": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "0010.18f1.1eb2": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "02e0.528f.8ae1": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "107": {
+            "484d.7ed5.5fd9": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "6c2b.59f9.95d1": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0080.643e.92c1": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "e454.e84c.cd52": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "484d.7eda.b9b5": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "0080.64b5.4b26": {
+              "port": "lg31",
+              "type": "Dynamic"
+            },
+            "509a.4c42.fa15": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "02e0.524b.4c6b": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "6c2b.59ef.285c": {
+              "port": "lg61",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "15": {
+            "0020.6b3e.156e": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "02e0.5235.8a0f": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "a01d.4874.0817": {
+              "port": "lg22",
+              "type": "Dynamic"
+            },
+            "003e.e1bf.e49d": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "685b.3588.d8e1": {
+              "port": "lg21",
+              "type": "Dynamic"
+            },
+            "a042.3f3b.dd1b": {
+              "port": "lg22",
+              "type": "Dynamic"
+            }
+          },
+          "502": {
+            "02e0.5285.8afd": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "1cdf.0fc6.816f": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "35": {
+            "0019.0f04.a575": {
+              "port": "lg14",
+              "type": "Dynamic"
+            },
+            "02e0.5219.8a23": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "1700": {
+            "0000.0c9f.f6a4": {
+              "port": "lg1",
+              "type": "Dynamic"
+            },
+            "502f.a85c.3cf9": {
+              "port": "lg1",
+              "type": "Dynamic"
+            },
+            "02e0.52d0.caff": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "502f.a85c.3cd1": {
+              "port": "lg1",
+              "type": "Dynamic"
+            },
+            "502f.a8a7.7aa9": {
+              "port": "lg1",
+              "type": "Dynamic"
+            },
+            "001b.1700.0130": {
+              "port": "lg1",
+              "type": "Dynamic"
+            }
+          },
+          "77": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.522b.8a4d": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "301": {
+            "02e0.529e.f7c9": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "20": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.52ee.8a14": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "306": {
+            "0010.18f1.1eb2": {
+              "port": "lg12",
+              "type": "Dynamic"
+            },
+            "0015.5d01.300b": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "70db.9862.1afc": {
+              "port": "1/1/29",
+              "type": "Dynamic"
+            },
+            "02e0.5282.f7ce": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "16": {
+            "02e0.525a.8a10": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "d89e.f32b.f084": {
+              "port": "lg14",
+              "type": "Dynamic"
+            }
+          },
+          "52": {
+            "02e0.528e.8a34": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "200": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "54bf.6461.57ad": {
+              "port": "lg11",
+              "type": "Dynamic"
+            },
+            "02e0.520a.8cc8": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "122": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "02e0.5234.a27a": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "666": {
+            "c0c5.2050.8f2f": {
+              "port": "1/1/48",
+              "type": "Dynamic"
+            },
+            "70db.9862.1afc": {
+              "port": "1/1/29",
+              "type": "Dynamic"
+            }
+          },
+          "4084": {
+            "c0c5.2050.8f00": {
+              "port": "1/1/48",
+              "type": "Dynamic"
+            }
+          },
+          "18": {
+            "02e0.52a4.8a12": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "33": {
+            "02e0.52cf.8a21": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "1cdf.0fc6.816f": {
+              "port": "lg7",
+              "type": "Dynamic"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "113": {
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "109": {
+            "02e0.5253.646d": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          },
+          "303": {
+            "02e0.52c6.f7cb": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "307": {
+            "02e0.5216.f7cf": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "302": {
+            "02e0.5232.f7ca": {
+              "port": "lg1",
+              "type": "Static"
+            }
+          },
+          "108": {
+            "02e0.5252.3c6c": {
+              "port": "lg1",
+              "type": "Static"
+            },
+            "f866.f2a8.3429": {
+              "port": "lg7",
+              "type": "Dynamic"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

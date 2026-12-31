@@ -1,0 +1,4612 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show arp",
+  "schema": {
+    "name": "ShowArpResult",
+    "fields": {
+      "all_arps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "maximum_capacity": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_arp_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "ArpEntry",
+            "fields": {
+              "number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "age_minutes": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "age": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routing_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "list",
+              "items": {
+                "type": "ref",
+                "name": "ArpEntry"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Protocol and age in minutes",
+      "input": "Protocol  Address          Age (min)  Hardware Addr   Type   Interface\nInternet  10.51.250.70           94   64f6.9d1e.a4bf  ARPA   Vlan10\nInternet  10.51.250.120           -   fc5b.394a.5a7f  ARPA   Vlan10\nInternet  10.51.250.1             0   0010.dbff.1002  ARPA   Vlan10\nInternet  10.51.250.7            81   046c.9d67.7746  ARPA   Vlan10\nInternet  10.51.250.8            67   9c57.ad1e.4b46  ARPA   Vlan10",
+      "expected": {
+        "entries": {
+          "10.51.250.70": {
+            "protocol": "Internet",
+            "interface": "Vlan10",
+            "age_minutes": 94,
+            "mac_address": "64f6.9d1e.a4bf",
+            "type": "ARPA"
+          },
+          "10.51.250.120": {
+            "protocol": "Internet",
+            "interface": "Vlan10",
+            "mac_address": "fc5b.394a.5a7f",
+            "type": "ARPA"
+          },
+          "10.51.250.1": {
+            "protocol": "Internet",
+            "interface": "Vlan10",
+            "age_minutes": 0,
+            "mac_address": "0010.dbff.1002",
+            "type": "ARPA"
+          },
+          "10.51.250.7": {
+            "protocol": "Internet",
+            "interface": "Vlan10",
+            "age_minutes": 81,
+            "mac_address": "046c.9d67.7746",
+            "type": "ARPA"
+          },
+          "10.51.250.8": {
+            "protocol": "Internet",
+            "interface": "Vlan10",
+            "age_minutes": 67,
+            "mac_address": "9c57.ad1e.4b46",
+            "type": "ARPA"
+          }
+        }
+      }
+    },
+    {
+      "name": "Numbered entries with VLAN and table capacity",
+      "input": "All ARPs: 3, maximum capacity: 4096\nNo.   IP              MAC            Type     Age Port           Status VLAN \n1     10.103.3.1      70db.9862.224c Dynamic  0   1/2/1          Valid  1    \n2     10.103.3.10     c81f.6603.c442 Dynamic  4   1/1/8          Valid  1    \n3     10.103.3.4      f8bc.1294.dd30 Dynamic  4   1/1/6          Valid  1    \nTotal ARP Entries : 3",
+      "expected": {
+        "entries": {
+          "10.103.3.1": {
+            "number": 1,
+            "status": "Valid",
+            "vlan": 1,
+            "port": "1/2/1",
+            "age": 0,
+            "mac_address": "70db.9862.224c",
+            "type": "Dynamic"
+          },
+          "10.103.3.10": {
+            "number": 2,
+            "status": "Valid",
+            "vlan": 1,
+            "port": "1/1/8",
+            "age": 4,
+            "mac_address": "c81f.6603.c442",
+            "type": "Dynamic"
+          },
+          "10.103.3.4": {
+            "number": 3,
+            "status": "Valid",
+            "vlan": 1,
+            "port": "1/1/6",
+            "age": 4,
+            "mac_address": "f8bc.1294.dd30",
+            "type": "Dynamic"
+          }
+        },
+        "all_arps": 3,
+        "maximum_capacity": 4096,
+        "total_arp_entries": 3
+      }
+    },
+    {
+      "name": "Pending and repeated bindings in the default routing instance",
+      "input": "Total number of ARP entries: 443\nEntries in default routing instance:\nNo.   IP Address       MAC Address    Type     Age Port               Status\n1     10.101.1.27      0015.5d01.3005 Dynamic  0    lg7               Valid \n2     10.101.33.88     404e.3620.c919 Dynamic  0    lg7               Valid \n3     10.101.1.30      0022.195e.5dec Dynamic  0    lg7               Valid \n4     10.101.1.31      0019.b9ea.68a5 Dynamic  0    lg7               Valid \n5     10.101.1.32            None     Dynamic  0    v1                Pend  \n6     10.101.1.37      b8ac.6f8a.66ab Dynamic  0    lg7               Valid \n7     10.101.1.41      782b.cb5b.0911 Dynamic  0    lg7               Valid \n8     10.101.1.47      0015.5d01.300d Dynamic  0    lg7               Valid \n9     10.101.1.48      d4ae.52e6.d351 Dynamic  1    lg7               Valid \n10    10.101.1.50      782b.cb29.d613 Dynamic  0    lg7               Valid \n11    10.101.1.59      0015.5d01.be07 Dynamic  1    lg7               Valid \n12    10.101.9.75            None     Dynamic  0    v9                Pend  \n13    10.101.1.61      0015.5d01.be09 Dynamic  0    lg7               Valid \n14    10.101.1.62      0015.5d01.3008 Dynamic  0    lg7               Valid \n15    10.101.1.63      0015.5d01.300a Dynamic  0    lg7               Valid \n16    10.101.33.124    1c23.2c09.3f65 Dynamic  0    lg7               Valid \n17    10.101.1.64      0015.5d01.be04 Dynamic  1    lg7               Valid \n18    10.101.1.65      0015.5d01.be06 Dynamic  0    lg7               Valid \n19    10.101.1.66      0021.9b93.d7d7 Dynamic  2    lg7               Valid \n20    10.101.1.68      0090.a9dd.c7f4 Dynamic  0    lg7               Valid \n21    10.101.33.129    cc66.0a56.478a Dynamic  0    lg7               Valid \n22    10.101.33.130    68db.ca80.a255 Dynamic  1    lg7               Valid \n23    10.101.1.72      0015.5d01.3003 Dynamic  0    lg7               Valid \n24    10.101.1.79      0020.6b40.20ce Dynamic  1    lg7               Valid \n25    10.101.9.96      c81f.663e.22f6 Dynamic  1    lg7               Valid \n26    10.101.9.97      6c2b.59d6.a0b6 Dynamic  0    lg7               Valid \n27    10.101.9.98      509a.4c50.83a2 Dynamic  1    lg7               Valid \n28    10.101.9.99      f8bc.128e.a214 Dynamic  0    lg7               Valid \n29    10.101.1.85            None     Dynamic  0    v1                Pend  \n30    10.101.9.100     0080.648e.cf43 Dynamic  1    lg7               Valid \n31    10.101.9.102     9ceb.e86a.1006 Dynamic  1    lg7               Valid \n32    10.101.9.103     d89e.f32b.15b0 Dynamic  2    lg7               Valid \n33    10.101.9.105     54bf.646f.cdfb Dynamic  0    lg7               Valid \n34    10.101.1.92      00e0.8615.e11b Dynamic  0    lg7               Valid \n35    10.101.9.107     509a.4c5b.8318 Dynamic  0    lg7               Valid \n36    10.101.9.108     3005.5c8f.7c1e Dynamic  1    lg7               Valid \n37    10.101.9.109     54bf.646f.d11e Dynamic  0    lg7               Valid \n38    10.101.9.112     54bf.649b.9cdd Dynamic  2    lg7               Valid \n39    10.101.9.113     f8bc.125b.8447 Dynamic  1    lg7               Valid \n40    10.101.9.114     e454.e84c.cdec Dynamic  2    lg7               Valid \n41    10.101.9.117           None     Dynamic  0    v9                Pend  \n42    10.101.9.118     e454.e85f.1c82 Dynamic  0    lg7               Valid \n43    10.101.9.120     0015.5d09.6525 Dynamic  1    lg7               Valid \n44    10.101.9.121     e454.e860.2758 Dynamic  1    lg7               Valid \n45    10.101.9.122     e4b9.7ad5.0b40 Dynamic  0    lg7               Valid \n46    10.101.9.127     a44c.c8e9.3460 Dynamic  2    lg7               Valid \n47    10.101.9.129     0080.64c1.89e9 Dynamic  2    lg7               Valid \n48    10.101.9.134     1866.da35.3d85 Dynamic  0    lg7               Valid \n49    10.101.9.135     c81f.662e.e0a3 Dynamic  1    lg7               Valid \n50    10.101.9.136     54bf.6496.8603 Dynamic  0    lg7               Valid \n51    10.101.9.137     f48e.387f.2b5b Dynamic  1    lg7               Valid \n52    10.101.9.138     d89e.f33d.aa75 Dynamic  0    lg7               Valid \n53    10.101.9.139     0080.64de.4df4 Dynamic  2    lg7               Valid \n54    10.101.9.140     f8bc.1261.ae08 Dynamic  1    lg7               Valid \n55    10.101.9.141     e454.e85f.24dc Dynamic  0    lg7               Valid \n56    10.101.9.144     54bf.648a.1acd Dynamic  1    lg7               Valid \n57    10.101.1.130     0015.5d01.4200 Dynamic  1    lg7               Valid \n58    10.101.9.147     2047.47b3.44ad Dynamic  0    lg7               Valid \n59    10.101.9.148     e454.e85d.bf09 Dynamic  2    lg7               Valid \n60    10.101.9.151     0080.64f0.7f74 Dynamic  0    lg7               Valid \n61    10.101.1.138           None     Dynamic  0    v1                Pend  \n62    10.101.1.152     0015.5d01.3029 Dynamic  0    lg7               Valid \n63    10.101.1.153     0010.18b4.26d2 Dynamic  2    lg7               Valid \n64    10.221.1.3       c0c5.2050.a500 Dynamic  0    lg1               Valid \n65    10.221.1.11      c471.feb0.aea4 Dynamic  1    lg7               Valid \n66    10.221.1.12      d072.dc3b.0b19 Dynamic  2    lg7               Valid \n67    10.221.1.13      c471.feb0.ae3a Dynamic  1    lg7               Valid \n68    10.221.1.14      e05f.b9a7.de47 Dynamic  1    lg7               Valid \n69    10.221.1.15      7426.ac5d.0821 Dynamic  2    lg7               Valid \n70    10.221.1.16      e05f.b95f.9dfe Dynamic  2    lg7               Valid \n71    10.221.1.17      e05f.b9a7.dd3d Dynamic  1    lg7               Valid \n72    10.221.1.18      e05f.b985.b92c Dynamic  1    lg7               Valid \n73    10.221.1.19      e05f.b9a7.de5c Dynamic  1    lg7               Valid \n74    10.221.1.20      e05f.b9d6.ed18 Dynamic  2    lg7               Valid \n75    10.221.1.21      ccef.48c2.4e6f Dynamic  1    lg7               Valid \n76    10.221.1.22      c471.fe20.2d30 Dynamic  0    lg7               Valid \n77    10.221.1.23      184b.0d20.2260 Dynamic  0    lg7               Valid \n78    10.101.1.190     d4ae.52e9.2b66 Dynamic  2    lg7               Valid \n79    10.101.1.194     0015.5d01.be00 Dynamic  0    lg7               Valid \n80    10.221.1.35      c0c5.2050.a500 Dynamic  0    lg1               Valid \n81    10.221.1.37      e0e6.2e19.aa0d Dynamic  1    lg7               Valid \n82    10.101.1.208     0001.f095.0722 Dynamic  2    lg7               Valid \n83    10.101.1.219     0021.a140.f8c0 Dynamic  0    lg7               Valid \n84    10.101.1.221     1cdf.0fc6.816f Dynamic  0    lg7               Valid \n85    10.101.18.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n86    10.101.1.231     001e.f7ed.adfa Dynamic  0    lg7               Valid \n87    10.221.1.67      c0c5.2050.a500 Dynamic  0    lg1               Valid \n88    10.101.1.232     0021.d837.bae8 Dynamic  0    lg7               Valid \n89    10.101.1.235     0002.b39e.7df0 Dynamic  0    lg7               Valid \n90    10.101.1.236     0009.b7f7.730d Dynamic  0    lg7               Valid \n91    10.221.1.73      d861.6231.c94e Dynamic  1    lg7               Valid \n92    10.101.1.237     0009.b7f7.730e Dynamic  0    lg7               Valid \n93    10.101.9.252     0cd0.f85f.0741 Dynamic  1    lg7               Valid \n94    10.101.9.253     50f7.22ad.a841 Dynamic  1    lg7               Valid \n95    10.221.1.74      0010.20d0.b627 Dynamic  0    lg7               Valid \n96    10.221.1.75      0010.40b9.2c4f Dynamic  45   lg7               Valid \n97    10.101.9.254     7001.b5a9.79c1 Dynamic  0    lg7               Valid \n98    10.221.1.76      0010.40b3.c058 Dynamic  92   lg7               Valid \n99    10.221.1.77      0010.4054.6c9f Dynamic  150  lg7               Valid \n100   10.221.1.78      0010.40b9.6160 Dynamic  9    lg7               Valid \n101   10.221.1.79      0010.4079.aba8 Dynamic  2    lg7               Valid \n102   10.221.1.80      0010.40a4.4991 Dynamic  2    lg7               Valid \n103   10.101.10.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n104   10.221.1.81      0010.40b9.2afb Dynamic  150  lg7               Valid \n105   10.101.10.6      8890.8d8c.e7c1 Dynamic  0    lg7               Valid \n106   10.221.1.84      0010.20d0.b759 Dynamic  0    lg7               Valid \n107   10.101.10.7      e089.9ddb.bdc1 Dynamic  2    lg7               Valid \n108   10.101.1.248     0030.4df5.d0ec Dynamic  2    lg7               Valid \n109   10.221.1.85      0010.40a4.492d Dynamic  10   lg7               Valid \n110   10.101.10.8      50f7.2228.3a41 Dynamic  0    lg12              Valid \n111   10.221.1.86      0010.20d0.afe1 Dynamic  137  lg7               Valid \n112   10.101.1.250     b8ac.6f99.9586 Dynamic  0    lg7               Valid \n113   10.221.1.87      0010.20d0.aff7 Dynamic  1    lg7               Valid \n114   10.101.1.251     0021.9b92.e0dc Dynamic  0    lg7               Valid \n115   10.221.1.88      0010.20d0.b215 Dynamic  0    lg7               Valid \n116   10.221.1.89      0010.20cd.2011 Dynamic  1    lg7               Valid \n117   10.221.1.92      0010.4077.4169 Dynamic  1    lg7               Valid \n118   10.221.1.99      0010.40ad.039e Dynamic  1    lg7               Valid \n119   10.221.1.100     000b.6bb4.cc74 Dynamic  1    lg7               Valid \n120   10.221.1.101     0010.40a4.4922 Dynamic  36   lg7               Valid \n121   10.221.1.102     0010.4079.abbd Dynamic  86   lg7               Valid \n122   10.221.1.104     0010.20d0.b0fd Dynamic  0    lg7               Valid \n123   10.221.1.106     0010.40b3.c062 Dynamic  16   lg7               Valid \n124   10.221.1.107     0010.40b9.6185 Dynamic  7    lg7               Valid \n125   10.221.1.108     0010.20cf.c30b Dynamic  127  lg7               Valid \n126   10.221.1.109     0010.20cf.6e23 Dynamic  1    lg7               Valid \n127   10.221.1.110     4049.0f62.5bef Dynamic  0    lg7               Valid \n128   10.221.1.111     0010.40a4.48e5 Dynamic  72   lg7               Valid \n129   10.221.1.112     0010.20cf.c0d7 Dynamic  8    lg7               Valid \n130   10.221.1.115     0010.20cf.c0a5 Dynamic  6    lg7               Valid \n131   10.221.1.116     0010.40b9.6260 Dynamic  27   lg7               Valid \n132   10.221.1.126     a0c9.a0de.6989 Dynamic  0    lg7               Valid \n133   10.221.1.131     c0c5.2050.a500 Dynamic  0    lg1               Valid \n134   10.221.1.134     62b6.2cad.ebb1 Dynamic  22   lg7               Valid \n135   10.221.1.141     94b8.6d5c.1057 Dynamic  0    lg7               Valid \n136   10.221.1.143     6480.994e.4b6c Dynamic  0    lg7               Valid \n137   10.101.10.73     3005.5c01.3974 Dynamic  2    lg7               Valid \n138   10.221.1.151           None     Dynamic  0    v112              Pend  \n139   10.101.10.75     3005.5cec.2fdd Dynamic  2    lg7               Valid \n140   10.221.1.157     645a.04c4.548e Dynamic  1    lg7               Valid \n141   10.101.10.92     90b1.1c5d.abfe Dynamic  2    lg7               Valid \n142   10.101.10.93     6c2b.59eb.6fe5 Dynamic  2    lg7               Valid \n143   10.101.10.95     5c26.0a7c.e7e3 Dynamic  1    lg7               Valid \n144   10.101.10.96     d481.d77c.fe0e Dynamic  1    lg7               Valid \n145   10.101.10.98     5882.a89a.5371 Dynamic  1    lg7               Valid \n146   10.101.10.99     a41f.7282.d823 Dynamic  2    lg7               Valid \n147   10.101.10.100    d067.e524.b242 Dynamic  0    lg7               Valid \n148   10.101.10.102    6400.6a1f.f6ce Dynamic  1    lg7               Valid \n149   10.101.10.107    d481.d729.5120 Dynamic  0    lg7               Valid \n150   10.101.10.111    f01f.af2f.1020 Dynamic  2    lg7               Valid \n151   10.221.1.195     8c85.9073.97b6 Dynamic  23   lg7               Valid \n152   10.101.10.119    6400.6a20.16c0 Dynamic  2    lg7               Valid \n153   10.221.1.199     78e1.034d.b7f0 Dynamic  2    lg7               Valid \n154   10.101.10.122    d89e.f307.ac2a Dynamic  1    lg7               Valid \n155   10.221.1.200     62b6.2cad.ebb1 Dynamic  36   lg7               Valid \n156   10.221.1.202     78e1.034d.b7f0 Dynamic  19   lg7               Valid \n157   10.101.10.125    f01f.af30.565c Dynamic  1    lg7               Valid \n158   10.101.10.128          None     Dynamic  0    v10               Pend  \n159   10.221.1.206     c83c.85d2.6c11 Dynamic  0    lg7               Valid \n160   10.221.1.207     e0c7.6704.fe2a Dynamic  6    lg7               Valid \n161   10.221.1.208     8863.dfe5.813a Dynamic  0    lg7               Valid \n162   10.221.1.208     8863.dfe5.813a Dynamic  0    lg7               Valid \n163   10.221.1.209     58e6.bac2.56b8 Dynamic  1    lg7               Valid \n164   10.221.1.214     30d9.d94f.3e44 Dynamic  5    lg7               Valid \n165   10.221.1.215     34e1.2d73.a8b1 Dynamic  1    lg7               Valid \n166   10.101.75.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n167   10.101.75.4      00c0.0500.093c Dynamic  2    lg7               Valid \n168   10.101.75.5      00c0.0500.08ad Dynamic  0    lg7               Valid \n169   10.101.75.6      00c0.0500.09f6 Dynamic  1    lg7               Valid \n170   10.101.10.142    9ceb.e8a1.9e84 Dynamic  0    lg7               Valid \n171   10.101.10.144    7845.c41b.eb92 Dynamic  1    lg7               Valid \n172   10.101.10.145    1065.30a0.d9df Dynamic  1    lg13              Valid \n173   10.101.10.146    6400.6a20.1c7b Dynamic  1    lg7               Valid \n174   10.101.10.147    406c.8f0d.b571 Dynamic  2    lg7               Valid \n175   10.101.10.148    54bf.6479.c6f1 Dynamic  1    lg7               Valid \n176   10.101.10.150    c8f7.5061.86b2 Dynamic  2    lg7               Valid \n177   10.101.10.153    001e.4f4e.8ce2 Dynamic  1    lg7               Valid \n178   10.101.10.154          None     Dynamic  0    v10               Pend  \n179   10.101.10.157    6400.6a20.1689 Dynamic  1    lg7               Valid \n180   10.101.10.158    8cec.4bec.848b Dynamic  0    lg7               Valid \n181   10.101.10.159    d481.d74a.f7bb Dynamic  2    lg7               Valid \n182   10.101.10.161          None     Dynamic  0    v10               Pend  \n183   10.101.10.162          None     Dynamic  0    v10               Pend  \n184   10.101.35.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n185   10.101.35.4      0019.0f04.a575 Dynamic  0    lg7               Valid \n186   10.101.11.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n187   10.101.11.66     0021.b77e.b8de Dynamic  1    lg7               Valid \n188   10.101.11.68     0021.b7b5.5fcc Dynamic  2    lg7               Valid \n189   10.101.11.69     0021.b743.1f83 Dynamic  1    lg7               Valid \n190   10.101.11.70     0021.b7b9.ea96 Dynamic  2    lg7               Valid \n191   10.101.11.71     0020.6b3d.c471 Dynamic  1    lg7               Valid \n192   10.101.11.72     3c2a.f452.869d Dynamic  2    lg7               Valid \n193   10.203.1.34      6454.2206.7a86 Dynamic  2    lg7               Valid \n194   10.203.1.35      6454.2206.7b97 Dynamic  2    lg7               Valid \n195   10.203.1.36      6454.2205.8f17 Dynamic  1    lg7               Valid \n196   10.203.1.37      6454.2206.7ca3 Dynamic  2    lg7               Valid \n197   10.203.1.38      6454.2206.8bbb Dynamic  1    lg7               Valid \n198   10.203.1.39      6454.2205.1d32 Dynamic  0    lg7               Valid \n199   10.203.1.40      6454.2206.7cc7 Dynamic  0    lg7               Valid \n200   10.101.11.96     f48e.3886.34ce Dynamic  0    lg7               Valid \n201   10.203.1.41      6454.2206.5aa8 Dynamic  2    lg7               Valid \n202   10.101.11.97     c81f.6603.b673 Dynamic  1    lg7               Valid \n203   10.101.11.98     d89e.f344.c7cc Dynamic  1    lg7               Valid \n204   10.101.11.99     484d.7ed6.091d Dynamic  1    lg7               Valid \n205   10.101.11.100    a41f.7254.b8c4 Dynamic  1    lg7               Valid \n206   10.101.11.101    b083.fe80.bb2f Dynamic  1    lg7               Valid \n207   10.101.11.102    ecf4.bb27.383e Dynamic  0    lg7               Valid \n208   10.101.11.129    509a.4c3e.94f3 Dynamic  1    lg7               Valid \n209   10.101.11.131    484d.7ef5.e459 Dynamic  1    lg7               Valid \n210   10.101.11.133    c81f.6604.7037 Dynamic  0    lg7               Valid \n211   10.101.11.134    6c2b.59e0.0ff2 Dynamic  2    lg7               Valid \n212   10.101.11.135    f8bc.128f.06cb Dynamic  0    lg7               Valid \n213   10.101.11.137    6400.6a11.d615 Dynamic  1    lg7               Valid \n214   10.101.11.139    a44c.c8eb.013a Dynamic  0    lg7               Valid \n215   10.101.52.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n216   10.101.20.4      0006.f651.2fc1 Dynamic  0    lg7               Valid \n217   10.101.20.5      c0c5.2050.a500 Dynamic  0    lg1               Valid \n218   10.101.11.251    f078.16de.1141 Dynamic  2    lg7               Valid \n219   10.101.11.253    0008.3246.0041 Dynamic  0    lg7               Valid \n220   10.101.11.254    50f7.22ad.a9c1 Dynamic  1    lg7               Valid \n221   10.101.12.2      c062.6b53.0f41 Dynamic  2    lg7               Valid \n222   10.101.12.4      c0c5.2050.a500 Dynamic  0    lg1               Valid \n223   172.20.0.1       0000.0c9f.f6a4 Dynamic  1    1/1/40            Valid \n224   172.20.0.2       502f.a85c.3cd1 Dynamic  2    1/1/40            Valid \n225   172.20.0.3       502f.a8a7.7aa9 Dynamic  0    1/1/40            Valid \n226   10.103.0.3       c0c5.2050.a500 Dynamic  0    lg1               Valid \n227   10.101.12.100    a41f.7254.c298 Dynamic  0    lg7               Valid \n228   10.103.0.33      6454.2207.2d96 Dynamic  1    lg7               Valid \n229   10.101.12.130    f8bc.128f.b1d0 Dynamic  0    lg7               Valid \n230   10.101.77.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n231   172.24.0.3       c0c5.2050.a500 Dynamic  0    lg1               Valid \n232   172.24.0.4       c08c.6093.09b6 Dynamic  2    lg7               Valid \n233   10.101.12.231    8843.e1ec.81e6 Dynamic  0    lg7               Valid \n234   10.101.12.232    8843.e1ec.8196 Dynamic  1    lg7               Valid \n235   10.101.21.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n236   10.101.13.2      0019.aa54.dd41 Dynamic  0    lg7               Valid \n237   10.101.13.4      c0c5.2050.a500 Dynamic  0    lg1               Valid \n238   10.210.0.3       c0c5.2050.a500 Dynamic  0    lg1               Valid \n239   172.20.0.253     c0c5.2050.a500 Dynamic  0    lg1               Valid \n240   10.210.0.11      d4c1.9e5c.b468 Dynamic  1    lg11              Valid \n241   10.101.13.65     0023.7d7c.2542 Dynamic  2    lg7               Valid \n242   10.210.0.12      d4c1.9e5c.b3f8 Dynamic  1    lg12              Valid \n243   10.210.0.13      d4c1.9e5c.a160 Dynamic  2    lg13              Valid \n244   10.210.0.14      d4c1.9e5c.6928 Dynamic  0    lg14              Valid \n245   10.101.13.69     0020.6b3e.8f55 Dynamic  2    lg7               Valid \n246   10.210.0.31      d4c1.9e5c.96a8 Dynamic  2    lg31              Valid \n247   10.103.1.3       c0c5.2050.a500 Dynamic  0    lg1               Valid \n248   10.103.1.4       34e6.d709.82d0 Dynamic  0    lg7               Valid \n249   10.103.1.5       f8bc.1270.34ad Dynamic  0    lg7               Valid \n250   10.103.1.6       6400.6a15.bd50 Dynamic  0    lg7               Valid \n251   10.101.13.100    f8bc.128f.06d5 Dynamic  0    lg7               Valid \n252   10.103.1.7       d89e.f307.af58 Dynamic  2    lg7               Valid \n253   10.101.13.101    c81f.6603.c42c Dynamic  1    lg7               Valid \n254   10.103.1.7       d89e.f307.af58 Dynamic  2    lg7               Valid \n255   10.101.13.101    c81f.6603.c42c Dynamic  1    lg7               Valid \n256   10.103.1.8       b083.fea6.fa5a Dynamic  0    lg7               Valid \n257   10.101.13.102    f8bc.1270.26c8 Dynamic  0    lg7               Valid \n258   10.101.13.103    480f.cfcd.7db9 Dynamic  0    lg7               Valid \n259   10.103.1.9       b083.feaa.9b23 Dynamic  0    lg7               Valid \n260   10.103.1.10      b083.fea2.29ca Dynamic  2    lg7               Valid \n261   10.101.13.104    c81f.6604.6f0a Dynamic  1    lg7               Valid \n262   10.103.1.11      b083.fea6.3dd2 Dynamic  1    lg7               Valid \n263   10.101.13.105    f8bc.1265.d061 Dynamic  0    lg7               Valid \n264   10.103.1.12      b083.fea6.fae4 Dynamic  0    lg7               Valid \n265   10.103.1.13      b083.feaa.9849 Dynamic  0    lg7               Valid \n266   10.101.13.108    54bf.646e.6a45 Dynamic  1    lg7               Valid \n267   10.101.13.109    f48e.3895.c396 Dynamic  0    lg7               Valid \n268   10.101.13.110    f8bc.1261.fb5a Dynamic  1    lg7               Valid \n269   10.101.13.111    34e6.d72e.51f8 Dynamic  1    lg7               Valid \n270   10.103.1.21      f8bc.125e.bd90 Dynamic  0    lg7               Valid \n271   10.103.1.22      6c2b.59e0.0f92 Dynamic  0    lg7               Valid \n272   10.103.1.23      6c2b.59dd.b693 Dynamic  0    lg7               Valid \n273   10.103.1.24      6c2b.59df.6cda Dynamic  1    lg7               Valid \n274   10.103.1.25      6c2b.59df.24fe Dynamic  0    lg7               Valid \n275   10.103.1.26      6c2b.59e0.100d Dynamic  1    lg7               Valid \n276   10.103.1.27      6c2b.59df.f57d Dynamic  1    lg7               Valid \n277   10.103.1.27      6c2b.59df.f57d Dynamic  1    lg7               Valid \n278   10.103.1.28      6c2b.59de.5656 Dynamic  0    lg7               Valid \n279   10.103.1.30      6400.6a20.16a2 Dynamic  0    lg7               Valid \n280   10.103.1.34      1866.da29.f2c9 Dynamic  1    lg7               Valid \n281   10.103.1.35      1866.da35.3d28 Dynamic  0    lg7               Valid \n282   10.103.1.36      d89e.f32f.3c59 Dynamic  1    lg7               Valid \n283   10.103.1.37      54bf.6476.ad35 Dynamic  0    lg7               Valid \n284   10.103.1.38      1866.da13.1eaf Dynamic  2    lg7               Valid \n285   10.103.1.39      d89e.f32e.8afc Dynamic  2    lg7               Valid \n286   10.103.1.40      1866.da09.8e0e Dynamic  2    lg7               Valid \n287   10.103.1.41      54bf.6475.04c2 Dynamic  0    lg7               Valid \n288   10.103.1.43      c0c5.2050.a500 Dynamic  0    lg1               Valid \n289   10.101.13.152    c8f7.50b6.cf55 Dynamic  0    lg7               Valid \n290   10.101.13.153    f8bc.126f.b359 Dynamic  0    lg7               Valid \n291   10.101.13.157    18db.f24e.3341 Dynamic  0    lg7               Valid \n292   10.101.13.158    e4b9.7a94.3cd9 Dynamic  1    lg7               Valid \n293   10.103.1.67      0004.a3b0.d256 Dynamic  0    lg7               Valid \n294   10.103.1.68      f8bc.1270.92fc Dynamic  1    lg7               Valid \n295   10.103.1.76      6c2b.59f9.219e Dynamic  1    lg7               Valid \n296   10.103.1.77      a4ba.dbe3.c901 Dynamic  0    lg7               Valid \n297   10.103.1.78      842b.2bb8.a1fe Dynamic  1    lg7               Valid \n298   10.103.1.79      842b.2bbb.b2de Dynamic  0    lg7               Valid \n299   10.103.1.88      3c2a.f41a.0f4d Dynamic  1    lg7               Valid \n300   10.101.191.3     c0c5.2050.a500 Dynamic  0    lg1               Valid \n301   172.24.9.2       c0c5.2050.a500 Dynamic  2    lg1               Valid \n302   10.101.30.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n303   10.101.30.5      1cdf.0fc6.816f Dynamic  1    lg7               Valid \n304   10.101.13.231    8843.e1d1.adac Dynamic  2    lg7               Valid \n305   10.101.13.254    50f7.22ad.a7c1 Dynamic  0    lg7               Valid \n306   10.101.14.2      001e.133b.ac41 Dynamic  1    lg7               Valid \n307   10.101.14.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n308   10.101.14.25           None     Dynamic  0    v14               Pend  \n309   10.103.1.194     0080.64b5.4b26 Dynamic  0    lg7               Valid \n310   10.103.1.195     6c2b.59f9.95d1 Dynamic  0    lg7               Valid \n311   10.103.1.196     0080.6491.4a20 Dynamic  0    lg7               Valid \n312   10.103.1.197     0080.643e.92c1 Dynamic  1    lg7               Valid \n313   10.103.1.198     484d.7ed5.5fd9 Dynamic  0    lg7               Valid \n314   10.103.1.199     509a.4c42.fa15 Dynamic  0    lg7               Valid \n315   10.103.1.200     6c2b.59ef.74f1 Dynamic  0    lg7               Valid \n316   10.103.1.201     e454.e84c.cd52 Dynamic  0    lg7               Valid \n317   10.103.1.202     6c2b.59ef.285c Dynamic  2    lg7               Valid \n318   10.103.1.204     c0c5.2050.a500 Dynamic  0    lg1               Valid \n319   10.101.14.48     0000.aac3.7abf Dynamic  1    lg7               Valid \n320   10.101.14.60     0020.6bb3.510a Dynamic  2    lg7               Valid \n321   10.210.1.11      245e.be2b.02a4 Dynamic  1    1/1/37            Valid \n322   10.210.1.12      245e.be2d.6090 Dynamic  2    lg1               Valid \n323   10.101.30.97     485f.9995.9b11 Dynamic  0    lg7               Valid \n324   10.101.30.98     9cd2.1e66.2331 Dynamic  0    lg7               Valid \n325   10.101.30.99     ac7b.a1e0.f0fb Dynamic  0    lg7               Valid \n326   10.101.30.101    8019.34a2.7ed9 Dynamic  0    lg7               Valid \n327   10.101.30.103    e4a4.714c.bd73 Dynamic  2    lg7               Valid \n328   10.101.30.104    f48c.50f9.597a Dynamic  0    lg7               Valid \n329   10.101.30.105    a4c3.f0b2.d4f0 Dynamic  0    lg7               Valid \n330   10.101.30.107    2016.b9b0.587e Dynamic  2    lg7               Valid \n331   10.101.30.108    54e4.3aef.e4af Dynamic  0    lg7               Valid \n332   10.103.1.243     c0c5.2050.a500 Dynamic  0    lg1               Valid \n333   10.101.30.115    5cea.1d88.9c47 Dynamic  0    lg7               Valid \n334   10.101.30.116    bc85.5606.34f0 Dynamic  0    lg7               Valid \n335   10.101.30.118    acd1.b879.6a1a Dynamic  1    lg7               Valid \n336   10.103.1.251     c0c5.2050.a500 Dynamic  0    lg1               Valid \n337   10.101.30.120          None     Dynamic  0    v501              Pend  \n338   10.103.1.252     2037.06af.0e41 Dynamic  0    lg7               Valid \n339   10.103.1.253     6cdd.3030.2a42 Dynamic  0    lg7               Valid \n340   10.101.14.96     8c04.ba74.6ba8 Dynamic  0    lg7               Valid \n341   10.101.14.97     54bf.645b.dbb2 Dynamic  0    lg7               Valid \n342   10.101.14.98     a41f.727e.53c8 Dynamic  1    lg7               Valid \n343   10.101.14.100    6400.6a1f.f8e0 Dynamic  0    lg7               Valid \n344   10.101.14.101    509a.4c54.55c5 Dynamic  1    lg7               Valid \n345   10.101.14.102    6c2b.59f9.2092 Dynamic  2    lg7               Valid \n346   10.101.14.102    6c2b.59f9.2092 Dynamic  2    lg7               Valid \n347   10.101.30.133          None     Dynamic  0    v501              Pend  \n348   10.101.14.103    6c2b.59eb.527c Dynamic  1    lg7               Valid \n349   10.101.14.105    d481.d786.39e9 Dynamic  1    lg7               Valid \n350   10.101.14.106    54bf.6474.a330 Dynamic  0    lg7               Valid \n351   10.101.14.114          None     Dynamic  0    v14               Pend  \n352   10.101.14.128    d481.d78c.0d69 Dynamic  1    lg7               Valid \n353   10.101.14.130    503f.5601.755e Dynamic  0    lg7               Valid \n354   10.101.14.131    1065.30e2.f5cb Dynamic  0    lg7               Valid \n355   10.101.14.135    b083.febb.908a Dynamic  1    lg7               Valid \n356   10.101.191.211   0002.d106.d601 Dynamic  1    lg7               Valid \n357   10.101.14.138    1065.308f.203b Dynamic  2    lg7               Valid \n358   10.101.191.212   0002.d106.d5f8 Dynamic  0    lg7               Valid \n359   10.101.191.213   0002.d106.d5e7 Dynamic  1    lg7               Valid \n360   10.101.191.214   0002.d106.d5e6 Dynamic  0    lg7               Valid \n361   10.101.191.215   0002.d106.d5a7 Dynamic  1    lg7               Valid \n362   10.101.191.216   0002.d113.1d4e Dynamic  1    lg7               Valid \n363   10.101.191.217   0002.d113.1d4f Dynamic  1    lg7               Valid \n364   10.101.191.218   0002.d113.1d54 Dynamic  1    lg7               Valid \n365   10.101.30.175    e0aa.964f.4096 Dynamic  2    lg7               Valid \n366   10.101.30.177          None     Dynamic  0    v501              Pend  \n367   10.101.30.178    dc53.6064.c6a7 Dynamic  1    lg7               Valid \n368   10.101.30.179    0021.6ae3.f4db Dynamic  1    lg7               Valid \n369   10.101.30.181    9cb6.d093.7e89 Dynamic  1    lg7               Valid \n370   10.101.30.183    0454.5311.f0a0 Dynamic  1    lg7               Valid \n371   10.101.30.184    009d.6be3.ef4f Dynamic  0    lg7               Valid \n372   10.101.30.185    9061.ae52.7533 Dynamic  0    lg7               Valid \n373   10.101.30.186    181d.ea7a.9522 Dynamic  1    lg7               Valid \n374   10.101.30.187    50e0.85d6.579f Dynamic  1    lg7               Valid \n375   10.101.30.188    0028.f8e5.0c3b Dynamic  0    lg7               Valid \n376   10.101.30.191    7c76.352e.0018 Dynamic  1    lg7               Valid \n377   10.101.30.197    3c6a.a7ec.7c3c Dynamic  1    lg7               Valid \n378   10.101.30.199    9cb6.d0f2.1467 Dynamic  2    lg7               Valid \n379   10.101.30.221    f0d5.bf83.30b5 Dynamic  0    lg7               Valid \n380   10.101.14.226    001d.e557.fd4c Dynamic  1    lg7               Valid \n381   10.101.14.227    001f.9e8e.8f96 Dynamic  2    lg7               Valid \n382   10.101.31.2      1cdf.0fc6.816f Dynamic  2    lg7               Valid \n383   10.101.31.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n384   10.101.15.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n385   10.101.15.60     a042.3f3b.dd1b Dynamic  2    lg7               Valid \n386   10.101.15.61     0020.6b3e.156e Dynamic  0    lg7               Valid \n387   10.101.15.96     003e.e1bf.d4b1 Dynamic  0    lg7               Valid \n388   10.101.15.97     003e.e1c0.086e Dynamic  2    lg7               Valid \n389   10.101.15.98     003e.e1c0.0974 Dynamic  0    lg7               Valid \n390   10.101.31.129    0010.20cd.5559 Dynamic  2    lg7               Valid \n391   10.101.15.102    003e.e1bf.e49d Dynamic  0    lg7               Valid \n392   10.101.15.98     003e.e1c0.0974 Dynamic  0    lg7               Valid \n393   10.101.31.129    0010.20cd.5559 Dynamic  2    lg7               Valid \n394   10.101.15.102    003e.e1bf.e49d Dynamic  0    lg7               Valid \n395   10.101.15.103    685b.3588.d8e1 Dynamic  0    lg7               Valid \n396   10.101.225.2     0015.5d01.3007 Dynamic  2    lg7               Valid \n397   10.101.15.129    10dd.b1de.a06c Dynamic  2    lg7               Valid \n398   10.101.15.131    70cd.60f4.149b Dynamic  2    lg7               Valid \n399   10.101.15.133    c81f.6613.bfb1 Dynamic  0    lg7               Valid \n400   10.101.15.134    3c07.545c.4cc6 Dynamic  0    lg7               Valid \n401   10.101.15.135    a44c.c8bc.4af1 Dynamic  0    lg7               Valid \n402   10.101.32.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n403   10.101.15.254    0008.3246.08c1 Dynamic  1    lg7               Valid \n404   10.101.16.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n405   10.101.16.96     a41f.7254.c29e Dynamic  0    lg7               Valid \n406   10.101.16.97     c8f7.508e.5ccb Dynamic  2    lg7               Valid \n407   10.101.16.130    2047.47e8.7e80 Dynamic  2    lg7               Valid \n408   10.101.16.131    d89e.f32b.f084 Dynamic  2    lg7               Valid \n409   10.101.226.9     509a.4c50.8792 Dynamic  0    lg7               Valid \n410   10.101.226.10    0026.b93d.2ab0 Dynamic  1    lg7               Valid \n411   10.101.226.11    000f.7c14.8226 Dynamic  1    lg7               Valid \n412   10.101.226.12    000f.7c14.8261 Dynamic  1    lg7               Valid \n413   10.101.226.13    000f.7c14.2a0d Dynamic  2    lg7               Valid \n414   10.101.226.14    000f.7c14.29db Dynamic  2    lg7               Valid \n415   10.101.33.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n416   10.101.33.4      1cdf.0fc6.816f Dynamic  0    lg7               Valid \n417   10.101.25.3      c0c5.2050.a500 Dynamic  0    lg1               Valid \n418   10.101.25.6      3442.6272.2ac0 Dynamic  0    lg7               Valid \n419   10.101.25.8      509a.4c42.c674 Dynamic  0    lg7               Valid \n420   10.101.25.9      7845.c40e.6fc3 Dynamic  0    lg7               Valid \n421   10.101.25.10     105b.ad04.82c7 Dynamic  2    lg7               Valid \n422   10.101.17.2      34e6.d70a.6e24 Dynamic  0    lg7               Valid \n423   10.101.17.4      7845.c40e.aac0 Dynamic  1    lg7               Valid \n424   10.101.17.5      d4be.d9dd.ffdd Dynamic  1    lg7               Valid \n425   10.101.17.6      c0c5.2050.a500 Dynamic  0    lg1               Valid \n426   10.101.9.3       c0c5.2050.a500 Dynamic  0    lg1               Valid \n427   10.101.33.61     e82a.ea5d.7db6 Dynamic  1    lg7               Valid \n428   10.101.1.2       a80c.0db2.05a0 Dynamic  1    lg7               Valid \n429   10.101.1.3       0027.e31e.ebf1 Dynamic  0    lg7               Valid \n430   10.101.1.4       24e9.b364.6b00 Dynamic  2    lg7               Valid \n431   10.101.1.5       0000.0c07.ac00 Dynamic  1    lg7               Valid \n432   10.101.1.6       0024.9701.b075 Dynamic  0    lg7               Valid \n433   10.101.1.7       0024.9701.b073 Dynamic  0    lg7               Valid \n434   10.101.33.69     30f7.725a.151c Dynamic  5    lg7               Valid \n435   10.101.1.9       c0c5.2050.a500 Dynamic  0    lg1               Valid \n436   10.101.1.10      842b.2b56.c449 Dynamic  0    lg7               Valid \n437   10.101.1.11      f866.f2a8.3440 Dynamic  2    lg7               Valid \n438   10.101.1.13      0004.a3b7.3156 Dynamic  0    lg7               Valid \n439   10.101.33.75     1093.e95d.858a Dynamic  2    lg7               Valid \n440   10.101.1.17      0015.5d01.be0a Dynamic  1    lg7               Valid \n441   10.101.1.21      0014.ee01.475f Dynamic  0    lg7               Valid \n442   10.101.1.22            None     Dynamic  0    v1                Pend  \n443   10.101.1.25      0015.5d01.be02 Dynamic  1    lg7               Valid",
+      "expected": {
+        "routing_instances": {
+          "default": {
+            "10.101.1.27": [
+              {
+                "number": 1,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.3005",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.88": [
+              {
+                "number": 2,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "404e.3620.c919",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.30": [
+              {
+                "number": 3,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0022.195e.5dec",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.31": [
+              {
+                "number": 4,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0019.b9ea.68a5",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.32": [
+              {
+                "number": 5,
+                "status": "Pend",
+                "port": "v1",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.37": [
+              {
+                "number": 6,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "b8ac.6f8a.66ab",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.41": [
+              {
+                "number": 7,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "782b.cb5b.0911",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.47": [
+              {
+                "number": 8,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.300d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.48": [
+              {
+                "number": 9,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d4ae.52e6.d351",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.50": [
+              {
+                "number": 10,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "782b.cb29.d613",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.59": [
+              {
+                "number": 11,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0015.5d01.be07",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.75": [
+              {
+                "number": 12,
+                "status": "Pend",
+                "port": "v9",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.61": [
+              {
+                "number": 13,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.be09",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.62": [
+              {
+                "number": 14,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.3008",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.63": [
+              {
+                "number": 15,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.300a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.124": [
+              {
+                "number": 16,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "1c23.2c09.3f65",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.64": [
+              {
+                "number": 17,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0015.5d01.be04",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.65": [
+              {
+                "number": 18,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.be06",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.66": [
+              {
+                "number": 19,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0021.9b93.d7d7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.68": [
+              {
+                "number": 20,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0090.a9dd.c7f4",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.129": [
+              {
+                "number": 21,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "cc66.0a56.478a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.130": [
+              {
+                "number": 22,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "68db.ca80.a255",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.72": [
+              {
+                "number": 23,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.3003",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.79": [
+              {
+                "number": 24,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0020.6b40.20ce",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.96": [
+              {
+                "number": 25,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c81f.663e.22f6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.97": [
+              {
+                "number": 26,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6c2b.59d6.a0b6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.98": [
+              {
+                "number": 27,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "509a.4c50.83a2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.99": [
+              {
+                "number": 28,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.128e.a214",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.85": [
+              {
+                "number": 29,
+                "status": "Pend",
+                "port": "v1",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.100": [
+              {
+                "number": 30,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0080.648e.cf43",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.102": [
+              {
+                "number": 31,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "9ceb.e86a.1006",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.103": [
+              {
+                "number": 32,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d89e.f32b.15b0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.105": [
+              {
+                "number": 33,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54bf.646f.cdfb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.92": [
+              {
+                "number": 34,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "00e0.8615.e11b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.107": [
+              {
+                "number": 35,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "509a.4c5b.8318",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.108": [
+              {
+                "number": 36,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "3005.5c8f.7c1e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.109": [
+              {
+                "number": 37,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54bf.646f.d11e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.112": [
+              {
+                "number": 38,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "54bf.649b.9cdd",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.113": [
+              {
+                "number": 39,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "f8bc.125b.8447",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.114": [
+              {
+                "number": 40,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "e454.e84c.cdec",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.117": [
+              {
+                "number": 41,
+                "status": "Pend",
+                "port": "v9",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.118": [
+              {
+                "number": 42,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "e454.e85f.1c82",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.120": [
+              {
+                "number": 43,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0015.5d09.6525",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.121": [
+              {
+                "number": 44,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e454.e860.2758",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.122": [
+              {
+                "number": 45,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "e4b9.7ad5.0b40",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.127": [
+              {
+                "number": 46,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "a44c.c8e9.3460",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.129": [
+              {
+                "number": 47,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0080.64c1.89e9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.134": [
+              {
+                "number": 48,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "1866.da35.3d85",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.135": [
+              {
+                "number": 49,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c81f.662e.e0a3",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.136": [
+              {
+                "number": 50,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54bf.6496.8603",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.137": [
+              {
+                "number": 51,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "f48e.387f.2b5b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.138": [
+              {
+                "number": 52,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "d89e.f33d.aa75",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.139": [
+              {
+                "number": 53,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0080.64de.4df4",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.140": [
+              {
+                "number": 54,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "f8bc.1261.ae08",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.141": [
+              {
+                "number": 55,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "e454.e85f.24dc",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.144": [
+              {
+                "number": 56,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "54bf.648a.1acd",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.130": [
+              {
+                "number": 57,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0015.5d01.4200",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.147": [
+              {
+                "number": 58,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "2047.47b3.44ad",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.148": [
+              {
+                "number": 59,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "e454.e85d.bf09",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.151": [
+              {
+                "number": 60,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0080.64f0.7f74",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.138": [
+              {
+                "number": 61,
+                "status": "Pend",
+                "port": "v1",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.152": [
+              {
+                "number": 62,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.3029",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.153": [
+              {
+                "number": 63,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0010.18b4.26d2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.3": [
+              {
+                "number": 64,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.11": [
+              {
+                "number": 65,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c471.feb0.aea4",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.12": [
+              {
+                "number": 66,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d072.dc3b.0b19",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.13": [
+              {
+                "number": 67,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c471.feb0.ae3a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.14": [
+              {
+                "number": 68,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e05f.b9a7.de47",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.15": [
+              {
+                "number": 69,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "7426.ac5d.0821",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.16": [
+              {
+                "number": 70,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "e05f.b95f.9dfe",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.17": [
+              {
+                "number": 71,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e05f.b9a7.dd3d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.18": [
+              {
+                "number": 72,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e05f.b985.b92c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.19": [
+              {
+                "number": 73,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e05f.b9a7.de5c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.20": [
+              {
+                "number": 74,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "e05f.b9d6.ed18",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.21": [
+              {
+                "number": 75,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "ccef.48c2.4e6f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.22": [
+              {
+                "number": 76,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "c471.fe20.2d30",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.23": [
+              {
+                "number": 77,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "184b.0d20.2260",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.190": [
+              {
+                "number": 78,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d4ae.52e9.2b66",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.194": [
+              {
+                "number": 79,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0015.5d01.be00",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.35": [
+              {
+                "number": 80,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.37": [
+              {
+                "number": 81,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e0e6.2e19.aa0d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.208": [
+              {
+                "number": 82,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0001.f095.0722",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.219": [
+              {
+                "number": 83,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0021.a140.f8c0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.221": [
+              {
+                "number": 84,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "1cdf.0fc6.816f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.18.3": [
+              {
+                "number": 85,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.231": [
+              {
+                "number": 86,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "001e.f7ed.adfa",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.67": [
+              {
+                "number": 87,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.232": [
+              {
+                "number": 88,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0021.d837.bae8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.235": [
+              {
+                "number": 89,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0002.b39e.7df0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.236": [
+              {
+                "number": 90,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0009.b7f7.730d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.73": [
+              {
+                "number": 91,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d861.6231.c94e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.237": [
+              {
+                "number": 92,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0009.b7f7.730e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.252": [
+              {
+                "number": 93,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0cd0.f85f.0741",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.253": [
+              {
+                "number": 94,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "50f7.22ad.a841",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.74": [
+              {
+                "number": 95,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0010.20d0.b627",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.75": [
+              {
+                "number": 96,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 45,
+                "mac_address": "0010.40b9.2c4f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.254": [
+              {
+                "number": 97,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "7001.b5a9.79c1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.76": [
+              {
+                "number": 98,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 92,
+                "mac_address": "0010.40b3.c058",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.77": [
+              {
+                "number": 99,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 150,
+                "mac_address": "0010.4054.6c9f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.78": [
+              {
+                "number": 100,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 9,
+                "mac_address": "0010.40b9.6160",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.79": [
+              {
+                "number": 101,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0010.4079.aba8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.80": [
+              {
+                "number": 102,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0010.40a4.4991",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.3": [
+              {
+                "number": 103,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.81": [
+              {
+                "number": 104,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 150,
+                "mac_address": "0010.40b9.2afb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.6": [
+              {
+                "number": 105,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "8890.8d8c.e7c1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.84": [
+              {
+                "number": 106,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0010.20d0.b759",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.7": [
+              {
+                "number": 107,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "e089.9ddb.bdc1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.248": [
+              {
+                "number": 108,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0030.4df5.d0ec",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.85": [
+              {
+                "number": 109,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 10,
+                "mac_address": "0010.40a4.492d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.8": [
+              {
+                "number": 110,
+                "status": "Valid",
+                "port": "lg12",
+                "age": 0,
+                "mac_address": "50f7.2228.3a41",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.86": [
+              {
+                "number": 111,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 137,
+                "mac_address": "0010.20d0.afe1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.250": [
+              {
+                "number": 112,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "b8ac.6f99.9586",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.87": [
+              {
+                "number": 113,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0010.20d0.aff7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.251": [
+              {
+                "number": 114,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0021.9b92.e0dc",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.88": [
+              {
+                "number": 115,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0010.20d0.b215",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.89": [
+              {
+                "number": 116,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0010.20cd.2011",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.92": [
+              {
+                "number": 117,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0010.4077.4169",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.99": [
+              {
+                "number": 118,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0010.40ad.039e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.100": [
+              {
+                "number": 119,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "000b.6bb4.cc74",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.101": [
+              {
+                "number": 120,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 36,
+                "mac_address": "0010.40a4.4922",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.102": [
+              {
+                "number": 121,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 86,
+                "mac_address": "0010.4079.abbd",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.104": [
+              {
+                "number": 122,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0010.20d0.b0fd",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.106": [
+              {
+                "number": 123,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 16,
+                "mac_address": "0010.40b3.c062",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.107": [
+              {
+                "number": 124,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 7,
+                "mac_address": "0010.40b9.6185",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.108": [
+              {
+                "number": 125,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 127,
+                "mac_address": "0010.20cf.c30b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.109": [
+              {
+                "number": 126,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0010.20cf.6e23",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.110": [
+              {
+                "number": 127,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "4049.0f62.5bef",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.111": [
+              {
+                "number": 128,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 72,
+                "mac_address": "0010.40a4.48e5",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.112": [
+              {
+                "number": 129,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 8,
+                "mac_address": "0010.20cf.c0d7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.115": [
+              {
+                "number": 130,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 6,
+                "mac_address": "0010.20cf.c0a5",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.116": [
+              {
+                "number": 131,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 27,
+                "mac_address": "0010.40b9.6260",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.126": [
+              {
+                "number": 132,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "a0c9.a0de.6989",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.131": [
+              {
+                "number": 133,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.134": [
+              {
+                "number": 134,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 22,
+                "mac_address": "62b6.2cad.ebb1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.141": [
+              {
+                "number": 135,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "94b8.6d5c.1057",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.143": [
+              {
+                "number": 136,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6480.994e.4b6c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.73": [
+              {
+                "number": 137,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "3005.5c01.3974",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.151": [
+              {
+                "number": 138,
+                "status": "Pend",
+                "port": "v112",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.75": [
+              {
+                "number": 139,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "3005.5cec.2fdd",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.157": [
+              {
+                "number": 140,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "645a.04c4.548e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.92": [
+              {
+                "number": 141,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "90b1.1c5d.abfe",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.93": [
+              {
+                "number": 142,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6c2b.59eb.6fe5",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.95": [
+              {
+                "number": 143,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "5c26.0a7c.e7e3",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.96": [
+              {
+                "number": 144,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d481.d77c.fe0e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.98": [
+              {
+                "number": 145,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "5882.a89a.5371",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.99": [
+              {
+                "number": 146,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "a41f.7282.d823",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.100": [
+              {
+                "number": 147,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "d067.e524.b242",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.102": [
+              {
+                "number": 148,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6400.6a1f.f6ce",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.107": [
+              {
+                "number": 149,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "d481.d729.5120",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.111": [
+              {
+                "number": 150,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "f01f.af2f.1020",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.195": [
+              {
+                "number": 151,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 23,
+                "mac_address": "8c85.9073.97b6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.119": [
+              {
+                "number": 152,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6400.6a20.16c0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.199": [
+              {
+                "number": 153,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "78e1.034d.b7f0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.122": [
+              {
+                "number": 154,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d89e.f307.ac2a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.200": [
+              {
+                "number": 155,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 36,
+                "mac_address": "62b6.2cad.ebb1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.202": [
+              {
+                "number": 156,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 19,
+                "mac_address": "78e1.034d.b7f0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.125": [
+              {
+                "number": 157,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "f01f.af30.565c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.128": [
+              {
+                "number": 158,
+                "status": "Pend",
+                "port": "v10",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.206": [
+              {
+                "number": 159,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "c83c.85d2.6c11",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.207": [
+              {
+                "number": 160,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 6,
+                "mac_address": "e0c7.6704.fe2a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.208": [
+              {
+                "number": 161,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "8863.dfe5.813a",
+                "type": "Dynamic"
+              },
+              {
+                "number": 162,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "8863.dfe5.813a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.209": [
+              {
+                "number": 163,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "58e6.bac2.56b8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.214": [
+              {
+                "number": 164,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 5,
+                "mac_address": "30d9.d94f.3e44",
+                "type": "Dynamic"
+              }
+            ],
+            "10.221.1.215": [
+              {
+                "number": 165,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "34e1.2d73.a8b1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.75.3": [
+              {
+                "number": 166,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.75.4": [
+              {
+                "number": 167,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "00c0.0500.093c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.75.5": [
+              {
+                "number": 168,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "00c0.0500.08ad",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.75.6": [
+              {
+                "number": 169,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "00c0.0500.09f6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.142": [
+              {
+                "number": 170,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "9ceb.e8a1.9e84",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.144": [
+              {
+                "number": 171,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "7845.c41b.eb92",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.145": [
+              {
+                "number": 172,
+                "status": "Valid",
+                "port": "lg13",
+                "age": 1,
+                "mac_address": "1065.30a0.d9df",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.146": [
+              {
+                "number": 173,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6400.6a20.1c7b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.147": [
+              {
+                "number": 174,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "406c.8f0d.b571",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.148": [
+              {
+                "number": 175,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "54bf.6479.c6f1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.150": [
+              {
+                "number": 176,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "c8f7.5061.86b2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.153": [
+              {
+                "number": 177,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "001e.4f4e.8ce2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.154": [
+              {
+                "number": 178,
+                "status": "Pend",
+                "port": "v10",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.157": [
+              {
+                "number": 179,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6400.6a20.1689",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.158": [
+              {
+                "number": 180,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "8cec.4bec.848b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.159": [
+              {
+                "number": 181,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d481.d74a.f7bb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.161": [
+              {
+                "number": 182,
+                "status": "Pend",
+                "port": "v10",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.10.162": [
+              {
+                "number": 183,
+                "status": "Pend",
+                "port": "v10",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.35.3": [
+              {
+                "number": 184,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.35.4": [
+              {
+                "number": 185,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0019.0f04.a575",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.3": [
+              {
+                "number": 186,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.66": [
+              {
+                "number": 187,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0021.b77e.b8de",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.68": [
+              {
+                "number": 188,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0021.b7b5.5fcc",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.69": [
+              {
+                "number": 189,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0021.b743.1f83",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.70": [
+              {
+                "number": 190,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0021.b7b9.ea96",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.71": [
+              {
+                "number": 191,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0020.6b3d.c471",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.72": [
+              {
+                "number": 192,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "3c2a.f452.869d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.34": [
+              {
+                "number": 193,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6454.2206.7a86",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.35": [
+              {
+                "number": 194,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6454.2206.7b97",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.36": [
+              {
+                "number": 195,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6454.2205.8f17",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.37": [
+              {
+                "number": 196,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6454.2206.7ca3",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.38": [
+              {
+                "number": 197,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6454.2206.8bbb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.39": [
+              {
+                "number": 198,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6454.2205.1d32",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.40": [
+              {
+                "number": 199,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6454.2206.7cc7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.96": [
+              {
+                "number": 200,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f48e.3886.34ce",
+                "type": "Dynamic"
+              }
+            ],
+            "10.203.1.41": [
+              {
+                "number": 201,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6454.2206.5aa8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.97": [
+              {
+                "number": 202,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c81f.6603.b673",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.98": [
+              {
+                "number": 203,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d89e.f344.c7cc",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.99": [
+              {
+                "number": 204,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "484d.7ed6.091d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.100": [
+              {
+                "number": 205,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "a41f.7254.b8c4",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.101": [
+              {
+                "number": 206,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "b083.fe80.bb2f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.102": [
+              {
+                "number": 207,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "ecf4.bb27.383e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.129": [
+              {
+                "number": 208,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "509a.4c3e.94f3",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.131": [
+              {
+                "number": 209,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "484d.7ef5.e459",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.133": [
+              {
+                "number": 210,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "c81f.6604.7037",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.134": [
+              {
+                "number": 211,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6c2b.59e0.0ff2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.135": [
+              {
+                "number": 212,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.128f.06cb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.137": [
+              {
+                "number": 213,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6400.6a11.d615",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.139": [
+              {
+                "number": 214,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "a44c.c8eb.013a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.52.3": [
+              {
+                "number": 215,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.20.4": [
+              {
+                "number": 216,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0006.f651.2fc1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.20.5": [
+              {
+                "number": 217,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.251": [
+              {
+                "number": 218,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "f078.16de.1141",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.253": [
+              {
+                "number": 219,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0008.3246.0041",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.11.254": [
+              {
+                "number": 220,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "50f7.22ad.a9c1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.12.2": [
+              {
+                "number": 221,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "c062.6b53.0f41",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.12.4": [
+              {
+                "number": 222,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "172.20.0.1": [
+              {
+                "number": 223,
+                "status": "Valid",
+                "port": "1/1/40",
+                "age": 1,
+                "mac_address": "0000.0c9f.f6a4",
+                "type": "Dynamic"
+              }
+            ],
+            "172.20.0.2": [
+              {
+                "number": 224,
+                "status": "Valid",
+                "port": "1/1/40",
+                "age": 2,
+                "mac_address": "502f.a85c.3cd1",
+                "type": "Dynamic"
+              }
+            ],
+            "172.20.0.3": [
+              {
+                "number": 225,
+                "status": "Valid",
+                "port": "1/1/40",
+                "age": 0,
+                "mac_address": "502f.a8a7.7aa9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.0.3": [
+              {
+                "number": 226,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.12.100": [
+              {
+                "number": 227,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "a41f.7254.c298",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.0.33": [
+              {
+                "number": 228,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6454.2207.2d96",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.12.130": [
+              {
+                "number": 229,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.128f.b1d0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.77.3": [
+              {
+                "number": 230,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "172.24.0.3": [
+              {
+                "number": 231,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "172.24.0.4": [
+              {
+                "number": 232,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "c08c.6093.09b6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.12.231": [
+              {
+                "number": 233,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "8843.e1ec.81e6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.12.232": [
+              {
+                "number": 234,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "8843.e1ec.8196",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.21.3": [
+              {
+                "number": 235,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.2": [
+              {
+                "number": 236,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0019.aa54.dd41",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.4": [
+              {
+                "number": 237,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.0.3": [
+              {
+                "number": 238,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "172.20.0.253": [
+              {
+                "number": 239,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.0.11": [
+              {
+                "number": 240,
+                "status": "Valid",
+                "port": "lg11",
+                "age": 1,
+                "mac_address": "d4c1.9e5c.b468",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.65": [
+              {
+                "number": 241,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0023.7d7c.2542",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.0.12": [
+              {
+                "number": 242,
+                "status": "Valid",
+                "port": "lg12",
+                "age": 1,
+                "mac_address": "d4c1.9e5c.b3f8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.0.13": [
+              {
+                "number": 243,
+                "status": "Valid",
+                "port": "lg13",
+                "age": 2,
+                "mac_address": "d4c1.9e5c.a160",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.0.14": [
+              {
+                "number": 244,
+                "status": "Valid",
+                "port": "lg14",
+                "age": 0,
+                "mac_address": "d4c1.9e5c.6928",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.69": [
+              {
+                "number": 245,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0020.6b3e.8f55",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.0.31": [
+              {
+                "number": 246,
+                "status": "Valid",
+                "port": "lg31",
+                "age": 2,
+                "mac_address": "d4c1.9e5c.96a8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.3": [
+              {
+                "number": 247,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.4": [
+              {
+                "number": 248,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "34e6.d709.82d0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.5": [
+              {
+                "number": 249,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.1270.34ad",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.6": [
+              {
+                "number": 250,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6400.6a15.bd50",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.100": [
+              {
+                "number": 251,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.128f.06d5",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.7": [
+              {
+                "number": 252,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d89e.f307.af58",
+                "type": "Dynamic"
+              },
+              {
+                "number": 254,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d89e.f307.af58",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.101": [
+              {
+                "number": 253,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c81f.6603.c42c",
+                "type": "Dynamic"
+              },
+              {
+                "number": 255,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c81f.6603.c42c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.8": [
+              {
+                "number": 256,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "b083.fea6.fa5a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.102": [
+              {
+                "number": 257,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.1270.26c8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.103": [
+              {
+                "number": 258,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "480f.cfcd.7db9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.9": [
+              {
+                "number": 259,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "b083.feaa.9b23",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.10": [
+              {
+                "number": 260,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "b083.fea2.29ca",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.104": [
+              {
+                "number": 261,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "c81f.6604.6f0a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.11": [
+              {
+                "number": 262,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "b083.fea6.3dd2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.105": [
+              {
+                "number": 263,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.1265.d061",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.12": [
+              {
+                "number": 264,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "b083.fea6.fae4",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.13": [
+              {
+                "number": 265,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "b083.feaa.9849",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.108": [
+              {
+                "number": 266,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "54bf.646e.6a45",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.109": [
+              {
+                "number": 267,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f48e.3895.c396",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.110": [
+              {
+                "number": 268,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "f8bc.1261.fb5a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.111": [
+              {
+                "number": 269,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "34e6.d72e.51f8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.21": [
+              {
+                "number": 270,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.125e.bd90",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.22": [
+              {
+                "number": 271,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6c2b.59e0.0f92",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.23": [
+              {
+                "number": 272,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6c2b.59dd.b693",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.24": [
+              {
+                "number": 273,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6c2b.59df.6cda",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.25": [
+              {
+                "number": 274,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6c2b.59df.24fe",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.26": [
+              {
+                "number": 275,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6c2b.59e0.100d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.27": [
+              {
+                "number": 276,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6c2b.59df.f57d",
+                "type": "Dynamic"
+              },
+              {
+                "number": 277,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6c2b.59df.f57d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.28": [
+              {
+                "number": 278,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6c2b.59de.5656",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.30": [
+              {
+                "number": 279,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6400.6a20.16a2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.34": [
+              {
+                "number": 280,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "1866.da29.f2c9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.35": [
+              {
+                "number": 281,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "1866.da35.3d28",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.36": [
+              {
+                "number": 282,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d89e.f32f.3c59",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.37": [
+              {
+                "number": 283,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54bf.6476.ad35",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.38": [
+              {
+                "number": 284,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "1866.da13.1eaf",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.39": [
+              {
+                "number": 285,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d89e.f32e.8afc",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.40": [
+              {
+                "number": 286,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "1866.da09.8e0e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.41": [
+              {
+                "number": 287,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54bf.6475.04c2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.43": [
+              {
+                "number": 288,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.152": [
+              {
+                "number": 289,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "c8f7.50b6.cf55",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.153": [
+              {
+                "number": 290,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f8bc.126f.b359",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.157": [
+              {
+                "number": 291,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "18db.f24e.3341",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.158": [
+              {
+                "number": 292,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e4b9.7a94.3cd9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.67": [
+              {
+                "number": 293,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0004.a3b0.d256",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.68": [
+              {
+                "number": 294,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "f8bc.1270.92fc",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.76": [
+              {
+                "number": 295,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6c2b.59f9.219e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.77": [
+              {
+                "number": 296,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "a4ba.dbe3.c901",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.78": [
+              {
+                "number": 297,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "842b.2bb8.a1fe",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.79": [
+              {
+                "number": 298,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "842b.2bbb.b2de",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.88": [
+              {
+                "number": 299,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "3c2a.f41a.0f4d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.3": [
+              {
+                "number": 300,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "172.24.9.2": [
+              {
+                "number": 301,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 2,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.3": [
+              {
+                "number": 302,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.5": [
+              {
+                "number": 303,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "1cdf.0fc6.816f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.231": [
+              {
+                "number": 304,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "8843.e1d1.adac",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.13.254": [
+              {
+                "number": 305,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "50f7.22ad.a7c1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.2": [
+              {
+                "number": 306,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "001e.133b.ac41",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.3": [
+              {
+                "number": 307,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.25": [
+              {
+                "number": 308,
+                "status": "Pend",
+                "port": "v14",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.194": [
+              {
+                "number": 309,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0080.64b5.4b26",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.195": [
+              {
+                "number": 310,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6c2b.59f9.95d1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.196": [
+              {
+                "number": 311,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0080.6491.4a20",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.197": [
+              {
+                "number": 312,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0080.643e.92c1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.198": [
+              {
+                "number": 313,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "484d.7ed5.5fd9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.199": [
+              {
+                "number": 314,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "509a.4c42.fa15",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.200": [
+              {
+                "number": 315,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6c2b.59ef.74f1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.201": [
+              {
+                "number": 316,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "e454.e84c.cd52",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.202": [
+              {
+                "number": 317,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6c2b.59ef.285c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.204": [
+              {
+                "number": 318,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.48": [
+              {
+                "number": 319,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0000.aac3.7abf",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.60": [
+              {
+                "number": 320,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0020.6bb3.510a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.1.11": [
+              {
+                "number": 321,
+                "status": "Valid",
+                "port": "1/1/37",
+                "age": 1,
+                "mac_address": "245e.be2b.02a4",
+                "type": "Dynamic"
+              }
+            ],
+            "10.210.1.12": [
+              {
+                "number": 322,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 2,
+                "mac_address": "245e.be2d.6090",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.97": [
+              {
+                "number": 323,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "485f.9995.9b11",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.98": [
+              {
+                "number": 324,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "9cd2.1e66.2331",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.99": [
+              {
+                "number": 325,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "ac7b.a1e0.f0fb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.101": [
+              {
+                "number": 326,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "8019.34a2.7ed9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.103": [
+              {
+                "number": 327,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "e4a4.714c.bd73",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.104": [
+              {
+                "number": 328,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f48c.50f9.597a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.105": [
+              {
+                "number": 329,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "a4c3.f0b2.d4f0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.107": [
+              {
+                "number": 330,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "2016.b9b0.587e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.108": [
+              {
+                "number": 331,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54e4.3aef.e4af",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.243": [
+              {
+                "number": 332,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.115": [
+              {
+                "number": 333,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "5cea.1d88.9c47",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.116": [
+              {
+                "number": 334,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "bc85.5606.34f0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.118": [
+              {
+                "number": 335,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "acd1.b879.6a1a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.251": [
+              {
+                "number": 336,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.120": [
+              {
+                "number": 337,
+                "status": "Pend",
+                "port": "v501",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.252": [
+              {
+                "number": 338,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "2037.06af.0e41",
+                "type": "Dynamic"
+              }
+            ],
+            "10.103.1.253": [
+              {
+                "number": 339,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6cdd.3030.2a42",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.96": [
+              {
+                "number": 340,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "8c04.ba74.6ba8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.97": [
+              {
+                "number": 341,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54bf.645b.dbb2",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.98": [
+              {
+                "number": 342,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "a41f.727e.53c8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.100": [
+              {
+                "number": 343,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "6400.6a1f.f8e0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.101": [
+              {
+                "number": 344,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "509a.4c54.55c5",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.102": [
+              {
+                "number": 345,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6c2b.59f9.2092",
+                "type": "Dynamic"
+              },
+              {
+                "number": 346,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "6c2b.59f9.2092",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.133": [
+              {
+                "number": 347,
+                "status": "Pend",
+                "port": "v501",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.103": [
+              {
+                "number": 348,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "6c2b.59eb.527c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.105": [
+              {
+                "number": 349,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d481.d786.39e9",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.106": [
+              {
+                "number": 350,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "54bf.6474.a330",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.114": [
+              {
+                "number": 351,
+                "status": "Pend",
+                "port": "v14",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.128": [
+              {
+                "number": 352,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d481.d78c.0d69",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.130": [
+              {
+                "number": 353,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "503f.5601.755e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.131": [
+              {
+                "number": 354,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "1065.30e2.f5cb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.135": [
+              {
+                "number": 355,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "b083.febb.908a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.211": [
+              {
+                "number": 356,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0002.d106.d601",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.138": [
+              {
+                "number": 357,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "1065.308f.203b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.212": [
+              {
+                "number": 358,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0002.d106.d5f8",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.213": [
+              {
+                "number": 359,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0002.d106.d5e7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.214": [
+              {
+                "number": 360,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0002.d106.d5e6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.215": [
+              {
+                "number": 361,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0002.d106.d5a7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.216": [
+              {
+                "number": 362,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0002.d113.1d4e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.217": [
+              {
+                "number": 363,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0002.d113.1d4f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.191.218": [
+              {
+                "number": 364,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0002.d113.1d54",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.175": [
+              {
+                "number": 365,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "e0aa.964f.4096",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.177": [
+              {
+                "number": 366,
+                "status": "Pend",
+                "port": "v501",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.178": [
+              {
+                "number": 367,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "dc53.6064.c6a7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.179": [
+              {
+                "number": 368,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0021.6ae3.f4db",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.181": [
+              {
+                "number": 369,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "9cb6.d093.7e89",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.183": [
+              {
+                "number": 370,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0454.5311.f0a0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.184": [
+              {
+                "number": 371,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "009d.6be3.ef4f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.185": [
+              {
+                "number": 372,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "9061.ae52.7533",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.186": [
+              {
+                "number": 373,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "181d.ea7a.9522",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.187": [
+              {
+                "number": 374,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "50e0.85d6.579f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.188": [
+              {
+                "number": 375,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0028.f8e5.0c3b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.191": [
+              {
+                "number": 376,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "7c76.352e.0018",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.197": [
+              {
+                "number": 377,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "3c6a.a7ec.7c3c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.199": [
+              {
+                "number": 378,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "9cb6.d0f2.1467",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.30.221": [
+              {
+                "number": 379,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "f0d5.bf83.30b5",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.226": [
+              {
+                "number": 380,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "001d.e557.fd4c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.14.227": [
+              {
+                "number": 381,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "001f.9e8e.8f96",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.31.2": [
+              {
+                "number": 382,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "1cdf.0fc6.816f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.31.3": [
+              {
+                "number": 383,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.3": [
+              {
+                "number": 384,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.60": [
+              {
+                "number": 385,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "a042.3f3b.dd1b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.61": [
+              {
+                "number": 386,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0020.6b3e.156e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.96": [
+              {
+                "number": 387,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "003e.e1bf.d4b1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.97": [
+              {
+                "number": 388,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "003e.e1c0.086e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.98": [
+              {
+                "number": 389,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "003e.e1c0.0974",
+                "type": "Dynamic"
+              },
+              {
+                "number": 392,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "003e.e1c0.0974",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.31.129": [
+              {
+                "number": 390,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0010.20cd.5559",
+                "type": "Dynamic"
+              },
+              {
+                "number": 393,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0010.20cd.5559",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.102": [
+              {
+                "number": 391,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "003e.e1bf.e49d",
+                "type": "Dynamic"
+              },
+              {
+                "number": 394,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "003e.e1bf.e49d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.103": [
+              {
+                "number": 395,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "685b.3588.d8e1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.225.2": [
+              {
+                "number": 396,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "0015.5d01.3007",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.129": [
+              {
+                "number": 397,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "10dd.b1de.a06c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.131": [
+              {
+                "number": 398,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "70cd.60f4.149b",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.133": [
+              {
+                "number": 399,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "c81f.6613.bfb1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.134": [
+              {
+                "number": 400,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "3c07.545c.4cc6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.135": [
+              {
+                "number": 401,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "a44c.c8bc.4af1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.32.3": [
+              {
+                "number": 402,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.15.254": [
+              {
+                "number": 403,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0008.3246.08c1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.16.3": [
+              {
+                "number": 404,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.16.96": [
+              {
+                "number": 405,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "a41f.7254.c29e",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.16.97": [
+              {
+                "number": 406,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "c8f7.508e.5ccb",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.16.130": [
+              {
+                "number": 407,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "2047.47e8.7e80",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.16.131": [
+              {
+                "number": 408,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "d89e.f32b.f084",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.226.9": [
+              {
+                "number": 409,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "509a.4c50.8792",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.226.10": [
+              {
+                "number": 410,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0026.b93d.2ab0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.226.11": [
+              {
+                "number": 411,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "000f.7c14.8226",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.226.12": [
+              {
+                "number": 412,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "000f.7c14.8261",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.226.13": [
+              {
+                "number": 413,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "000f.7c14.2a0d",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.226.14": [
+              {
+                "number": 414,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "000f.7c14.29db",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.3": [
+              {
+                "number": 415,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.4": [
+              {
+                "number": 416,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "1cdf.0fc6.816f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.25.3": [
+              {
+                "number": 417,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.25.6": [
+              {
+                "number": 418,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "3442.6272.2ac0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.25.8": [
+              {
+                "number": 419,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "509a.4c42.c674",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.25.9": [
+              {
+                "number": 420,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "7845.c40e.6fc3",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.25.10": [
+              {
+                "number": 421,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "105b.ad04.82c7",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.17.2": [
+              {
+                "number": 422,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "34e6.d70a.6e24",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.17.4": [
+              {
+                "number": 423,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "7845.c40e.aac0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.17.5": [
+              {
+                "number": 424,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "d4be.d9dd.ffdd",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.17.6": [
+              {
+                "number": 425,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.9.3": [
+              {
+                "number": 426,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.61": [
+              {
+                "number": 427,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "e82a.ea5d.7db6",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.2": [
+              {
+                "number": 428,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "a80c.0db2.05a0",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.3": [
+              {
+                "number": 429,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0027.e31e.ebf1",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.4": [
+              {
+                "number": 430,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "24e9.b364.6b00",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.5": [
+              {
+                "number": 431,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0000.0c07.ac00",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.6": [
+              {
+                "number": 432,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0024.9701.b075",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.7": [
+              {
+                "number": 433,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0024.9701.b073",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.69": [
+              {
+                "number": 434,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 5,
+                "mac_address": "30f7.725a.151c",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.9": [
+              {
+                "number": 435,
+                "status": "Valid",
+                "port": "lg1",
+                "age": 0,
+                "mac_address": "c0c5.2050.a500",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.10": [
+              {
+                "number": 436,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "842b.2b56.c449",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.11": [
+              {
+                "number": 437,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "f866.f2a8.3440",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.13": [
+              {
+                "number": 438,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0004.a3b7.3156",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.33.75": [
+              {
+                "number": 439,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 2,
+                "mac_address": "1093.e95d.858a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.17": [
+              {
+                "number": 440,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0015.5d01.be0a",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.21": [
+              {
+                "number": 441,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 0,
+                "mac_address": "0014.ee01.475f",
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.22": [
+              {
+                "number": 442,
+                "status": "Pend",
+                "port": "v1",
+                "age": 0,
+                "type": "Dynamic"
+              }
+            ],
+            "10.101.1.25": [
+              {
+                "number": 443,
+                "status": "Valid",
+                "port": "lg7",
+                "age": 1,
+                "mac_address": "0015.5d01.be02",
+                "type": "Dynamic"
+              }
+            ]
+          }
+        },
+        "total_arp_entries": 443
+      }
+    }
+  ]
+}

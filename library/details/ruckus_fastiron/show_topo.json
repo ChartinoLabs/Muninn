@@ -1,0 +1,367 @@
+{
+  "os": "ruckus_fastiron",
+  "command": "show topo",
+  "schema": {
+    "name": "ShowTopoResult",
+    "fields": {
+      "topology_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Topology group number.",
+          "value": {
+            "name": "TopologyGroup",
+            "fields": {
+              "master_vlan": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "member_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "common_control_ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "free_ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN ranges, common control ports, and free ports",
+      "input": "Topology Group 10\n=================\n master-vlan 10\n member-vlan 146 149 151 to 152 154 200 300 to 303 350 400 453 1280 to 1283\n member-vlan 1295 1335 1395 2005 2022 2024 2030 2033 2035 2039 2049 to 2050\n member-vlan 2054 2069 to 2070 2086 2091 to 2092 2096 to 2097 2099 to 2100\n member-vlan 2129 2184 2188 to 2189 2204 2215 2226 2241 to 2242 2250 2253\n member-vlan 2277 2325 to 2326 2340 2342 2349 to 2351 2360 2367 2414 to 2415\n member-vlan 2442 2895 3008 3840 4001\n\n Common control ports           L2 protocol         \n ethernet 1/1/24                MRP                 \n ethernet 2/1/1                 MRP                 \n Per vlan free ports                                \n ethernet 1/1/3                  Vlan 10            \n ethernet 1/1/4                  Vlan 10            \n ethernet 1/1/5                  Vlan 10            \n ethernet 1/1/7                  Vlan 10            \n ethernet 1/1/8                  Vlan 10            \n ethernet 1/1/2                  Vlan 400           \n ethernet 2/1/2                  Vlan 400           \n ethernet 1/1/2                  Vlan 2342          \n ethernet 2/1/2                  Vlan 2342          \n                                                                  \nTopology Group 13\n=================\n master-vlan 513\n member-vlan 94 207 223 to 224 280 to 282 290 310 to 311 320 to 321 330 to 331\n member-vlan 340 345 355 360 365 375 380 385 390 401 517 to 518 619 623 999\n member-vlan 1290 1345 1355 to 1356 1380 1385 1390 2004 2006 2011 2018 2043\n member-vlan 2045 to 2046 2058 to 2059 2063 to 2065 2072 2075 2102 2104 to 2107\n member-vlan 2133 2137 2173 2180 to 2181 2190 2195 2197 2199 to 2200 2235\n member-vlan 2257 2261 2265 2267 2270 to 2272 2274 2278 2282 2284 to 2287\n member-vlan 2293 to 2296 2298 2301 to 2302 2305 to 2306 2314 to 2317\n member-vlan 2320 2323 to 2324 2329 2332 2343 to 2345 2352 to 2353 2355\n member-vlan 2357 2359 2362 to 2363 2366 2368 to 2369 2372 2374 to 2376\n member-vlan 2379 2381 2384 2386 to 2387 2393 2395 2399 to 2401 2403 2408\n member-vlan 2412 2416 2418 to 2420 2435 to 2440 2443 to 2446 2449 to 2451\n member-vlan 2453 to 2456 2460 2466 to 2470 2472 2475 2483 2571 2575 to 2576\n member-vlan 2718 2766 3004 3006 to 3007\n\n Common control ports           L2 protocol         \n ethernet 1/3/1                 MRP                 \n ethernet 1/3/2                 MRP                 \n ethernet 2/3/1                 MRP                 \n ethernet 2/3/2                 MRP                 \n Per vlan free ports                                              \n ethernet 1/1/2                  Vlan 330           \n ethernet 1/1/6                  Vlan 330           \n ethernet 2/1/2                  Vlan 330           \n ethernet 1/1/2                  Vlan 331           \n ethernet 2/1/2                  Vlan 331           \n ethernet 1/1/24                 Vlan 360           \n ethernet 2/1/1                  Vlan 360           \n ethernet 1/1/2                  Vlan 2006          \n ethernet 2/1/2                  Vlan 2006          \n ethernet 1/1/2                  Vlan 2058          \n ethernet 2/1/2                  Vlan 2058          \n ethernet 2/1/1                  Vlan 2063          \n ethernet 1/1/2                  Vlan 2282          \n ethernet 2/1/2                  Vlan 2282          \n ethernet 1/1/2                  Vlan 2352          \n ethernet 2/1/2                  Vlan 2352          \n ethernet 1/1/24                 Vlan 2403          \n ethernet 2/1/1                  Vlan 2403          \n\nTopology Group 60\n=================\n master-vlan 60\n member-vlan 2371 2481                                            \n\n Common control ports           L2 protocol         \n ethernet 1/3/1                 MRP                 \n ethernet 1/3/2                 MRP                 \n ethernet 2/3/1                 MRP                 \n ethernet 2/3/2                 MRP                 \n Per vlan free ports                                \n\nTopology Group 170\n=================\n master-vlan 170\n member-vlan 144 to 145 220 454 2040 2191 2422 2459\n\n Common control ports           L2 protocol         \n ethernet 1/3/1                 MRP                 \n ethernet 1/3/2                 MRP                 \n ethernet 2/3/1                 MRP                 \n ethernet 2/3/2                 MRP                 \n Per vlan free ports                                \n\nTopology Group 175\n=================\n master-vlan 175                                                  \n member-vlan 100 450 850 2206 2752 to 2753\n\n Common control ports           L2 protocol         \n ethernet 1/3/1                 MRP                 \n ethernet 1/3/2                 MRP                 \n ethernet 2/3/1                 MRP                 \n ethernet 2/3/2                 MRP                 \n Per vlan free ports                                \n ethernet 1/1/2                  Vlan 850           \n ethernet 2/1/1                  Vlan 850           \n ethernet 2/1/2                  Vlan 850           \n\nTopology Group 215\n=================\n master-vlan 215\n member-vlan none\n\n Common control ports           L2 protocol         \n ethernet 1/3/1                 MRP                 \n ethernet 2/3/1                 MRP                 \n Per vlan free ports                                \n ethernet 1/3/2                  Vlan 215           \n ethernet 2/3/2                  Vlan 215     \n",
+      "expected": {
+        "topology_groups": {
+          "10": {
+            "master_vlan": 10,
+            "member_vlans": [
+              "146",
+              "149",
+              "151 to 152",
+              "154",
+              "200",
+              "300 to 303",
+              "350",
+              "400",
+              "453",
+              "1280 to 1283",
+              "1295",
+              "1335",
+              "1395",
+              "2005",
+              "2022",
+              "2024",
+              "2030",
+              "2033",
+              "2035",
+              "2039",
+              "2049 to 2050",
+              "2054",
+              "2069 to 2070",
+              "2086",
+              "2091 to 2092",
+              "2096 to 2097",
+              "2099 to 2100",
+              "2129",
+              "2184",
+              "2188 to 2189",
+              "2204",
+              "2215",
+              "2226",
+              "2241 to 2242",
+              "2250",
+              "2253",
+              "2277",
+              "2325 to 2326",
+              "2340",
+              "2342",
+              "2349 to 2351",
+              "2360",
+              "2367",
+              "2414 to 2415",
+              "2442",
+              "2895",
+              "3008",
+              "3840",
+              "4001"
+            ],
+            "common_control_ports": {
+              "1/1/24": "MRP",
+              "2/1/1": "MRP"
+            },
+            "free_ports": {
+              "10": [
+                "1/1/3",
+                "1/1/4",
+                "1/1/5",
+                "1/1/7",
+                "1/1/8"
+              ],
+              "400": [
+                "1/1/2",
+                "2/1/2"
+              ],
+              "2342": [
+                "1/1/2",
+                "2/1/2"
+              ]
+            }
+          },
+          "13": {
+            "master_vlan": 513,
+            "member_vlans": [
+              "94",
+              "207",
+              "223 to 224",
+              "280 to 282",
+              "290",
+              "310 to 311",
+              "320 to 321",
+              "330 to 331",
+              "340",
+              "345",
+              "355",
+              "360",
+              "365",
+              "375",
+              "380",
+              "385",
+              "390",
+              "401",
+              "517 to 518",
+              "619",
+              "623",
+              "999",
+              "1290",
+              "1345",
+              "1355 to 1356",
+              "1380",
+              "1385",
+              "1390",
+              "2004",
+              "2006",
+              "2011",
+              "2018",
+              "2043",
+              "2045 to 2046",
+              "2058 to 2059",
+              "2063 to 2065",
+              "2072",
+              "2075",
+              "2102",
+              "2104 to 2107",
+              "2133",
+              "2137",
+              "2173",
+              "2180 to 2181",
+              "2190",
+              "2195",
+              "2197",
+              "2199 to 2200",
+              "2235",
+              "2257",
+              "2261",
+              "2265",
+              "2267",
+              "2270 to 2272",
+              "2274",
+              "2278",
+              "2282",
+              "2284 to 2287",
+              "2293 to 2296",
+              "2298",
+              "2301 to 2302",
+              "2305 to 2306",
+              "2314 to 2317",
+              "2320",
+              "2323 to 2324",
+              "2329",
+              "2332",
+              "2343 to 2345",
+              "2352 to 2353",
+              "2355",
+              "2357",
+              "2359",
+              "2362 to 2363",
+              "2366",
+              "2368 to 2369",
+              "2372",
+              "2374 to 2376",
+              "2379",
+              "2381",
+              "2384",
+              "2386 to 2387",
+              "2393",
+              "2395",
+              "2399 to 2401",
+              "2403",
+              "2408",
+              "2412",
+              "2416",
+              "2418 to 2420",
+              "2435 to 2440",
+              "2443 to 2446",
+              "2449 to 2451",
+              "2453 to 2456",
+              "2460",
+              "2466 to 2470",
+              "2472",
+              "2475",
+              "2483",
+              "2571",
+              "2575 to 2576",
+              "2718",
+              "2766",
+              "3004",
+              "3006 to 3007"
+            ],
+            "common_control_ports": {
+              "1/3/1": "MRP",
+              "1/3/2": "MRP",
+              "2/3/1": "MRP",
+              "2/3/2": "MRP"
+            },
+            "free_ports": {
+              "330": [
+                "1/1/2",
+                "1/1/6",
+                "2/1/2"
+              ],
+              "331": [
+                "1/1/2",
+                "2/1/2"
+              ],
+              "360": [
+                "1/1/24",
+                "2/1/1"
+              ],
+              "2006": [
+                "1/1/2",
+                "2/1/2"
+              ],
+              "2058": [
+                "1/1/2",
+                "2/1/2"
+              ],
+              "2063": [
+                "2/1/1"
+              ],
+              "2282": [
+                "1/1/2",
+                "2/1/2"
+              ],
+              "2352": [
+                "1/1/2",
+                "2/1/2"
+              ],
+              "2403": [
+                "1/1/24",
+                "2/1/1"
+              ]
+            }
+          },
+          "60": {
+            "master_vlan": 60,
+            "member_vlans": [
+              "2371",
+              "2481"
+            ],
+            "common_control_ports": {
+              "1/3/1": "MRP",
+              "1/3/2": "MRP",
+              "2/3/1": "MRP",
+              "2/3/2": "MRP"
+            },
+            "free_ports": {}
+          },
+          "170": {
+            "master_vlan": 170,
+            "member_vlans": [
+              "144 to 145",
+              "220",
+              "454",
+              "2040",
+              "2191",
+              "2422",
+              "2459"
+            ],
+            "common_control_ports": {
+              "1/3/1": "MRP",
+              "1/3/2": "MRP",
+              "2/3/1": "MRP",
+              "2/3/2": "MRP"
+            },
+            "free_ports": {}
+          },
+          "175": {
+            "master_vlan": 175,
+            "member_vlans": [
+              "100",
+              "450",
+              "850",
+              "2206",
+              "2752 to 2753"
+            ],
+            "common_control_ports": {
+              "1/3/1": "MRP",
+              "1/3/2": "MRP",
+              "2/3/1": "MRP",
+              "2/3/2": "MRP"
+            },
+            "free_ports": {
+              "850": [
+                "1/1/2",
+                "2/1/1",
+                "2/1/2"
+              ]
+            }
+          },
+          "215": {
+            "master_vlan": 215,
+            "member_vlans": [],
+            "common_control_ports": {
+              "1/3/1": "MRP",
+              "2/3/1": "MRP"
+            },
+            "free_ports": {
+              "215": [
+                "1/3/2",
+                "2/3/2"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
