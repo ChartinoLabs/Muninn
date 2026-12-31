@@ -27,6 +27,21 @@ _IOS_VIRTUAL_PPP_PATTERN = re.compile(
     r"^Vp(?P<suffix>\d.*)$",
 )
 
+# Generic Ethernet names do not identify the hardware speed.
+_NETIRON_PREFIX_MAP = {
+    "e": "Ethernet",
+    "eth": "Ethernet",
+    "ethernet": "Ethernet",
+    "lb": "Loopback",
+    "loopback": "Loopback",
+    "ve": "Ve",
+    "mgmt": "mgmt",
+}
+_NETIRON_PREFIX_PATTERN = re.compile(
+    r"^(?P<prefix>" + "|".join(_NETIRON_PREFIX_MAP) + r")\s*(?P<suffix>\d[\d/]*)$",
+    re.IGNORECASE,
+)
+
 # Only expand types with a corresponding Comware long form.
 _COMWARE_PREFIX_MAP = {
     "ge": "GigabitEthernet",
@@ -75,6 +90,13 @@ _IOSXR_PREFIX_PATTERN = re.compile(
 # Uppercase names are something else: "VLAN0010" is a spanning-tree instance and
 # "VL1" an NX-OS OSPF virtual link.
 _VLAN_PATTERN = re.compile(r"[Vv]l(?:an)?(?=[\d.]+$)")
+
+# Platforms whose names only need their prefix looked up.
+_PREFIX_REWRITES = {
+    OS.BROCADE_NETIRON: (_NETIRON_PREFIX_PATTERN, _NETIRON_PREFIX_MAP),
+    OS.HP_COMWARE: (_COMWARE_PREFIX_PATTERN, _COMWARE_PREFIX_MAP),
+    OS.HUAWEI_VRP: (_VRP_PREFIX_PATTERN, _VRP_PREFIX_MAP),
+}
 
 # Platforms where netutils canonicalization is incorrect — these use their
 # own naming conventions (e.g. lo0, eth0, ge-0/0/0) that must not be rewritten.
@@ -158,15 +180,12 @@ def canonical_interface_name(name: str, *, os: OS) -> str:
     Returns:
         Canonical interface name string.
     """
-    if os is OS.HP_COMWARE:
-        return _apply_prefix_map(name, _COMWARE_PREFIX_PATTERN, _COMWARE_PREFIX_MAP)
+    if rewrite := _PREFIX_REWRITES.get(os):
+        return _apply_prefix_map(name, *rewrite)
 
     if os is OS.HUAWEI_SMARTAX:
         # Frame/slot/port columns can be padded on either side of a slash.
         return re.sub(r"\s*/\s*", "/", name)
-
-    if os is OS.HUAWEI_VRP:
-        return _apply_prefix_map(name, _VRP_PREFIX_PATTERN, _VRP_PREFIX_MAP)
 
     if os is OS.RUCKUS_FASTIRON:
         # The brief table identifies ports without the hardware type.

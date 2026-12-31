@@ -6,6 +6,7 @@ from muninn.os import (
     OS,
     ArubaAOSCX,
     ArubaOS,
+    BrocadeNetIron,
     CheckPointGaia,
     CiscoACI,
     CiscoAireOS,
@@ -61,6 +62,34 @@ class TestOperatingSystem:
             resolve_os("aruba")
         for name in ("vlan10", "vlan 93", "loopback"):
             assert canonical_interface_name(name, os=OS.ARUBA_ARUBAOS) == name
+
+    def test_brocade_netiron(self) -> None:
+        """Resolve NetIron by class and alias."""
+        assert BrocadeNetIron.name == "brocade_netiron"
+        assert resolve_os(BrocadeNetIron) is OS.BROCADE_NETIRON
+        for alias in ("brocade_netiron", "NetIron", "IronWare"):
+            assert resolve_os(alias) is OS.BROCADE_NETIRON
+
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("e 2/8", "Ethernet2/8"),
+            ("eth 1/1", "Ethernet1/1"),
+            ("ethernet 1/1", "Ethernet1/1"),
+            ("1/1", "1/1"),
+            ("GigabitEthernet1/1", "GigabitEthernet1/1"),
+            ("10GigabitEthernet3/4", "10GigabitEthernet3/4"),
+            ("ve 150", "Ve150"),
+            ("lb1", "Loopback1"),
+            ("loopback 1", "Loopback1"),
+            ("mgmt 1", "mgmt1"),
+            ("tn30", "tn30"),
+            ("tnl0", "tnl0"),
+        ],
+    )
+    def test_netiron_interfaces(self, name: str, expected: str) -> None:
+        """Preserve port numbers and speed-specific hardware names."""
+        assert canonical_interface_name(name, os=OS.BROCADE_NETIRON) == expected
 
     def test_cisco_nxos_has_name(self) -> None:
         """CiscoNXOS has a canonical name."""
@@ -280,6 +309,7 @@ class TestDisplayName:
             (OS.ARUBA_AOSCX, "Aruba AOS-CX"),
             (OS.CHECKPOINT_GAIA, "Check Point Gaia"),
             (OS.ARUBA_ARUBAOS, "Aruba ArubaOS"),
+            (OS.BROCADE_NETIRON, "Brocade NetIron"),
             (OS.EXTREME_EXOS, "Extreme EXOS"),
             (OS.HP_COMWARE, "HP Comware"),
             (OS.HP_PROCURVE, "HP ProCurve"),
