@@ -16,6 +16,7 @@ from muninn.os import (
     FortinetFortiOS,
     HPComware,
     HPProCurve,
+    HuaweiSmartAX,
     HuaweiVRP,
     MikroTikRouterOS,
     OperatingSystem,
@@ -125,6 +126,15 @@ class TestOperatingSystem:
         """Keep native port and trunk names as printed."""
         assert canonical_interface_name(name, os=OS.HP_PROCURVE) == name
 
+    def test_huawei_smartax(self) -> None:
+        """Resolve SmartAX separately from VRP and remove port padding."""
+        assert HuaweiSmartAX.name == "huawei_smartax"
+        assert resolve_os(HuaweiSmartAX) is OS.HUAWEI_SMARTAX
+        for alias in ("huawei_smartax", "SmartAX"):
+            assert resolve_os(alias) is OS.HUAWEI_SMARTAX
+        for name in ("0/ 1/0", "0 /1 /0", "0/1/0"):
+            assert canonical_interface_name(name, os=OS.HUAWEI_SMARTAX) == "0/1/0"
+
     def test_huawei_vrp(self) -> None:
         """All VRP aliases resolve to the Huawei platform."""
         assert HuaweiVRP.name == "huawei_vrp"
@@ -211,6 +221,7 @@ class TestDisplayName:
             (OS.EXTREME_EXOS, "Extreme EXOS"),
             (OS.HP_COMWARE, "HP Comware"),
             (OS.HP_PROCURVE, "HP ProCurve"),
+            (OS.HUAWEI_SMARTAX, "Huawei SmartAX"),
             (OS.HUAWEI_VRP, "Huawei VRP"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),

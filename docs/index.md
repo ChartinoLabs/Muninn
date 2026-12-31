@@ -92,6 +92,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Extreme EXOS | `extreme_exos`, `exos` |
 | HP Comware | `hp_comware`, `comware`, `hpe_comware` |
 | HP ProCurve | `hp_procurve`, `procurve`, `aruba_procurve` |
+| Huawei SmartAX | `huawei_smartax`, `smartax` |
 | Huawei VRP | `huawei_vrp`, `huawei`, `vrp` |
 | Juniper Junos | `juniper_junos`, `junos`, `juniper` |
 | Palo Alto PAN-OS | `paloalto_panos`, `panos`, `paloalto`, `pan-os` |

@@ -144,6 +144,14 @@ class HPProCurve(OperatingSystem):
     aliases = ("hp_procurve", "procurve", "aruba_procurve")
 
 
+class HuaweiSmartAX(OperatingSystem):
+    """Huawei SmartAX optical access platforms."""
+
+    name = "huawei_smartax"
+    display_name = "Huawei SmartAX"
+    aliases = ("huawei_smartax", "smartax")
+
+
 class HuaweiVRP(OperatingSystem):
     """Huawei Versatile Routing Platform."""
 
@@ -234,6 +242,7 @@ class OS(Enum):
     EXTREME_EXOS = ExtremeEXOS
     HP_COMWARE = HPComware
     HP_PROCURVE = HPProCurve
+    HUAWEI_SMARTAX = HuaweiSmartAX
     HUAWEI_VRP = HuaweiVRP
     JUNIPER_JUNOS = JuniperJunos
     PALOALTO_PANOS = PaloAltoPanOS

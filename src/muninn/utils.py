@@ -158,6 +158,10 @@ def canonical_interface_name(name: str, *, os: OS) -> str:
     if os is OS.HP_COMWARE:
         return _apply_prefix_map(name, _COMWARE_PREFIX_PATTERN, _COMWARE_PREFIX_MAP)
 
+    if os is OS.HUAWEI_SMARTAX:
+        # Frame/slot/port columns can be padded on either side of a slash.
+        return re.sub(r"\s*/\s*", "/", name)
+
     if os is OS.HUAWEI_VRP:
         return _apply_prefix_map(name, _VRP_PREFIX_PATTERN, _VRP_PREFIX_MAP)
 
