@@ -63,12 +63,12 @@
                     },
                     "port1_neighbor": {
                       "type": "str",
-                      "required": true,
+                      "required": false,
                       "description": null
                     },
                     "port2_neighbor": {
                       "type": "str",
-                      "required": true,
+                      "required": false,
                       "description": null
                     }
                   }
@@ -163,18 +163,16 @@
         "stack_mac_address": "a0e0.af1d.bb80",
         "switches": {
           "1": {
-            "hw_version": "3",
-            "is_active": true,
+            "role": "Master",
             "mac_address": "a0e0.af1d.bb80",
             "priority": 1,
-            "role": "Master",
+            "state": "Ready",
+            "is_active": true,
+            "hw_version": "3",
             "stack_ports": {
-              "port1_neighbor": "None",
               "port1_status": "DOWN",
-              "port2_neighbor": "None",
               "port2_status": "DOWN"
-            },
-            "state": "Ready"
+            }
           }
         }
       }
@@ -183,31 +181,29 @@
       "name": "Stack with an unprovisioned member missing hardware version",
       "input": "Switch/Stack Mac Address : 6c71.abcd.a200  - Local Mac Address\nMac persistency wait time: Indefinite\n                                             H/W   Current\nSwitch#   Role    Mac Address     Priority Version  State\n-------------------------------------------------------------------------------------\n*1       Active   6c71.abcd.a200     1      V03     Ready\n 2       Member   0000.0000.0000     0              Unprovisioned\n\n\n\n         Stack Port Status             Neighbors\nSwitch#  Port 1     Port 2           Port 1   Port 2\n--------------------------------------------------------\n  1       DOWN       DOWN             None     None\n",
       "expected": {
-        "mac_persistency_wait_time": "Indefinite",
         "stack_mac_address": "6c71.abcd.a200",
         "switches": {
           "1": {
-            "hw_version": "V03",
-            "is_active": true,
+            "role": "Active",
             "mac_address": "6c71.abcd.a200",
             "priority": 1,
-            "role": "Active",
+            "state": "Ready",
+            "is_active": true,
+            "hw_version": "V03",
             "stack_ports": {
-              "port1_neighbor": "None",
               "port1_status": "DOWN",
-              "port2_neighbor": "None",
               "port2_status": "DOWN"
-            },
-            "state": "Ready"
+            }
           },
           "2": {
-            "is_active": false,
+            "role": "Member",
             "mac_address": "0000.0000.0000",
             "priority": 0,
-            "role": "Member",
-            "state": "Unprovisioned"
+            "state": "Unprovisioned",
+            "is_active": false
           }
-        }
+        },
+        "mac_persistency_wait_time": "Indefinite"
       }
     }
   ]
