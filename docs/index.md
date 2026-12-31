@@ -98,6 +98,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Palo Alto PAN-OS | `paloalto_panos`, `panos`, `paloalto`, `pan-os` |
 | MikroTik RouterOS | `mikrotik_routeros`, `mikrotik`, `routeros` |
 | Nokia SR OS | `nokia_sros`, `sros`, `nokia`, `sr-os` |
+| Ruckus FastIron | `ruckus_fastiron`, `brocade_fastiron`, `fastiron` |
 | Linux | `linux` |
 
 MikroTik RouterOS commands can be written as `ip address print`, `/ip address print` or `/ip/address/print`.

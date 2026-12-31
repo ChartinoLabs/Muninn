@@ -192,6 +192,14 @@ class NokiaSROS(OperatingSystem):
     aliases = ("nokia_sros", "sros", "nokia", "sr-os", "sr_os")
 
 
+class RuckusFastIron(OperatingSystem):
+    """Ruckus and Brocade FastIron switches."""
+
+    name = "ruckus_fastiron"
+    display_name = "Ruckus FastIron"
+    aliases = ("ruckus_fastiron", "brocade_fastiron", "fastiron")
+
+
 class CiscoASA(OperatingSystem):
     """Cisco Adaptive Security Appliance."""
 
@@ -250,6 +258,7 @@ class OS(Enum):
     CISCO_FTD = CiscoFTD
     MIKROTIK_ROUTEROS = MikroTikRouterOS
     NOKIA_SROS = NokiaSROS
+    RUCKUS_FASTIRON = RuckusFastIron
     LINUX = Linux
 
 

@@ -165,6 +165,15 @@ def canonical_interface_name(name: str, *, os: OS) -> str:
     if os is OS.HUAWEI_VRP:
         return _apply_prefix_map(name, _VRP_PREFIX_PATTERN, _VRP_PREFIX_MAP)
 
+    if os is OS.RUCKUS_FASTIRON:
+        # The brief table identifies ports without the hardware type.
+        return re.sub(
+            r"^(?:(?:(?:10|40)?GigabitEthernet\s*|ethernet\s+)(?=\d+(?:/\d+){0,2}$)"
+            r"|GigEthernet(?=mgmt\d+$)|Lag\s+(?=lg\d+$))",
+            "",
+            name,
+        )
+
     if os in _NETUTILS_PASSTHROUGH_OSES:
         return name
 

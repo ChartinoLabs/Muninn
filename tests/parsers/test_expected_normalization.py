@@ -29,6 +29,9 @@ _DIR_TO_OS: dict[str, OS] = _build_dir_to_os()
 
 # EnergyWise names such as "Gi1.0.11" only resemble interfaces.
 _NAMES_LIKE_INTERFACES = {
+    # FastIron reports remote port descriptions verbatim in LLDP advertisements.
+    "ruckus_fastiron/show_lldp_neighbors_detail/001_numbered/expected.json",
+    "ruckus_fastiron/show_lldp_neighbors_detail/002_stack/expected.json",
     # An LLDP neighbor describes its port as "eth0".
     "huawei_vrp/display_lldp_neighbor/003_aps/expected.json",
     "iosxe/show_smartpower_children/002_partial_subtotals/expected.json",
