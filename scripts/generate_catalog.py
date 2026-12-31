@@ -7,6 +7,7 @@ TypedDict schemas and test fixture examples. All output goes to docs/library/.
 
 import json
 import logging
+import re
 import subprocess
 import sys
 import tempfile
@@ -418,6 +419,29 @@ def write_details(
     logger.info("Wrote %d parser detail files", count)
 
 
+def _release_key(entry: dict[str, object]) -> tuple[str, str]:
+    """Identify a command regardless of how its arguments are spelled."""
+    argument = r"\(\?P<\w+>(?:[^()]|\([^()]*\))*\)|<[^<>]*>"
+    return str(entry["os"]), re.sub(argument, "<>", str(entry["command"]))
+
+
+def add_release_versions(
+    catalogs: dict[str, list[dict[str, object]]], tags: list[str]
+) -> None:
+    """Set each entry's ``added_in`` to the oldest tag that has its command.
+
+    ``tags`` is newest first. Commands without a release have no ``added_in``.
+    """
+    added: dict[tuple[str, str], str] = {}
+    for tag in reversed(tags):
+        for entry in catalogs[tag]:
+            added.setdefault(_release_key(entry), tag)
+    for entries in catalogs.values():
+        for entry in entries:
+            if version := added.get(_release_key(entry)):
+                entry["added_in"] = version
+
+
 def write_versions(tags: list[str]) -> None:
     """Write the versions manifest."""
     versions = []
@@ -440,18 +464,22 @@ def main() -> None:
     tags = get_git_tags()
     logger.info("Found tags: %s", tags)
 
+    catalogs: dict[str, list[dict[str, object]]] = {}
+
     # Generate catalog + details for each tag
     for tag in tags:
         logger.info("Generating catalog for %s...", tag)
-        entries, details = generate_for_tag(tag)
-        write_catalog(entries, tag + ".json")
+        catalogs[tag], details = generate_for_tag(tag)
         write_details(details)
 
     # Generate catalog + details for main (current working tree)
     logger.info("Generating catalog for main...")
-    entries, details = generate_for_main()
-    write_catalog(entries, "main.json")
+    catalogs["main"], details = generate_for_main()
     write_details(details)
+
+    add_release_versions(catalogs, tags)
+    for name, entries in catalogs.items():
+        write_catalog(entries, name + ".json")
 
     # Write versions manifest
     write_versions(tags)

@@ -1,6 +1,6 @@
 # Parser Library
 
-Browse all parsers available in Muninn. Use the search box and filters to find parsers by command, OS, or feature tag. Click any row to view its schema and example output.
+Browse all parsers available in Muninn. Use the search box and filters to find parsers by command, OS, or feature tag. Click any row to view its schema and example output. "Added in" is the first Muninn release that can parse the command.
 
 <div id="parser-catalog">
   <div class="catalog-controls">
@@ -24,6 +24,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
         <th data-sort="os">Platform</th>
         <th data-sort="command">Command</th>
         <th data-sort="tags">Tags</th>
+        <th data-sort="added_in">Added in</th>
       </tr>
     </thead>
     <tbody id="catalog-body">
@@ -525,6 +526,10 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
     });
     tr.appendChild(tdTags);
 
+    var tdAdded = document.createElement("td");
+    tdAdded.textContent = p.added_in || "Unreleased";
+    tr.appendChild(tdAdded);
+
     return tr;
   }
 
@@ -546,7 +551,8 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
       if (sortCol === "os") { va = osLabel(va); vb = osLabel(vb); }
       if (Array.isArray(va)) va = va.join(", ");
       if (Array.isArray(vb)) vb = vb.join(", ");
-      var cmp = va.localeCompare(vb);
+      // "numeric" sorts v0.9.0 before v0.10.0.
+      var cmp = va.localeCompare(vb, undefined, { numeric: true });
       return sortDir === "asc" ? cmp : -cmp;
     });
 
