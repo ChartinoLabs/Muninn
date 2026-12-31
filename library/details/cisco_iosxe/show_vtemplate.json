@@ -4,27 +4,37 @@
   "schema": {
     "name": "ShowVtemplateResult",
     "fields": {
+      "subinterface_creation_enabled": {
+        "type": "bool",
+        "required": true,
+        "description": null
+      },
       "templates": {
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Virtual template number.",
+          "key_description": "Interface name.",
           "value": {
-            "name": "VtemplateEntry",
+            "name": "VirtualTemplate",
             "fields": {
-              "type": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "in_use": {
+              "active_interfaces": {
                 "type": "int",
                 "required": true,
                 "description": null
               },
-              "protect": {
+              "active_subinterfaces": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "subinterface_capable": {
                 "type": "bool",
-                "required": false,
+                "required": true,
+                "description": null
+              },
+              "interface_type": {
+                "type": "str",
+                "required": true,
                 "description": null
               }
             }
@@ -32,29 +42,328 @@
         },
         "required": true,
         "description": null
+      },
+      "usage_summary": {
+        "type": {
+          "name": "UsageSummary",
+          "fields": {
+            "current": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Virtual access interface type, such as `Serial`.",
+                "value": {
+                  "name": "CurrentUsage",
+                  "fields": {
+                    "in_use": {
+                      "type": {
+                        "name": "Usage",
+                        "fields": {
+                          "interfaces": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "subinterfaces": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "free": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Usage"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "total": {
+              "type": {
+                "type": "ref",
+                "name": "Usage"
+              },
+              "required": false,
+              "description": null
+            },
+            "cumulative_created": {
+              "type": {
+                "type": "ref",
+                "name": "Usage"
+              },
+              "required": false,
+              "description": null
+            },
+            "cumulative_freed": {
+              "type": {
+                "type": "ref",
+                "name": "Usage"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "base_virtual_access_interfaces": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_create_or_clone_requests": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cancelled_create_or_clone_requests": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cumulative_create_request_waiting_for_sso_resources": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_request_queue_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_free_pending": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_recycle_pending": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_ordered_recycle_pending": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "maximum_request_duration_msec": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "average_request_duration_msec": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_request_duration_msec": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "maximum_processing_duration_msec": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "average_processing_duration_msec": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_processing_duration_msec": {
+        "type": "int",
+        "required": false,
+        "description": null
       }
     }
   },
   "examples": [
     {
-      "name": "Basic show vtemplate output with multiple templates",
-      "input": "Router#show vtemplate\nVirtual-Template  Type        In Use  Protect\n1                 PPTP        0\n2                 L2TP        3       Yes\n3                 GRE         1\n",
+      "name": "One virtual template with a subinterface in use",
+      "input": "Virtual access subinterface creation is globally enabled\n\n         Active     Active    Subint  Interface\n       Interface Subinterface Capable Type\n       --------- ------------ ------- ---------\nVt1            0            1   Yes   Serial \n\nUsage Summary\n                              Interface   Subinterface\n                              ---------   ------------\nCurrent Serial  in use                2              1\nCurrent Serial  free                  0              1\nCurrent Ether   in use                0              0\nCurrent Ether   free                  0              0\nCurrent Tunnel  in use                0              0\nCurrent Tunnel  free                  0              0\nCurrent VPN  in use                0              0\nCurrent VPN  free                  0              0\nTotal                                 2              2\n\nCumulative created                    3             45\nCumulative freed                      0             44\n\nBase virtual access interfaces: 2\nTotal create or clone requests: 2\nCancelled create or clone requests: 0\nCumulative create request waiting for sso resources: 0\nCurrent request queue size: 0\nCurrent free pending: 0\nCurrent recycle pending: 0\nCurrent ordered recycle pending: 0\n\nMaximum request duration: 8 msec\nAverage request duration: 5 msec\nLast request duration: 8 msec\n\nMaximum processing duration: 8 msec\nAverage processing duration: 5 msec\nLast processing duration: 8 msec\n\n",
       "expected": {
+        "subinterface_creation_enabled": true,
         "templates": {
-          "1": {
-            "type": "PPTP",
-            "in_use": 0
-          },
-          "2": {
-            "type": "L2TP",
-            "in_use": 3,
-            "protect": true
-          },
-          "3": {
-            "type": "GRE",
-            "in_use": 1
+          "Virtual-Template1": {
+            "active_interfaces": 0,
+            "active_subinterfaces": 1,
+            "subinterface_capable": true,
+            "interface_type": "Serial"
           }
-        }
+        },
+        "usage_summary": {
+          "current": {
+            "Serial": {
+              "in_use": {
+                "interfaces": 2,
+                "subinterfaces": 1
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 1
+              }
+            },
+            "Ether": {
+              "in_use": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              }
+            },
+            "Tunnel": {
+              "in_use": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              }
+            },
+            "VPN": {
+              "in_use": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              }
+            }
+          },
+          "total": {
+            "interfaces": 2,
+            "subinterfaces": 2
+          },
+          "cumulative_created": {
+            "interfaces": 3,
+            "subinterfaces": 45
+          },
+          "cumulative_freed": {
+            "interfaces": 0,
+            "subinterfaces": 44
+          }
+        },
+        "base_virtual_access_interfaces": 2,
+        "total_create_or_clone_requests": 2,
+        "cancelled_create_or_clone_requests": 0,
+        "cumulative_create_request_waiting_for_sso_resources": 0,
+        "current_request_queue_size": 0,
+        "current_free_pending": 0,
+        "current_recycle_pending": 0,
+        "current_ordered_recycle_pending": 0,
+        "maximum_request_duration_msec": 8,
+        "average_request_duration_msec": 5,
+        "last_request_duration_msec": 8,
+        "maximum_processing_duration_msec": 8,
+        "average_processing_duration_msec": 5,
+        "last_processing_duration_msec": 8
+      }
+    },
+    {
+      "name": "Two virtual templates",
+      "input": "Virtual access subinterface creation is globally enabled\n\n         Active     Active    Subint  Interface\n       Interface Subinterface Capable Type\n       --------- ------------ ------- ---------\nVt1            0            1   Yes   Serial \nVt2            0            1   Yes   Serial \n\nUsage Summary\n                              Interface   Subinterface\n                              ---------   ------------\nCurrent Serial  in use                2              2\nCurrent Serial  free                  0              0\nCurrent Ether   in use                0              0\nCurrent Ether   free                  0              0\nCurrent Tunnel  in use                0              0\nCurrent Tunnel  free                  0              0\nCurrent VPN  in use                0              0\nCurrent VPN  free                  0              0\nTotal                                 2              2\n\nCumulative created                    4             29\nCumulative freed                      0             27\n\nBase virtual access interfaces: 2\nTotal create or clone requests: 4\nCancelled create or clone requests: 0\nCumulative create request waiting for sso resources: 0\nCurrent request queue size: 0\nCurrent free pending: 0\nCurrent recycle pending: 0\nCurrent ordered recycle pending: 0\n\nMaximum request duration: 887 msec\nAverage request duration: 235 msec\nLast request duration: 21 msec\n\nMaximum processing duration: 20 msec\nAverage processing duration: 10 msec\nLast processing duration: 7 msec\n\n",
+      "expected": {
+        "subinterface_creation_enabled": true,
+        "templates": {
+          "Virtual-Template1": {
+            "active_interfaces": 0,
+            "active_subinterfaces": 1,
+            "subinterface_capable": true,
+            "interface_type": "Serial"
+          },
+          "Virtual-Template2": {
+            "active_interfaces": 0,
+            "active_subinterfaces": 1,
+            "subinterface_capable": true,
+            "interface_type": "Serial"
+          }
+        },
+        "usage_summary": {
+          "current": {
+            "Serial": {
+              "in_use": {
+                "interfaces": 2,
+                "subinterfaces": 2
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              }
+            },
+            "Ether": {
+              "in_use": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              }
+            },
+            "Tunnel": {
+              "in_use": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              }
+            },
+            "VPN": {
+              "in_use": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              },
+              "free": {
+                "interfaces": 0,
+                "subinterfaces": 0
+              }
+            }
+          },
+          "total": {
+            "interfaces": 2,
+            "subinterfaces": 2
+          },
+          "cumulative_created": {
+            "interfaces": 4,
+            "subinterfaces": 29
+          },
+          "cumulative_freed": {
+            "interfaces": 0,
+            "subinterfaces": 27
+          }
+        },
+        "base_virtual_access_interfaces": 2,
+        "total_create_or_clone_requests": 4,
+        "cancelled_create_or_clone_requests": 0,
+        "cumulative_create_request_waiting_for_sso_resources": 0,
+        "current_request_queue_size": 0,
+        "current_free_pending": 0,
+        "current_recycle_pending": 0,
+        "current_ordered_recycle_pending": 0,
+        "maximum_request_duration_msec": 887,
+        "average_request_duration_msec": 235,
+        "last_request_duration_msec": 21,
+        "maximum_processing_duration_msec": 20,
+        "average_processing_duration_msec": 10,
+        "last_processing_duration_msec": 7
       }
     }
   ]
