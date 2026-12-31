@@ -119,6 +119,12 @@ REPLIES = [
         "Command not supported on this interface\n",
     ),
     (
+        "alcatel_aos",
+        "show port-security",
+        EmptyOutputError,
+        "No Port Security is configured in the system.\n\n",
+    ),
+    (
         "iosxe",
         "show logging onboard rp standby clilog detail",
         EmptyOutputError,

@@ -4,6 +4,7 @@ import pytest
 
 from muninn.os import (
     OS,
+    AlcatelAOS,
     ArubaAOSCX,
     ArubaOS,
     BrocadeNetIron,
@@ -32,6 +33,17 @@ from muninn.utils import canonical_interface_name
 
 class TestOperatingSystem:
     """Tests for OperatingSystem classes."""
+
+    def test_alcatel_aos(self) -> None:
+        """Resolve OmniSwitch aliases and preserve native port names."""
+        assert AlcatelAOS.name == "alcatel_aos"
+        assert resolve_os(AlcatelAOS) is OS.ALCATEL_AOS
+        for alias in ("alcatel_aos", "Alcatel-AOS", "OmniSwitch"):
+            assert resolve_os(alias) is OS.ALCATEL_AOS
+        for name in ("1/1", "1/1/1", "Vlan_1_things", "eth0"):
+            assert canonical_interface_name(name, os=OS.ALCATEL_AOS) == name
+        with pytest.raises(ValueError, match="Unknown OS alias"):
+            resolve_os("aos")
 
     def test_aruba_aoscx(self) -> None:
         """AOS-CX keeps native port names and leaves ArubaOS separate."""
@@ -304,6 +316,7 @@ class TestDisplayName:
             (OS.CISCO_IOSXE, "Cisco IOS-XE"),
             (OS.CISCO_IOSXR, "Cisco IOS-XR"),
             (OS.CISCO_IOS, "Cisco IOS"),
+            (OS.ALCATEL_AOS, "Alcatel-Lucent AOS"),
             (OS.ARISTA_EOS, "Arista EOS"),
             (OS.FORTINET_FORTIOS, "Fortinet FortiOS"),
             (OS.ARUBA_AOSCX, "Aruba AOS-CX"),

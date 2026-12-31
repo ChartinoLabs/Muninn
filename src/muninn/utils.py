@@ -102,6 +102,7 @@ _PREFIX_REWRITES = {
 # own naming conventions (e.g. lo0, eth0, ge-0/0/0) that must not be rewritten.
 _NETUTILS_PASSTHROUGH_OSES = frozenset(
     {
+        OS.ALCATEL_AOS,
         OS.FORTINET_FORTIOS,
         OS.ARUBA_AOSCX,
         OS.CHECKPOINT_GAIA,
