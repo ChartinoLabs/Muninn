@@ -13,9 +13,8 @@ from muninn.parsers.iosxe.show_license_status import (
     LicenseField,
     ReportingRequirement,
     RequirementName,
-    SerialNumber,
 )
-from muninn.parsers.iosxe.show_license_udi import Device
+from muninn.parsers.iosxe.show_license_udi import Device, Role, SerialNumber
 from muninn.parsers.iosxe.show_license_usage import EntitlementTag, License
 from muninn.registry import register
 from muninn.schema import SchemaDoc
@@ -27,7 +26,6 @@ if TYPE_CHECKING:
     )
 
 Handle = Annotated[str, SchemaDoc("License usage handle.")]
-Role = Annotated[str, SchemaDoc("Product role in the HA system.")]
 Job = Annotated[str, SchemaDoc("Scheduled job name.")]
 Operation = Annotated[str, SchemaDoc("Licensing communication operation.")]
 Parameter = Annotated[str, SchemaDoc("Agent parameter as printed.")]

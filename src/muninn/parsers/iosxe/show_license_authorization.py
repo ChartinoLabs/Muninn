@@ -8,7 +8,7 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._fields import system_lines
-from .show_license_all import Authorization, SerialNumber, parse_authorizations
+from .show_license_all import Authorizations, parse_authorizations
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_authorization import (
@@ -17,9 +17,9 @@ if TYPE_CHECKING:
 
 
 class ShowLicenseAuthorizationResult(TypedDict):
-    """Authorization status by serial number and purchase information."""
+    """Authorization status by serial number and role, and purchase information."""
 
-    authorizations: dict[SerialNumber, Authorization]
+    authorizations: Authorizations
     purchased_licenses: NotRequired[str]
 
 

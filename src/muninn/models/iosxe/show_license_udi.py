@@ -20,9 +20,8 @@ class DeviceModel(MuninnModel):
 
 
 class MemberModel(MuninnModel):
-    """Stack member keyed by serial."""
+    """Product identified by serial number and role."""
 
-    role: str
     pid: str
 
 
@@ -31,7 +30,13 @@ class ShowLicenseUdiModel(MuninnModel):
 
     device: DeviceModel
     ha_udi: (
-        dict[Annotated[str, SchemaDoc(text="Product serial number.")], MemberModel]
+        dict[
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                MemberModel,
+            ],
+        ]
         | None
     ) = None
 
