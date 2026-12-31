@@ -1,0 +1,138 @@
+{
+  "os": "alcatel_aos",
+  "command": "show chassis",
+  "schema": {
+    "name": "ShowChassisResult",
+    "fields": {
+      "chassis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis number.",
+          "value": {
+            "name": "Chassis",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "model_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "module_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hardware_revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "manufacture_date": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "admin_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "number_of_resets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two chassis with a reset count on the first chassis",
+      "input": "Chassis 1\n  Model Name:                    OS6350-P24,\n  Description:                   Chassis,\n  Part Number:                   000000-00,\n  Hardware Revision:             01,\n  Serial Number:                 AAA000000000,\n  Manufacture Date:              JAN  1 2000,\n  Admin Status:                  POWER ON,\n  Operational Status:            UP,\n  Number Of Resets:              1\n  MAC Address:                   00:00:00:00:00:00,\n\nChassis 2\n  Model Name:                    OS6350-P24,\n  Description:                   6350 24 PORT COPPER GE POE ,\n  Part Number:                   000000-00,\n  Hardware Revision:             01,\n  Serial Number:                 AAA000000000,\n  Manufacture Date:              JAN  1 2000,\n  Admin Status:                  POWER ON,\n  Operational Status:            UP,\n  MAC Address:                   00:00:00:00:00:00,\n\n",
+      "expected": {
+        "chassis": {
+          "1": {
+            "model_name": "OS6350-P24",
+            "description": "Chassis",
+            "part_number": "000000-00",
+            "hardware_revision": "01",
+            "serial_number": "AAA000000000",
+            "manufacture_date": "JAN  1 2000",
+            "admin_status": "POWER ON",
+            "operational_status": "UP",
+            "number_of_resets": 1,
+            "mac_address": "00:00:00:00:00:00"
+          },
+          "2": {
+            "model_name": "OS6350-P24",
+            "description": "6350 24 PORT COPPER GE POE",
+            "part_number": "000000-00",
+            "hardware_revision": "01",
+            "serial_number": "AAA000000000",
+            "manufacture_date": "JAN  1 2000",
+            "admin_status": "POWER ON",
+            "operational_status": "UP",
+            "mac_address": "00:00:00:00:00:00"
+          }
+        }
+      }
+    },
+    {
+      "name": "Local chassis with master role and module type",
+      "input": "Local Chassis ID 1 (Master)\n  Model Name:                    OS6360-PH24,\n  Module Type:                   0xa0a0000,\n  Description:                   Chassis,\n  Part Number:                   000000-00,\n  Hardware Revision:             01,\n  Serial Number:                 AAA000000000,\n  Manufacture Date:              Jan  1 2000,\n  Admin Status:                  POWER ON,\n  Operational Status:            UP,\n  Number Of Resets:              1,\n  MAC Address:                   00:00:00:00:00:00\n",
+      "expected": {
+        "chassis": {
+          "1": {
+            "model_name": "OS6360-PH24",
+            "module_type": "0xa0a0000",
+            "description": "Chassis",
+            "part_number": "000000-00",
+            "hardware_revision": "01",
+            "serial_number": "AAA000000000",
+            "manufacture_date": "Jan  1 2000",
+            "admin_status": "POWER ON",
+            "operational_status": "UP",
+            "number_of_resets": 1,
+            "mac_address": "00:00:00:00:00:00",
+            "role": "Master"
+          }
+        }
+      }
+    }
+  ]
+}

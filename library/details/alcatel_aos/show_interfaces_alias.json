@@ -1,0 +1,79 @@
+{
+  "os": "alcatel_aos",
+  "command": "show interfaces alias",
+  "schema": {
+    "name": "ShowInterfacesAliasResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "PortAlias",
+            "fields": {
+              "admin_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wtr_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "wts_milliseconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "alias": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Quoted aliases on active and inactive ports",
+      "input": " Chas/\n Slot/     Admin     Link        WTR      WTS       Alias\n Port      Status   Status      (sec)    (msec)\n--------+----------+---------+----------+----------+-----------------------\n 1/1/1     enable     up      0          0          \"This is an example\"\n 2/1/10    enable     down    0          0          \"This_is_an_example\"\n 2/1/11    enable     down    0          0          \"This\"\n",
+      "expected": {
+        "interfaces": {
+          "1/1/1": {
+            "admin_status": "enable",
+            "link_status": "up",
+            "wtr_seconds": 0,
+            "wts_milliseconds": 0,
+            "alias": "This is an example"
+          },
+          "2/1/10": {
+            "admin_status": "enable",
+            "link_status": "down",
+            "wtr_seconds": 0,
+            "wts_milliseconds": 0,
+            "alias": "This_is_an_example"
+          },
+          "2/1/11": {
+            "admin_status": "enable",
+            "link_status": "down",
+            "wtr_seconds": 0,
+            "wts_milliseconds": 0,
+            "alias": "This"
+          }
+        }
+      }
+    }
+  ]
+}

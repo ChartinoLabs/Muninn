@@ -1,0 +1,344 @@
+{
+  "os": "alcatel_aos",
+  "command": "show lldp remote-system",
+  "schema": {
+    "name": "ShowLldpRemoteSystemResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Advertised LLDP chassis ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "agent_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "remote_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "chassis_subtype": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_subtype": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_description": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "system_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "system_description": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "capabilities_supported": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "capabilities_enabled": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "management_ip_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med_device_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med_capabilities": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med_extension_tlvs_present": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med_power_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med_power_source": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med_power_priority": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med_power_value_watts": {
+                    "type": "float",
+                    "required": false,
+                    "description": null
+                  },
+                  "remote_port_mac_phy_autoneg": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "mau_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "remote_port_default_vlan": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "vlan_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "vlan_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "protocol_vlan_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "protocol_vlan_flags": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LLDP-MED power, VLAN details, and a multiline description",
+      "input": "Remote LLDP Agents on Local Slot/Port 1/1:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port bb:bb:bb:bb:bb:bb:\n      Remote ID                   = 1,\n      Chassis Subtype             = 1 (MAC Address),\n      Port Subtype                = 1 (MAC address),\n      Port Description            = Alcatel-Lucent Enterprise OAW-AP1201H eth0-4094,\n      System Name                 = AP,\n      System Description          = Alcatel-Lucent Enterprise OAW-AP1201H 1.0.0.10,\n      Capabilities Supported      = Bridge WLAN AP Router Station Only,\n      Capabilities Enabled        = Bridge WLAN AP Router,\n      Management IP Address       = 1.1.1.1,\n      MED Device Type             = Network Connectivity,\n      MED Capabilities            = Capabilities | Power via MDI-PD(33),\n      MED Extension TLVs Present  = Network Policy| Inventory,\n      MED Power Type              = PD Device,\n      MED Power Source            = PSE and Local,\n      MED Power Priority          = Low,\n      MED Power Value             = 25.4 W\n\nRemote LLDP Agents on Local Slot/Port 1/2:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port bb:bb:bb:bb:bb:bb:\n      Remote ID                   = 1,\n      Chassis Subtype             = 1 (MAC Address),\n      Port Subtype                = 1 (MAC address),\n      Port Description            = Alcatel-Lucent Enterprise OAW-AP1321 eth1,\n      System Name                 = AP,\n      System Description          = Alcatel-Lucent Enterprise OAW-AP1321 1.0.0.10,\n      Capabilities Supported      = Bridge WLAN AP Router Station Only,\n      Capabilities Enabled        = Bridge WLAN AP Router,\n      Management IP Address       = 1.1.1.1,\n      MED Device Type             = Network Connectivity,\n      MED Capabilities            = Capabilities | Power via MDI-PD(33),\n      MED Extension TLVs Present  = Network Policy| Inventory,\n      MED Power Type              = PD Device,\n      MED Power Source            = PSE and Local,\n      MED Power Priority          = Low,\n      MED Power Value             = 25.4 W,\n      Remote port MAC/PHY AutoNeg = Supported Enabled Capability 0x8336,\n      Mau Type                    = 1000BaseTFD - Four-pair Category 5 UTP full duplex mode\n\nRemote LLDP Agents on Local Slot/Port 1/3:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port bb:bb:bb:bb:bb:bb:\n      Remote ID                   = 1,\n      Chassis Subtype             = 1 (MAC Address),\n      Port Subtype                = 1 (MAC address),\n      Port Description            = Alcatel-Lucent Enterprise OAW-AP1361 eth0,\n      System Name                 = AP,\n      System Description          = Alcatel-Lucent Enterprise OAW-AP1361 1.0.0.10,\n      Capabilities Supported      = Bridge WLAN AP Router Station Only,\n      Capabilities Enabled        = Bridge WLAN AP Router,\n      Management IP Address       = 1.1.1.1,\n      MED Device Type             = Network Connectivity,\n      MED Capabilities            = Capabilities | Power via MDI-PD(33),\n      MED Extension TLVs Present  = Network Policy| Inventory,\n      Remote port MAC/PHY AutoNeg = Supported Enabled Capability 0x8337,\n      Mau Type                    = 1000BaseTFD - Four-pair Category 5 UTP full duplex mode\n\nRemote LLDP Agents on Local Slot/Port 1/4:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port 1001:\n      Remote ID                   = 123,\n      Chassis Subtype             = 1 (MAC Address),\n      Port Subtype                = 1 (Locally assigned),\n      Port Description            = Alcatel-Lucent OS6860 GNI 1/1/1,\n      System Name                 = SW,\n      System Description          = (null),\n      Capabilities Supported      = Bridge Router,\n      Capabilities Enabled        = Bridge Router,\n      Management IP Address       = 1.1.1.1\n\nRemote LLDP Agents on Local Slot/Port 1/24:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port GigabitEthernet0/0/47:\n      Remote ID                   = 223,\n      Chassis Subtype             = 4 (MAC Address),\n      Port Subtype                = 5 (Interface name),\n      Port Description            = UPLINK,\n      System Name                 = super_mega_switch,\n      System Description          = S5700-52P-PWR-LI-AC\nHuawei Versatile Routing Platform Software\nVRP (R) software, Version 1.110 (S5700 A000A000A00AAA000)\nCopyright (C) 2000-2001 HUAWEI TECH Co., Ltd.,\n      Capabilities Supported      = Bridge Router,\n      Capabilities Enabled        = Bridge Router,\n      Management IP Address       = 1.1.1.1\n      Remote port default vlan    = 2000,\n      Vlan ID                     = 1,\n      Vlan Name                   = VLAN 0001,\n      Protocol vlan Id            = 0 (Flags = 0),\n      Remote port MAC/PHY AutoNeg = Supported Enabled Capability 0xa03e,\n      Mau Type                    = 1000BaseTFD - Four-pair Category 5 UTP full duplex mode\n",
+      "expected": {
+        "neighbors": {
+          "1/1": {
+            "aa:aa:aa:aa:aa:aa": {
+              "bb:bb:bb:bb:bb:bb": {
+                "remote_id": "1",
+                "chassis_subtype": "1 (MAC Address)",
+                "port_subtype": "1 (MAC address)",
+                "port_description": "Alcatel-Lucent Enterprise OAW-AP1201H eth0-4094",
+                "system_name": "AP",
+                "system_description": "Alcatel-Lucent Enterprise OAW-AP1201H 1.0.0.10",
+                "capabilities_supported": "Bridge WLAN AP Router Station Only",
+                "capabilities_enabled": "Bridge WLAN AP Router",
+                "management_ip_address": "1.1.1.1",
+                "med_device_type": "Network Connectivity",
+                "med_capabilities": "Capabilities | Power via MDI-PD(33)",
+                "med_extension_tlvs_present": "Network Policy| Inventory",
+                "med_power_type": "PD Device",
+                "med_power_source": "PSE and Local",
+                "med_power_priority": "Low",
+                "med_power_value_watts": 25.4
+              }
+            }
+          },
+          "1/2": {
+            "aa:aa:aa:aa:aa:aa": {
+              "bb:bb:bb:bb:bb:bb": {
+                "remote_id": "1",
+                "chassis_subtype": "1 (MAC Address)",
+                "port_subtype": "1 (MAC address)",
+                "port_description": "Alcatel-Lucent Enterprise OAW-AP1321 eth1",
+                "system_name": "AP",
+                "system_description": "Alcatel-Lucent Enterprise OAW-AP1321 1.0.0.10",
+                "capabilities_supported": "Bridge WLAN AP Router Station Only",
+                "capabilities_enabled": "Bridge WLAN AP Router",
+                "management_ip_address": "1.1.1.1",
+                "med_device_type": "Network Connectivity",
+                "med_capabilities": "Capabilities | Power via MDI-PD(33)",
+                "med_extension_tlvs_present": "Network Policy| Inventory",
+                "med_power_type": "PD Device",
+                "med_power_source": "PSE and Local",
+                "med_power_priority": "Low",
+                "med_power_value_watts": 25.4,
+                "remote_port_mac_phy_autoneg": "Supported Enabled Capability 0x8336",
+                "mau_type": "1000BaseTFD - Four-pair Category 5 UTP full duplex mode"
+              }
+            }
+          },
+          "1/3": {
+            "aa:aa:aa:aa:aa:aa": {
+              "bb:bb:bb:bb:bb:bb": {
+                "remote_id": "1",
+                "chassis_subtype": "1 (MAC Address)",
+                "port_subtype": "1 (MAC address)",
+                "port_description": "Alcatel-Lucent Enterprise OAW-AP1361 eth0",
+                "system_name": "AP",
+                "system_description": "Alcatel-Lucent Enterprise OAW-AP1361 1.0.0.10",
+                "capabilities_supported": "Bridge WLAN AP Router Station Only",
+                "capabilities_enabled": "Bridge WLAN AP Router",
+                "management_ip_address": "1.1.1.1",
+                "med_device_type": "Network Connectivity",
+                "med_capabilities": "Capabilities | Power via MDI-PD(33)",
+                "med_extension_tlvs_present": "Network Policy| Inventory",
+                "remote_port_mac_phy_autoneg": "Supported Enabled Capability 0x8337",
+                "mau_type": "1000BaseTFD - Four-pair Category 5 UTP full duplex mode"
+              }
+            }
+          },
+          "1/4": {
+            "aa:aa:aa:aa:aa:aa": {
+              "1001": {
+                "remote_id": "123",
+                "chassis_subtype": "1 (MAC Address)",
+                "port_subtype": "1 (Locally assigned)",
+                "port_description": "Alcatel-Lucent OS6860 GNI 1/1/1",
+                "system_name": "SW",
+                "capabilities_supported": "Bridge Router",
+                "capabilities_enabled": "Bridge Router",
+                "management_ip_address": "1.1.1.1"
+              }
+            }
+          },
+          "1/24": {
+            "aa:aa:aa:aa:aa:aa": {
+              "GigabitEthernet0/0/47": {
+                "remote_id": "223",
+                "chassis_subtype": "4 (MAC Address)",
+                "port_subtype": "5 (Interface name)",
+                "port_description": "UPLINK",
+                "system_name": "super_mega_switch",
+                "system_description": "S5700-52P-PWR-LI-AC\nHuawei Versatile Routing Platform Software\nVRP (R) software, Version 1.110 (S5700 A000A000A00AAA000)\nCopyright (C) 2000-2001 HUAWEI TECH Co., Ltd.",
+                "capabilities_supported": "Bridge Router",
+                "capabilities_enabled": "Bridge Router",
+                "management_ip_address": "1.1.1.1",
+                "remote_port_default_vlan": 2000,
+                "vlan_id": 1,
+                "vlan_name": "VLAN 0001",
+                "protocol_vlan_id": 0,
+                "remote_port_mac_phy_autoneg": "Supported Enabled Capability 0xa03e",
+                "mau_type": "1000BaseTFD - Four-pair Category 5 UTP full duplex mode",
+                "protocol_vlan_flags": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Several nearest-bridge neighbors on one port",
+      "input": "Remote LLDP nearest-bridge Agents on Local Port 1/1/1:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port 1025:\n      Remote ID                   = 1,\n      Chassis Subtype             = 2 (MAC Address),\n      Port Subtype                = 3 (Locally assigned),\n      Port Description            = Alcatel-Lucent Enterprise 1/1,\n      System Name                 = SW,\n      System Description          = (null),\n      Capabilities Supported      = none supported,\n      Capabilities Enabled        = none enabled,\n      Management IP Address       = 1.1.1.1,\n      Remote port default vlan    = 1\n\nRemote LLDP nearest-bridge Agents on Local Port 1/1/2:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port 1025:\n      Remote ID                   = 1,\n      Chassis Subtype             = 2 (MAC Address),\n      Port Subtype                = 3 (Locally assigned),\n      Port Description            = Alcatel-Lucent OS6360 GNI 1/1/1,\n      System Name                 = SW,\n      System Description          = (null),\n      Capabilities Supported      = Bridge Router,\n      Capabilities Enabled        = Bridge Router,\n      Management IP Address       = 1.1.1.1\n\nRemote LLDP nearest-bridge Agents on Local Port 1/1/3:\n\n    Chassis aa:aa:aa:aa:aa:aa, Port Vlan_1_things:\n      Remote ID                   = 1,\n      Chassis Subtype             = 2 (MAC Address),\n      Port Subtype                = 3 (Interface name),\n      Port Description            = (null),\n      System Name                 = SomeSystem_that_has_FW,\n      System Description          = Mikrotik RouterOS 1.1 (stable) Jan/1/2000 01:01:01 RB1100AHx4,\n      Capabilities Supported      = Bridge Router,\n      Capabilities Enabled        = Router,\n      Management IP Address       = 1.1.1.1\n\n\n    Chassis bb:bb:bb:bb:bb:bb, Port Vlan_2_more_things:\n      Remote ID                   = 1,\n      Chassis Subtype             = 2 (MAC Address),\n      Port Subtype                = 3 (Interface name),\n      Port Description            = (null),\n      System Name                 = SomeSystem_that_has_FW,\n      System Description          = Mikrotik RouterOS 1.1 (stable) Jan/1/2000 01:01:01 RB1100AHx4,\n      Capabilities Supported      = Bridge Router,\n      Capabilities Enabled        = Router,\n      Management IP Address       = 1.1.1.1\n\n\n    Chassis cc:cc:cc:cc:cc:cc, Port sfp-sfpplus1:\n      Remote ID                   = 1,\n      Chassis Subtype             = 2 (MAC Address),\n      Port Subtype                = 3 (Interface name),\n      Port Description            = (null),\n      System Name                 = SomeSystem_that_has_FW,\n      System Description          = Mikrotik RouterOS 1.1 (stable) Jan/1/2000 01:01:01 RB1100AHx4,\n      Capabilities Supported      = Bridge Router,\n      Capabilities Enabled        = Router\n",
+      "expected": {
+        "neighbors": {
+          "1/1/1": {
+            "aa:aa:aa:aa:aa:aa": {
+              "1025": {
+                "remote_id": "1",
+                "chassis_subtype": "2 (MAC Address)",
+                "port_subtype": "3 (Locally assigned)",
+                "port_description": "Alcatel-Lucent Enterprise 1/1",
+                "system_name": "SW",
+                "capabilities_supported": "none supported",
+                "capabilities_enabled": "none enabled",
+                "management_ip_address": "1.1.1.1",
+                "remote_port_default_vlan": 1,
+                "agent_type": "nearest-bridge"
+              }
+            }
+          },
+          "1/1/2": {
+            "aa:aa:aa:aa:aa:aa": {
+              "1025": {
+                "remote_id": "1",
+                "chassis_subtype": "2 (MAC Address)",
+                "port_subtype": "3 (Locally assigned)",
+                "port_description": "Alcatel-Lucent OS6360 GNI 1/1/1",
+                "system_name": "SW",
+                "capabilities_supported": "Bridge Router",
+                "capabilities_enabled": "Bridge Router",
+                "management_ip_address": "1.1.1.1",
+                "agent_type": "nearest-bridge"
+              }
+            }
+          },
+          "1/1/3": {
+            "aa:aa:aa:aa:aa:aa": {
+              "Vlan_1_things": {
+                "remote_id": "1",
+                "chassis_subtype": "2 (MAC Address)",
+                "port_subtype": "3 (Interface name)",
+                "system_name": "SomeSystem_that_has_FW",
+                "system_description": "Mikrotik RouterOS 1.1 (stable) Jan/1/2000 01:01:01 RB1100AHx4",
+                "capabilities_supported": "Bridge Router",
+                "capabilities_enabled": "Router",
+                "management_ip_address": "1.1.1.1",
+                "agent_type": "nearest-bridge"
+              }
+            },
+            "bb:bb:bb:bb:bb:bb": {
+              "Vlan_2_more_things": {
+                "remote_id": "1",
+                "chassis_subtype": "2 (MAC Address)",
+                "port_subtype": "3 (Interface name)",
+                "system_name": "SomeSystem_that_has_FW",
+                "system_description": "Mikrotik RouterOS 1.1 (stable) Jan/1/2000 01:01:01 RB1100AHx4",
+                "capabilities_supported": "Bridge Router",
+                "capabilities_enabled": "Router",
+                "management_ip_address": "1.1.1.1",
+                "agent_type": "nearest-bridge"
+              }
+            },
+            "cc:cc:cc:cc:cc:cc": {
+              "sfp-sfpplus1": {
+                "remote_id": "1",
+                "chassis_subtype": "2 (MAC Address)",
+                "port_subtype": "3 (Interface name)",
+                "system_name": "SomeSystem_that_has_FW",
+                "system_description": "Mikrotik RouterOS 1.1 (stable) Jan/1/2000 01:01:01 RB1100AHx4",
+                "capabilities_supported": "Bridge Router",
+                "capabilities_enabled": "Router",
+                "agent_type": "nearest-bridge"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

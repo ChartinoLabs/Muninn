@@ -1,0 +1,195 @@
+{
+  "os": "alcatel_aos",
+  "command": "show mac-address-table",
+  "schema": {
+    "name": "ShowMacAddressTableResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN or service ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address in the forwarding table.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "MacEntry",
+                "fields": {
+                  "domain": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "protocol": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "operation": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "flag": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_valid_mac_addresses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN table with invalid addresses and a protocol column",
+      "input": "Legend: Mac Address: * = address not valid\n\n   Vlan      Mac Address          Type       Protocol    Operation    Interface \n  ------+-------------------+--------------+-----------+------------+-----------\n   * 1    aa:aa:aa:aa:aa:aa      permanent         ---      bridging      1/1  \n     2    bb:bb:bb:bb:bb:bb        learned         ---      bridging      1/1  \n     3    cc:cc:cc:cc:cc:cc        learned         ---      bridging      1/1  \n     4    dd:dd:dd:dd:dd:dd        learned         ---      bridging      1/1\n * 999    ee:ee:ee:ee:ee:ee      permanent           0      bridging      1/11\n\nTotal number of Valid MAC addresses above = 4\n",
+      "expected": {
+        "entries": {
+          "1": {
+            "aa:aa:aa:aa:aa:aa": {
+              "1/1": {
+                "type": "permanent",
+                "operation": "bridging",
+                "flag": "address not valid"
+              }
+            }
+          },
+          "2": {
+            "bb:bb:bb:bb:bb:bb": {
+              "1/1": {
+                "type": "learned",
+                "operation": "bridging"
+              }
+            }
+          },
+          "3": {
+            "cc:cc:cc:cc:cc:cc": {
+              "1/1": {
+                "type": "learned",
+                "operation": "bridging"
+              }
+            }
+          },
+          "4": {
+            "dd:dd:dd:dd:dd:dd": {
+              "1/1": {
+                "type": "learned",
+                "operation": "bridging"
+              }
+            }
+          },
+          "999": {
+            "ee:ee:ee:ee:ee:ee": {
+              "1/11": {
+                "type": "permanent",
+                "protocol": "0",
+                "operation": "bridging",
+                "flag": "address not valid"
+              }
+            }
+          }
+        },
+        "total_valid_mac_addresses": 4
+      }
+    },
+    {
+      "name": "Domain table with ISId and vnId heading",
+      "input": "Legend: Mac Address: * = address not valid,\n\n        Mac Address: & = duplicate static address,\n\n   Domain    Vlan/SrvcId[ISId/vnId]     Mac Address           Type          Operation          Interface\n------------+----------------------+-------------------+------------------+-------------+-------------------------\n      VLAN                        1   aa:aa:aa:aa:aa:aa            dynamic     bridging                     1/1/1 \n      VLAN                        1   bb:bb:bb:bb:bb:bb            dynamic     bridging                     1/1/1 \n      VLAN                        1   cc:cc:cc:cc:cc:cc            dynamic     bridging                    1/1/10 \n      VLAN                        1   dd:dd:dd:dd:dd:dd            dynamic     bridging                     1/1/1 \n\n Total number of Valid MAC addresses above = 4\n",
+      "expected": {
+        "entries": {
+          "1": {
+            "aa:aa:aa:aa:aa:aa": {
+              "1/1/1": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            },
+            "bb:bb:bb:bb:bb:bb": {
+              "1/1/1": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            },
+            "cc:cc:cc:cc:cc:cc": {
+              "1/1/10": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            },
+            "dd:dd:dd:dd:dd:dd": {
+              "1/1/1": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            }
+          }
+        },
+        "total_valid_mac_addresses": 4
+      }
+    },
+    {
+      "name": "Service ID legend and colon ID heading",
+      "input": "Legend: Mac Address: * = address not valid,\n        Mac Address: & = duplicate static address,\n        ID = ISID/Vnid/vplsid\n\n    Domain    Vlan/SrvcId[:ID]           Mac Address           Type          Operation          Interface\n------------+----------------------+-------------------+------------------+-------------+-------------------------\n      VLAN                        1   aa:aa:aa:aa:aa:aa            dynamic     bridging                     1/1/1 \n      VLAN                        1   bb:bb:bb:bb:bb:bb            dynamic     bridging                     1/1/1 \n      VLAN                        1   cc:cc:cc:cc:cc:cc            dynamic     bridging                    1/1/10 \n      VLAN                        1   dd:dd:dd:dd:dd:dd            dynamic     bridging                     1/1/1 \n\n Total number of Valid MAC addresses above = 4\n",
+      "expected": {
+        "entries": {
+          "1": {
+            "aa:aa:aa:aa:aa:aa": {
+              "1/1/1": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            },
+            "bb:bb:bb:bb:bb:bb": {
+              "1/1/1": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            },
+            "cc:cc:cc:cc:cc:cc": {
+              "1/1/10": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            },
+            "dd:dd:dd:dd:dd:dd": {
+              "1/1/1": {
+                "domain": "VLAN",
+                "type": "dynamic",
+                "operation": "bridging"
+              }
+            }
+          }
+        },
+        "total_valid_mac_addresses": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "os": "alcatel_aos",
+  "command": "show vlan",
+  "schema": {
+    "name": "ShowVlanResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "Vlan",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "admin": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "oper": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stree_1x1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stree_flat": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auth": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mble_tag": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "src_lrn": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Spanning tree columns and VLAN names containing spaces",
+      "input": "                              stree                 mble   src        \n vlan  type  admin   oper   1x1   flat   auth   ip   tag   lrn   name\n-----+-----+------+------+------+------+----+-----+-----+------+----------\n   1    std   on     on     on    on     off   off   off     on   VLAN 1                          \n  10    std   on    off     on    on     off   off   off     on   name with spaces                \n 100    std   on     on     on    on     off    on   off     on   name-with-dashes                  \n1000   gvrp   on     on     on    on     off    on   off     on   namewithoutnothing                  \n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "type": "std",
+            "admin": "on",
+            "oper": "on",
+            "stree_1x1": "on",
+            "stree_flat": "on",
+            "auth": "off",
+            "ip": "off",
+            "mble_tag": "off",
+            "src_lrn": "on",
+            "name": "VLAN 1"
+          },
+          "10": {
+            "type": "std",
+            "admin": "on",
+            "oper": "off",
+            "stree_1x1": "on",
+            "stree_flat": "on",
+            "auth": "off",
+            "ip": "off",
+            "mble_tag": "off",
+            "src_lrn": "on",
+            "name": "name with spaces"
+          },
+          "100": {
+            "type": "std",
+            "admin": "on",
+            "oper": "on",
+            "stree_1x1": "on",
+            "stree_flat": "on",
+            "auth": "off",
+            "ip": "on",
+            "mble_tag": "off",
+            "src_lrn": "on",
+            "name": "name-with-dashes"
+          },
+          "1000": {
+            "type": "gvrp",
+            "admin": "on",
+            "oper": "on",
+            "stree_1x1": "on",
+            "stree_flat": "on",
+            "auth": "off",
+            "ip": "on",
+            "mble_tag": "off",
+            "src_lrn": "on",
+            "name": "namewithoutnothing"
+          }
+        }
+      }
+    },
+    {
+      "name": "VLANs with MTU and IP status",
+      "input": " vlan    type   admin   oper    ip    mtu          name\n------+-------+-------+------+------+------+------------------\n1      std       Dis     Dis   Dis    1500    Vlan_1\n4094   vcm       Ena     Dis   Dis    1500    VCM IPC\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "type": "std",
+            "admin": "Dis",
+            "oper": "Dis",
+            "ip": "Dis",
+            "mtu": 1500,
+            "name": "Vlan_1"
+          },
+          "4094": {
+            "type": "vcm",
+            "admin": "Ena",
+            "oper": "Dis",
+            "ip": "Dis",
+            "mtu": 1500,
+            "name": "VCM IPC"
+          }
+        }
+      }
+    }
+  ]
+}

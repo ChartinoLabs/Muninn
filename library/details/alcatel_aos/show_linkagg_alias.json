@@ -1,0 +1,95 @@
+{
+  "os": "alcatel_aos",
+  "command": "show linkagg alias",
+  "schema": {
+    "name": "ShowLinkaggAliasResult",
+    "fields": {
+      "aggregates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Link aggregate number.",
+          "value": {
+            "name": "Aggregate",
+            "fields": {
+              "aggregate": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "admin_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "oper_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "attached_ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "selected_ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic aggregates with multiword names and port counts",
+      "input": "\n                         Admin        Oper     Att/Sel  \nNumber  Aggregate  Size  state        state      Ports      Name \n-------+----------+----+------------+-------+---------+--------------\n   2     Dynamic      2    ENABLED    UP      2  2     LINK_LACP_CORE\n  31     Dynamic      8    ENABLED    DOWN    0  0     Created by Auto-Fabric on Mon Oct 6 00:00:00 2000\n  32     Dynamic      8    ENABLED    DOWN    0  0     Created by Auto-Fabric on Mon Oct 01 00:00:00 2000\n",
+      "expected": {
+        "aggregates": {
+          "2": {
+            "aggregate": "Dynamic",
+            "size": 2,
+            "admin_state": "ENABLED",
+            "oper_state": "UP",
+            "attached_ports": 2,
+            "selected_ports": 2,
+            "name": "LINK_LACP_CORE"
+          },
+          "31": {
+            "aggregate": "Dynamic",
+            "size": 8,
+            "admin_state": "ENABLED",
+            "oper_state": "DOWN",
+            "attached_ports": 0,
+            "selected_ports": 0,
+            "name": "Created by Auto-Fabric on Mon Oct 6 00:00:00 2000"
+          },
+          "32": {
+            "aggregate": "Dynamic",
+            "size": 8,
+            "admin_state": "ENABLED",
+            "oper_state": "DOWN",
+            "attached_ports": 0,
+            "selected_ports": 0,
+            "name": "Created by Auto-Fabric on Mon Oct 01 00:00:00 2000"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "os": "alcatel_aos",
+  "command": "show interfaces port",
+  "schema": {
+    "name": "ShowInterfacesPortResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "PortStatus",
+            "fields": {
+              "admin_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wtr_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "wts_milliseconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "alias": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "violations": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "recovery_time": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "recovery_max": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "permanent_shutdown": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "wait_to_restore": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Permanent shutdown and wait-to-restore markers",
+      "input": "Legends: WTR - Wait To Restore\n         #   - WTR Timer is Running & Port is in wait-to-restore state\n         *   - Permanent Shutdown\n\nSlot/    Admin     Link    Violations  Recovery   Recovery      WTR            Alias\nPort     Status   Status                 Time       Max        (sec)\n------+----------+---------+----------+----------+----------+----------+-----------------------------------------\n *1/1    enable      up        none           300         10          0 \"Hello\"\n  1/2    enable      down      none           300         10          0 \"\"\n  1/11   enable      down      none           300         10       # 10 \"\"\n  1/17   disable     down      none           300         10          0 \"\"\n  1/23   disable     down      none           300         10          0 \"\"\n  1/25   enable      up        none           300         10          0 \"\"\n  1/26   enable      down      none           300         10          0 \"\"\n  1/28   enable      down      none             0          0          0 \"\"\n",
+      "expected": {
+        "interfaces": {
+          "1/1": {
+            "admin_status": "enable",
+            "link_status": "up",
+            "recovery_time": 300,
+            "recovery_max": 10,
+            "wtr_seconds": 0,
+            "alias": "Hello",
+            "permanent_shutdown": true
+          },
+          "1/2": {
+            "admin_status": "enable",
+            "link_status": "down",
+            "recovery_time": 300,
+            "recovery_max": 10,
+            "wtr_seconds": 0
+          },
+          "1/11": {
+            "admin_status": "enable",
+            "link_status": "down",
+            "recovery_time": 300,
+            "recovery_max": 10,
+            "wtr_seconds": 10,
+            "wait_to_restore": true
+          },
+          "1/17": {
+            "admin_status": "disable",
+            "link_status": "down",
+            "recovery_time": 300,
+            "recovery_max": 10,
+            "wtr_seconds": 0
+          },
+          "1/23": {
+            "admin_status": "disable",
+            "link_status": "down",
+            "recovery_time": 300,
+            "recovery_max": 10,
+            "wtr_seconds": 0
+          },
+          "1/25": {
+            "admin_status": "enable",
+            "link_status": "up",
+            "recovery_time": 300,
+            "recovery_max": 10,
+            "wtr_seconds": 0
+          },
+          "1/26": {
+            "admin_status": "enable",
+            "link_status": "down",
+            "recovery_time": 300,
+            "recovery_max": 10,
+            "wtr_seconds": 0
+          },
+          "1/28": {
+            "admin_status": "enable",
+            "link_status": "down",
+            "recovery_time": 0,
+            "recovery_max": 0,
+            "wtr_seconds": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Chassis ports with WTR and WTS timers and an empty alias",
+      "input": " Chas/\n Slot/     Admin     Link        WTR      WTS       Alias\n Port      Status   Status      (sec)    (msec)\n--------+----------+---------+----------+----------+-----------------------\n 1/1/1     enable     up      0          0          \"This is a test\"\n 1/1/2     enable     up      0          0          \"This_is_a_test\"\n 1/1/3     enable     up      0          0          \"This\"\n 1/1/4     enable     up      0          0          \"\"\n",
+      "expected": {
+        "interfaces": {
+          "1/1/1": {
+            "admin_status": "enable",
+            "link_status": "up",
+            "wtr_seconds": 0,
+            "wts_milliseconds": 0,
+            "alias": "This is a test"
+          },
+          "1/1/2": {
+            "admin_status": "enable",
+            "link_status": "up",
+            "wtr_seconds": 0,
+            "wts_milliseconds": 0,
+            "alias": "This_is_a_test"
+          },
+          "1/1/3": {
+            "admin_status": "enable",
+            "link_status": "up",
+            "wtr_seconds": 0,
+            "wts_milliseconds": 0,
+            "alias": "This"
+          },
+          "1/1/4": {
+            "admin_status": "enable",
+            "link_status": "up",
+            "wtr_seconds": 0,
+            "wts_milliseconds": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "os": "alcatel_aos",
+  "command": "show system",
+  "schema": {
+    "name": "ShowSystemResult",
+    "fields": {
+      "system": {
+        "type": {
+          "name": "System",
+          "fields": {
+            "description": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "object_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "up_time": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "contact": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "name": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "location": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "services": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "date_and_time": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "flash_space": {
+        "type": {
+          "name": "FlashSpace",
+          "fields": {
+            "primary_cmm": {
+              "type": {
+                "name": "FlashModule",
+                "fields": {
+                  "available_bytes": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "comments": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "System identity, uptime, and primary CMM flash space",
+      "input": "System:\n  Description:  Alcatel-Lucent Enterprise OS6350-P24 6.7.1.001.R01 GA, January 01, 2000.,\n  Object ID:    0.0.0.0.0.0.0000.000.0.0.0.0.00.0.0,\n  Up Time:      22 days 2 hours 20 minutes and 20 seconds,\n  Contact:      Alcatel-Lucent Enterprise, https://www.al-enterprise.com,\n  Name:         SWA_0001,\n  Location:     Espoo - Finland,\n  Services:     2,\n  Date & Time:  MON JAN 01 2001  00:00:00 (CET)\n\nFlash Space:\n    Primary CMM:\n      Available (bytes):  39243776,\n      Comments         :  None\n",
+      "expected": {
+        "system": {
+          "description": "Alcatel-Lucent Enterprise OS6350-P24 6.7.1.001.R01 GA, January 01, 2000.",
+          "object_id": "0.0.0.0.0.0.0000.000.0.0.0.0.00.0.0",
+          "up_time": "22 days 2 hours 20 minutes and 20 seconds",
+          "contact": "Alcatel-Lucent Enterprise, https://www.al-enterprise.com",
+          "name": "SWA_0001",
+          "location": "Espoo - Finland",
+          "services": 2,
+          "date_and_time": "MON JAN 01 2001  00:00:00 (CET)"
+        },
+        "flash_space": {
+          "primary_cmm": {
+            "available_bytes": 39243776
+          }
+        }
+      }
+    }
+  ]
+}

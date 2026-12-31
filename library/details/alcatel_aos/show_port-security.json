@@ -1,0 +1,159 @@
+{
+  "os": "alcatel_aos",
+  "command": "show port-security",
+  "schema": {
+    "name": "ShowPortSecurityResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "PortSecurity",
+            "fields": {
+              "admin_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operation_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "max_mac_bridged": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "trap_threshold": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "max_mac_filtered": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "violation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "violating_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pkt_relay": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_addresses": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "MAC address on the secured port.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VLAN ID.",
+                    "value": {
+                      "name": "SecureMac",
+                      "fields": {
+                        "type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "operation": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "flag": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated port legends and static MAC entries",
+      "input": "\nLegend: Mac Address: * = Duplicate Static\n        Mac Address: # = Pseudo Static\n\n\nPort:  1/11\n Operation Mode   :                ENABLED,\n Max MAC bridged  :                      1,\n Trap Threshold   :               DISABLED,\n Max MAC filtered :                      5,\n Violation        :               RESTRICT,\n Violating MAC    :                   NULL\n\n MAC Address        VLAN   TYPE\n-------------------+------+------------\n aa:aa:aa:aa:aa:aa    10   STATIC\n\n \nLegend: Mac Address: * = Duplicate Static\n        Mac Address: # = Pseudo Static\n\n\nPort:  1/12\n Operation Mode   :                ENABLED,\n Max MAC bridged  :                      1,\n Trap Threshold   :               DISABLED,\n Max MAC filtered :                      5,\n Violation        :               RESTRICT,\n Violating MAC    :                   NULL\n\n MAC Address        VLAN   TYPE\n-------------------+------+------------\n aa:aa:aa:aa:aa:bb    10   STATIC\n",
+      "expected": {
+        "ports": {
+          "1/11": {
+            "operation_mode": "ENABLED",
+            "max_mac_bridged": 1,
+            "trap_threshold": "DISABLED",
+            "max_mac_filtered": 5,
+            "violation": "RESTRICT",
+            "mac_addresses": {
+              "aa:aa:aa:aa:aa:aa": {
+                "10": {
+                  "type": "STATIC"
+                }
+              }
+            }
+          },
+          "1/12": {
+            "operation_mode": "ENABLED",
+            "max_mac_bridged": 1,
+            "trap_threshold": "DISABLED",
+            "max_mac_filtered": 5,
+            "violation": "RESTRICT",
+            "mac_addresses": {
+              "aa:aa:aa:aa:aa:bb": {
+                "10": {
+                  "type": "STATIC"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Disabled port with an empty MAC table",
+      "input": "Legend: Mac Address: * = address not valid,\n\n        Mac Address: & = duplicate static address,\n\n\nPort:  1/1/1 \n  Admin-State      :               DISABLED,\n  Operation Mode   :               DISABLED,\n  Max MAC bridged  :                      1,\n  Trap Threshold   :               DISABLED,\n  Violation        :               RESTRICT,\n  Max MAC filtered :                      5,\n  Violating MAC    :                   NULL,\n  Pkt-Relay        :               DISABLED\n\n            MAC             VLAN       MAC TYPE          OPERATION    \n-------------------------+--------+-----------------+-----------------\n",
+      "expected": {
+        "ports": {
+          "1/1/1": {
+            "admin_state": "DISABLED",
+            "operation_mode": "DISABLED",
+            "max_mac_bridged": 1,
+            "trap_threshold": "DISABLED",
+            "violation": "RESTRICT",
+            "max_mac_filtered": 5,
+            "pkt_relay": "DISABLED",
+            "mac_addresses": {}
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "os": "alcatel_aos",
+  "command": "show vlan port",
+  "schema": {
+    "name": "ShowVlanPortResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "VlanPort",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN membership on chassis ports",
+      "input": "  vlan       port         type         status\n--------+------------+------------+--------------\n  1         1/1/23       default    inactive\n  1         1/1/25       qtagged    forwarding\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "1/1/23": {
+              "type": "default",
+              "status": "inactive"
+            },
+            "1/1/25": {
+              "type": "qtagged",
+              "status": "forwarding"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN membership on slot ports",
+      "input": " vlan   port     type      status\n------+-------+---------+-------------\n    1    1/25   default     inactive\n    1    1/26   qtagged   forwarding\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "1/25": {
+              "type": "default",
+              "status": "inactive"
+            },
+            "1/26": {
+              "type": "qtagged",
+              "status": "forwarding"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
