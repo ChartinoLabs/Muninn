@@ -1,0 +1,122 @@
+{
+  "os": "checkpoint_gaia",
+  "command": "show route",
+  "schema": {
+    "name": "ShowRouteResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Route code as printed in the first column.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "Route",
+                "fields": {
+                  "directly_connected": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "comment": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "via": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Next-hop IP address.",
+                      "value": {
+                        "name": "Path",
+                        "fields": {
+                          "cost": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "age": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                "str"
+                              ]
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "comment": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default, static, and connected IPv4 routes with comments",
+      "input": "Codes: C - Connected, S - Static, R - RIP, B - BGP (D - Default),\n       O - OSPF IntraArea (IA - InterArea, E - External, N - NSSA)\n       A - Aggregate, K - Kernel Remnant, H - Hidden, P - Suppressed,\n       U - Unreachable, i - Inactive\n\nS         0.0.0.0/0           via 10.10.10.1, eth1-02.122, cost 0, age 4238351\n                                  default\nS         10.0.0.0/24        via 10.1.1.254, eth1-01.100, cost 0, age 4238351\n                                  Comment-static-Route-1\nC         10.1.1.0/24      is directly connected, eth1.111\n                                  Comment-Network-1\n",
+      "expected": {
+        "routes": {
+          "0.0.0.0/0": {
+            "S": {
+              "eth1-02.122": {
+                "via": {
+                  "10.10.10.1": {
+                    "cost": 0,
+                    "age": 4238351,
+                    "comment": "default"
+                  }
+                }
+              }
+            }
+          },
+          "10.0.0.0/24": {
+            "S": {
+              "eth1-01.100": {
+                "via": {
+                  "10.1.1.254": {
+                    "cost": 0,
+                    "age": 4238351,
+                    "comment": "Comment-static-Route-1"
+                  }
+                }
+              }
+            }
+          },
+          "10.1.1.0/24": {
+            "C": {
+              "eth1.111": {
+                "directly_connected": true,
+                "comment": "Comment-Network-1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

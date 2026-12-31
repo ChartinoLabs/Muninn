@@ -1,0 +1,279 @@
+{
+  "os": "checkpoint_gaia",
+  "command": "show asset all",
+  "schema": {
+    "name": "ShowAssetAllResult",
+    "fields": {
+      "platform": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "model": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cpu_model": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cpu_frequency": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "cpu_frequency_mhz": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "number_of_cores": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_hyperthreading": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "number_of_disks": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "disk": {
+        "type": {
+          "name": "Disk",
+          "fields": {
+            "model": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "capacity_gb": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "capacity_tb": {
+              "type": "float",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "disks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Disk number.",
+          "value": {
+            "type": "ref",
+            "name": "Disk"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_disks_size_tb": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "total_disks_size_gb": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "total_memory_mb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "memory_slot_size_mb": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory slot number.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "number_of_line_cards": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "line_cards": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module number.",
+          "value": {
+            "name": "LineCard",
+            "fields": {
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply number.",
+          "value": {
+            "name": "PowerSupply",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "lom_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "lom_firmware_revision": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ac_present": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unnumbered disk and CPU frequency without a unit",
+      "input": "Platform: T-180-00\nModel: Check Point 4800\nSerial Number: 0000000000\nCPU Frequency: 2660.283\nDisk Model: XXX NNNNNNNNNN-XXXXXXX\nDisk Capacity: 251 GB\nMemory Slot 1 Size: 4096 MB\nNumber of line cards: 1\nLine card 1 model: AAA-00000-111\nLine card 1 type: 8 port0 1GbE Copper\nPower supply 1 name: Power Supply #1\nPower supply 1 status: Up\nPower supply 2 name: Power Supply #2\nPower supply 2 status: Up\n\n\n",
+      "expected": {
+        "platform": "T-180-00",
+        "model": "Check Point 4800",
+        "serial_number": "0000000000",
+        "cpu_frequency": 2660.283,
+        "disk": {
+          "model": "XXX NNNNNNNNNN-XXXXXXX",
+          "capacity_gb": 251.0
+        },
+        "memory_slot_size_mb": {
+          "1": 4096
+        },
+        "number_of_line_cards": 1,
+        "line_cards": {
+          "1": {
+            "model": "AAA-00000-111",
+            "type": "8 port0 1GbE Copper"
+          }
+        },
+        "power_supplies": {
+          "1": {
+            "name": "Power Supply #1",
+            "status": "Up"
+          },
+          "2": {
+            "name": "Power Supply #2",
+            "status": "Up"
+          }
+        }
+      }
+    },
+    {
+      "name": "Numbered disks, memory slots, cards, and LOM details",
+      "input": "Platform: PH-20-00\nModel: Check Point 15400\nSerial Number: LR000000000000\nCPU Model: Intel(R) Xeon(R) CPU E5-2630 v3\nCPU Frequency: 2399.860 Mhz\nNumber of Cores: 16\nCPU Hyperthreading: Enabled\nNumber of disks: 2\nDisk 1 Model: ST1000NM0033-9ZM173\nDisk 1 Capacity: 1.00 TB\nDisk 2 Model: ST1000NM0033-9ZM173\nDisk 2 Capacity: 1.00 TB\nTotal Disks size: 2.00 TB\nTotal Memory: 24576 MB\nMemory Slot 1 Size: 8192 MB\nMemory Slot 2 Size: 8192 MB\nMemory Slot 3 Size: 8192 MB\nPower supply 1 name: Power Supply #1\nPower supply 1 status: Up\nPower supply 2 name: Power Supply #2\nPower supply 2 status: Up\nLOM Status: Installed\nLOM Firmware Revision: 3.43\nNumber of line cards: 3\nLine card 1 model: CPAC-4-10F-B\nLine card 1 type: 4 ports 10GbE SFP+ Rev 2.0\nLine card 2 model: CPAC-8-1C-B\nLine card 2 type: 8 ports 1GbE RJ45 Rev 1.0\nLine card 3 model: CPAC-2-10F-B\nLine card 3 type: 2 ports 1/10GbE SFP+ Rev 2.0\nAC Present: No",
+      "expected": {
+        "platform": "PH-20-00",
+        "model": "Check Point 15400",
+        "serial_number": "LR000000000000",
+        "cpu_model": "Intel(R) Xeon(R) CPU E5-2630 v3",
+        "cpu_frequency_mhz": 2399.86,
+        "number_of_cores": 16,
+        "cpu_hyperthreading": "Enabled",
+        "number_of_disks": 2,
+        "disks": {
+          "1": {
+            "model": "ST1000NM0033-9ZM173",
+            "capacity_tb": 1.0
+          },
+          "2": {
+            "model": "ST1000NM0033-9ZM173",
+            "capacity_tb": 1.0
+          }
+        },
+        "total_disks_size_tb": 2.0,
+        "total_memory_mb": 24576,
+        "memory_slot_size_mb": {
+          "1": 8192,
+          "2": 8192,
+          "3": 8192
+        },
+        "power_supplies": {
+          "1": {
+            "name": "Power Supply #1",
+            "status": "Up"
+          },
+          "2": {
+            "name": "Power Supply #2",
+            "status": "Up"
+          }
+        },
+        "lom_status": "Installed",
+        "lom_firmware_revision": "3.43",
+        "number_of_line_cards": 3,
+        "line_cards": {
+          "1": {
+            "model": "CPAC-4-10F-B",
+            "type": "4 ports 10GbE SFP+ Rev 2.0"
+          },
+          "2": {
+            "model": "CPAC-8-1C-B",
+            "type": "8 ports 1GbE RJ45 Rev 1.0"
+          },
+          "3": {
+            "model": "CPAC-2-10F-B",
+            "type": "2 ports 1/10GbE SFP+ Rev 2.0"
+          }
+        },
+        "ac_present": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "os": "checkpoint_gaia",
+  "command": "fw stat",
+  "schema": {
+    "name": "FwStatResult",
+    "fields": {
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Host enforcing the policy.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Installed policy name.",
+            "value": {
+              "name": "Policy",
+              "fields": {
+                "date": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Policy installation date and both directions on three interfaces",
+      "input": "HOST      POLICY     DATE\nlocalhost Example-Policy 19Oct2017 16:34:20 :  [>Mgmt] [<Mgmt] [>eth1-01.100] [<eth1-01.100] [>eth1-01] [<eth1-01]\n",
+      "expected": {
+        "hosts": {
+          "localhost": {
+            "Example-Policy": {
+              "date": "19Oct2017 16:34:20",
+              "interfaces": {
+                "Mgmt": [
+                  ">",
+                  "<"
+                ],
+                "eth1-01.100": [
+                  ">",
+                  "<"
+                ],
+                "eth1-01": [
+                  ">",
+                  "<"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

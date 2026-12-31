@@ -1,0 +1,91 @@
+{
+  "os": "checkpoint_gaia",
+  "command": "show users",
+  "schema": {
+    "name": "ShowUsersResult",
+    "fields": {
+      "users": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Gaia user name.",
+          "value": {
+            "name": "User",
+            "fields": {
+              "uid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "gid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "home_dir": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "shell": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "real_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "privileges": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "User paths, multiword real name, and optional privileges",
+      "input": " User             Uid       Gid       Home Dir.        Shell            Real Name               Privileges\nadmin            0         0         /home/admin      /etc/cli.sh      Admin                   Access to Expert features\nmonitor          102       100       /home/monitor    /etc/cli.sh      Monitor                 None\nsomedude         10        20        /home/somewhere  /bin/bash        Some Dude               None\nuser7730         0         0         /home/user7730   /bin/bash        n/a                                       ",
+      "expected": {
+        "users": {
+          "admin": {
+            "uid": 0,
+            "gid": 0,
+            "home_dir": "/home/admin",
+            "shell": "/etc/cli.sh",
+            "real_name": "Admin",
+            "privileges": "Access to Expert features"
+          },
+          "monitor": {
+            "uid": 102,
+            "gid": 100,
+            "home_dir": "/home/monitor",
+            "shell": "/etc/cli.sh",
+            "real_name": "Monitor"
+          },
+          "somedude": {
+            "uid": 10,
+            "gid": 20,
+            "home_dir": "/home/somewhere",
+            "shell": "/bin/bash",
+            "real_name": "Some Dude"
+          },
+          "user7730": {
+            "uid": 0,
+            "gid": 0,
+            "home_dir": "/home/user7730",
+            "shell": "/bin/bash"
+          }
+        }
+      }
+    }
+  ]
+}

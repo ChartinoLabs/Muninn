@@ -1,0 +1,35 @@
+{
+  "os": "checkpoint_gaia",
+  "command": "show dns",
+  "schema": {
+    "name": "ShowDnsResult",
+    "fields": {
+      "domain": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dns_servers": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two DNS servers and a blank server row",
+      "input": "DNS setup\nName                  Value                 \n\nDomain                test.com            \nDNS server            1.1.1.1\nDNS server            2.2.2.2\nDNS server              \n",
+      "expected": {
+        "domain": "test.com",
+        "dns_servers": [
+          "1.1.1.1",
+          "2.2.2.2"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "os": "checkpoint_gaia",
+  "command": "show ipv6 route",
+  "schema": {
+    "name": "ShowIpv6RouteResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Route code as printed in the first column.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "Route",
+                "fields": {
+                  "directly_connected": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "comment": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "via": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Next-hop IP address.",
+                      "value": {
+                        "name": "Path",
+                        "fields": {
+                          "cost": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "age": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                "str"
+                              ]
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "comment": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 connected and static routes with optional comments",
+      "input": "Codes: C - Connected, S - Static, B - BGP, A - Aggregate,\n       O - OSPFv3 IntraArea (IA - InterArea, E - External),\n       K - Kernel Remnant, H - Hidden, P - Suppressed,\n       U - Unreachable, i - Inactive\n\nC         ::1/128                  is directly connected, lo\nC         2001:db8:a::/64  is directly connected, eth1-02.100\n                                       Comment-Network-1\nS         2001:db8:b::/64  via fe80::aaa:65:111, eth1-01.100, cost 0, age 4237508\n                                       Comment-static-Route-1\n",
+      "expected": {
+        "routes": {
+          "::1/128": {
+            "C": {
+              "lo": {
+                "directly_connected": true
+              }
+            }
+          },
+          "2001:db8:a::/64": {
+            "C": {
+              "eth1-02.100": {
+                "directly_connected": true,
+                "comment": "Comment-Network-1"
+              }
+            }
+          },
+          "2001:db8:b::/64": {
+            "S": {
+              "eth1-01.100": {
+                "via": {
+                  "fe80::aaa:65:111": {
+                    "cost": 0,
+                    "age": 4237508,
+                    "comment": "Comment-static-Route-1"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

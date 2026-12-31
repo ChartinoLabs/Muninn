@@ -1,0 +1,67 @@
+{
+  "os": "checkpoint_gaia",
+  "command": "show ntp servers",
+  "schema": {
+    "name": "ShowNtpServersResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NTP server address or hostname.",
+          "value": {
+            "name": "NtpServer",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Primary and secondary servers by IP address",
+      "input": "IP Address               Type              Version  \n1.1.1.1                  Primary           3        \n2.2.2.2                  Secondary         3   \n",
+      "expected": {
+        "servers": {
+          "1.1.1.1": {
+            "type": "Primary",
+            "version": 3
+          },
+          "2.2.2.2": {
+            "type": "Secondary",
+            "version": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "Secondary and primary servers by hostname",
+      "input": "IP Address               Type              Version\nntp2.checkpoint.com      Secondary         4\nntp.checkpoint.com       Primary           4\n",
+      "expected": {
+        "servers": {
+          "ntp2.checkpoint.com": {
+            "type": "Secondary",
+            "version": 4
+          },
+          "ntp.checkpoint.com": {
+            "type": "Primary",
+            "version": 4
+          }
+        }
+      }
+    }
+  ]
+}
