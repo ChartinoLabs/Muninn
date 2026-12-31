@@ -31,7 +31,7 @@ class ReceiveSAModel(MuninnModel):
     """Schema for MACsec Receive SA details."""
 
     next_pn: int | None = None
-    an: int | None = None
+    an: list[int] | None = None
     delay_protect_an: int | None = None
     delay_protect_lpn: int | None = None
 
