@@ -1,0 +1,60 @@
+{
+  "os": "huawei_smartax",
+  "command": "display board serial-number",
+  "schema": {
+    "name": "DisplayBoardSerialNumberResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Board slot ID.",
+          "value": {
+            "name": "Board",
+            "fields": {
+              "board_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Installed boards and slots without serial numbers",
+      "input": "  -------------------------------------------------------------------------\n  Solt ID        Board Name         Serial Number \n  -------------------------------------------------------------------------\n  0              A123ABCD           123ABC45D6789012                \n  1                                                                 \n  2              A123ABCDE          123ABC45D6789012                \n  3              A123ABCDE          123456789123                    \n  4              A123ABCDE          --                              \n  5                                                                 \n  -------------------------------------------------------------------------",
+      "expected": {
+        "slots": {
+          "0": {
+            "board_name": "A123ABCD",
+            "serial_number": "123ABC45D6789012"
+          },
+          "1": {},
+          "2": {
+            "board_name": "A123ABCDE",
+            "serial_number": "123ABC45D6789012"
+          },
+          "3": {
+            "board_name": "A123ABCDE",
+            "serial_number": "123456789123"
+          },
+          "4": {
+            "board_name": "A123ABCDE"
+          },
+          "5": {}
+        }
+      }
+    }
+  ]
+}

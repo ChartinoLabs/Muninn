@@ -1,0 +1,913 @@
+{
+  "os": "huawei_smartax",
+  "command": "display ont info summary ont",
+  "schema": {
+    "name": "DisplayOntInfoSummaryOntResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Frame/slot/port without padding, e.g. 0/1/0.",
+          "value": {
+            "name": "Port",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "online": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "onts": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "ONT ID on the PON port.",
+                  "value": {
+                    "name": "Ont",
+                    "fields": {
+                      "run_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_up_time": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_down_time": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_down_cause": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sn": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "distance_m": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_power_dbm": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "tx_power_dbm": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "description": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Timestamps and multiword last down cause",
+      "input": "  ------------------------------------------------------------------------------\n  In port 0/1/0, the total of ONTs are: 23, online: 23\n  ------------------------------------------------------------------------------\n  ONT  Run     Last                Last                Last\n  ID   State   UpTime              DownTime            DownCause\n  ------------------------------------------------------------------------------\n  0    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  1    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  2    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  3    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  4    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  5    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  6    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  7    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  8    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  9    online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  10   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  11   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  12   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  13   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  14   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  15   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  16   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  17   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  18   online  2000-01-01 00:00:00 2000-01-01 00:00:00 ONT is reset by ONT comma\n  19   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  20   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  21   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  22   online  2000-01-01 00:00:00 2000-01-01 00:00:00 LOSi/LOBi\n  ------------------------------------------------------------------------------\n  ONT        SN        Type          Distance Rx/Tx power  Description\n  ID                                    (m)      (dBm)\n  ------------------------------------------------------------------------------\n  0   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  1   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  2   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  3   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  4   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  5   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  6   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  7   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  8   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  9   1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  10  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  11  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  12  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  13  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  14  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  15  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  16  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  17  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  18  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  19  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  20  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  21  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  22  1234567890ABCDEF AB1234C5         100   -10.12/2.03  AB12\n  ------------------------------------------------------------------------------",
+      "expected": {
+        "ports": {
+          "0/1/0": {
+            "total": 23,
+            "online": 23,
+            "onts": {
+              "0": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "1": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "2": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "3": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "4": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "5": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "6": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "7": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "8": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "9": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "10": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "11": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "12": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "13": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "14": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "15": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "16": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "17": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "18": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "ONT is reset by ONT comma",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "19": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "20": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "21": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              },
+              "22": {
+                "run_state": "online",
+                "last_up_time": "2000-01-01 00:00:00",
+                "last_down_time": "2000-01-01 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "1234567890ABCDEF",
+                "type": "AB1234C5",
+                "distance_m": 100,
+                "rx_power_dbm": -10.12,
+                "tx_power_dbm": 2.03,
+                "description": "AB12"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Offline ONT without optical readings",
+      "input": "  ------------------------------------------------------------------------------\n  In port 0/1/0, the total of ONTs are: 2, online: 1\n  ------------------------------------------------------------------------------\n  ONT  Run     Last                Last                Last                   \n  ID   State   UpTime              DownTime            DownCause\n  ------------------------------------------------------------------------------\n  0    online  1/1/2000 00:00:00 -                   -                        \n  1    offline 1/1/2000 00:00:00 01/01/2000 00:00:00 LOSi/LOBi                \n  ------------------------------------------------------------------------------\n  ONT        SN        Type          Distance Rx/Tx power  Description\n  ID                                    (m)      (dBm)\n  ------------------------------------------------------------------------------\n  0   AAAAAAAAAAAAAAAA P612E            42    -22.84/2.12  P612E                \n  1   AAAAAAAAAAAAAAAA P871E-G          -     -/-          P871E                \n  ------------------------------------------------------------------------------\n",
+      "expected": {
+        "ports": {
+          "0/1/0": {
+            "total": 2,
+            "online": 1,
+            "onts": {
+              "0": {
+                "run_state": "online",
+                "last_up_time": "1/1/2000 00:00:00",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "P612E",
+                "distance_m": 42,
+                "rx_power_dbm": -22.84,
+                "tx_power_dbm": 2.12,
+                "description": "P612E"
+              },
+              "1": {
+                "run_state": "offline",
+                "last_up_time": "1/1/2000 00:00:00",
+                "last_down_time": "01/01/2000 00:00:00",
+                "last_down_cause": "LOSi/LOBi",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "P871E-G",
+                "description": "P871E"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Offline ONT without timestamps or model",
+      "input": "  Command is being executed. Please wait\n  ------------------------------------------------------------------------------\n  In port 0/1/0, the total of ONTs are: 37, online: 36\n  ------------------------------------------------------------------------------\n  ONT  Run     Last                Last                Last                   \n  ID   State   UpTime              DownTime            DownCause\n  ------------------------------------------------------------------------------\n  0    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  1    online  05/09/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  2    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  3    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  4    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  5    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  6    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  7    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  8    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  9    online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  10   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  11   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  12   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  13   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  14   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  15   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  16   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  17   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  18   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  19   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  20   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  21   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  22   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  23   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  24   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  25   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  26   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  27   offline -                   -                   -                        \n  28   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  29   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  30   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  31   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  32   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  33   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  34   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  35   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  36   online  01/01/2000 01:01:01 01/01/2000 01:01:01 dying-gasp               \n  ------------------------------------------------------------------------------\n  ONT        SN        Type          Distance Rx/Tx power  Description\n  ID                                    (m)      (dBm)\n  ------------------------------------------------------------------------------\n  0   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  1   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  2   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  3   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  4   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  5   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  6   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  7   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  8   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  9   AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  10  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  11  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  12  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  13  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  14  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  15  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  16  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  17  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  18  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  19  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  20  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  21  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  22  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  23  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  24  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  25  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  26  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  27  AAAAAAAAAAAAAAAA -                -     -/-          AAAA                \n  28  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  29  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  30  AAAAAAAAAAAAAAAA P612E            100   -10.00/1.00  AAAA                \n  31  AAAAAAAAAAAAAAAA A111A-A          100   -10.00/1.00  AAAA                \n  32  AAAAAAAAAAAAAAAA A111A            100   -10.00/1.00  AAAA                \n  33  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  34  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  35  AAAAAAAAAAAAAAAA AA1111A1         100   -10.00/1.00  AAAA                \n  36  AAAAAAAAAAAAAAAA A111A-A          100   -10.00/1.00  AAAA                \n  ------------------------------------------------------------------------------",
+      "expected": {
+        "ports": {
+          "0/1/0": {
+            "total": 37,
+            "online": 36,
+            "onts": {
+              "0": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "1": {
+                "run_state": "online",
+                "last_up_time": "05/09/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "2": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "3": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "4": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "5": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "6": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "7": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "8": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "9": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "10": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "11": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "12": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "13": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "14": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "15": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "16": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "17": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "18": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "19": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "20": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "21": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "22": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "23": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "24": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "25": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "26": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "27": {
+                "run_state": "offline",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "description": "AAAA"
+              },
+              "28": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "29": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "30": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "P612E",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "31": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "A111A-A",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "32": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "A111A",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "33": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "34": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "35": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "AA1111A1",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              },
+              "36": {
+                "run_state": "online",
+                "last_up_time": "01/01/2000 01:01:01",
+                "last_down_time": "01/01/2000 01:01:01",
+                "last_down_cause": "dying-gasp",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "A111A-A",
+                "distance_m": 100,
+                "rx_power_dbm": -10.0,
+                "tx_power_dbm": 1.0,
+                "description": "AAAA"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Independent summaries for two ports",
+      "input": "  Command is being executed. Please wait\n  ------------------------------------------------------------------------------\n  In port 0/2/11, the total of ONTs are: 1, online: 1\n  ------------------------------------------------------------------------------\n  ONT  Run     Last                Last                Last                   \n  ID   State   UpTime              DownTime            DownCause\n  ------------------------------------------------------------------------------\n  0    online  2000-01-06 07:43:46 -                   -                        \n  ------------------------------------------------------------------------------\n  ONT        SN        Type          Distance Rx/Tx power  Description\n  ID                                    (m)      (dBm)\n  ------------------------------------------------------------------------------\n  0   1234567890ABCDEF EG8145X6-10      1     -7.92/2.21   huawei_ont_0         \n  ------------------------------------------------------------------------------\n\n  ------------------------------------------------------------------------------\n  In port 0/2/12, the total of ONTs are: 1, online: 1\n  ------------------------------------------------------------------------------\n  ONT  Run     Last                Last                Last                   \n  ID   State   UpTime              DownTime            DownCause\n  ------------------------------------------------------------------------------\n  0    online  2000-01-06 07:44:46 -                   -                        \n  ------------------------------------------------------------------------------\n  ONT        SN        Type          Distance Rx/Tx power  Description\n  ID                                    (m)      (dBm)\n  ------------------------------------------------------------------------------\n  0   AAAAAAAAAAAAAAAA EG8145X6-10      1     -7.92/2.21   huawei_ont_1        \n  ------------------------------------------------------------------------------\n",
+      "expected": {
+        "ports": {
+          "0/2/11": {
+            "total": 1,
+            "online": 1,
+            "onts": {
+              "0": {
+                "run_state": "online",
+                "last_up_time": "2000-01-06 07:43:46",
+                "sn": "1234567890ABCDEF",
+                "type": "EG8145X6-10",
+                "distance_m": 1,
+                "rx_power_dbm": -7.92,
+                "tx_power_dbm": 2.21,
+                "description": "huawei_ont_0"
+              }
+            }
+          },
+          "0/2/12": {
+            "total": 1,
+            "online": 1,
+            "onts": {
+              "0": {
+                "run_state": "online",
+                "last_up_time": "2000-01-06 07:44:46",
+                "sn": "AAAAAAAAAAAAAAAA",
+                "type": "EG8145X6-10",
+                "distance_m": 1,
+                "rx_power_dbm": -7.92,
+                "tx_power_dbm": 2.21,
+                "description": "huawei_ont_1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "os": "huawei_smartax",
+  "command": "display ont-srvprofile gpon all",
+  "schema": {
+    "name": "DisplayOntProfileGponAllResult",
+    "fields": {
+      "profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GPON profile ID.",
+          "value": {
+            "name": "Profile",
+            "fields": {
+              "profile_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "binding_times": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "GPON service profiles with numeric and default names",
+      "input": "  -----------------------------------------------------------------------------\n  Profile-ID  Profile-name                                Binding times\n  -----------------------------------------------------------------------------\n  0           srv-profile_default_0                       0            \n  1           20221019172007514                           0            \n  -----------------------------------------------------------------------------\n  Total: 2\n",
+      "expected": {
+        "profiles": {
+          "0": {
+            "profile_name": "srv-profile_default_0",
+            "binding_times": 0
+          },
+          "1": {
+            "profile_name": "20221019172007514",
+            "binding_times": 0
+          }
+        },
+        "total": 2
+      }
+    }
+  ]
+}

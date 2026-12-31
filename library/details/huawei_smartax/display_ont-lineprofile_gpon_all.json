@@ -1,0 +1,57 @@
+{
+  "os": "huawei_smartax",
+  "command": "display ont-lineprofile gpon all",
+  "schema": {
+    "name": "DisplayOntProfileGponAllResult",
+    "fields": {
+      "profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GPON profile ID.",
+          "value": {
+            "name": "Profile",
+            "fields": {
+              "profile_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "binding_times": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "GPON line profiles and binding counts",
+      "input": "  ------------------------------------------------------------------------------\n  Profile-ID  Profile-name                                Binding times\n  ------------------------------------------------------------------------------\n  0           line-profile_default_0                      0           \n  429         example                                     12            \n  ------------------------------------------------------------------------------\n  Total: 2",
+      "expected": {
+        "profiles": {
+          "0": {
+            "profile_name": "line-profile_default_0",
+            "binding_times": 0
+          },
+          "429": {
+            "profile_name": "example",
+            "binding_times": 12
+          }
+        },
+        "total": 2
+      }
+    }
+  ]
+}

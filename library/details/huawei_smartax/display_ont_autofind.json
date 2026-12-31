@@ -1,0 +1,136 @@
+{
+  "os": "huawei_smartax",
+  "command": "display ont autofind",
+  "schema": {
+    "name": "DisplayOntAutofindResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Frame/slot/port without padding, e.g. 0/1/0.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "ONT serial number before the parenthesized form.",
+            "value": {
+              "name": "Discovery",
+              "fields": {
+                "number": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "password": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "loid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "checkcode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vendor_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "software_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "equipment_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "customized_info": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mac": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "equipment_sn": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "autofind_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "multi_channel": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "sn_alias": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two newly discovered ONTs on one PON port",
+      "input": "   ----------------------------------------------------------------------------\n   Number              : 1\n   F/S/P               : 0/1/0\n   Ont SN              : 4857544311E70E9A (HWTC-11E70E9A)\n   Password            : 0x00000000000000000000\n   Loid                :\n   Checkcode           :\n   VendorID            : HWTC\n   Ont Version         : 494.B\n   Ont SoftwareVersion : V3R015C10S150\n   Ont EquipmentID     : 245H\n   Ont Customized Info : EUCOMMONEBG4\n   Ont MAC             : 1234-ABCD-1234\n   Ont Equipment SN    : 123456789ABCDEFGHIJK\n   Ont autofind time   : 2000-01-01 00:00:00+00:00\n   Multi channel       : -\n   ----------------------------------------------------------------------------\n   Number              : 2\n   F/S/P               : 0/1/0\n   Ont SN              : 48575443DE135E2D (HWTC-DE135E2D)\n   Password            : 0x00000000000000000000\n   Loid                :\n   Checkcode           :\n   VendorID            : HWTC\n   Ont Version         : 2B2.A\n   Ont SoftwareVersion : V3R012C00S103\n   Ont EquipmentID     : 010H\n   Ont Customized Info : EUCOMMONEBG4\n   Ont MAC             : 1234-ABCD-1234\n   Ont Equipment SN    : 123456789ABCDEFGHIJK\n   Ont autofind time   : 2000-01-01 00:00:00+00:00\n   Multi channel       : -\n   ----------------------------------------------------------------------------",
+      "expected": {
+        "ports": {
+          "0/1/0": {
+            "4857544311E70E9A": {
+              "number": 1,
+              "password": "0x00000000000000000000",
+              "vendor_id": "HWTC",
+              "version": "494.B",
+              "software_version": "V3R015C10S150",
+              "equipment_id": "245H",
+              "customized_info": "EUCOMMONEBG4",
+              "mac": "1234-ABCD-1234",
+              "equipment_sn": "123456789ABCDEFGHIJK",
+              "autofind_time": "2000-01-01 00:00:00+00:00",
+              "sn_alias": "HWTC-11E70E9A"
+            },
+            "48575443DE135E2D": {
+              "number": 2,
+              "password": "0x00000000000000000000",
+              "vendor_id": "HWTC",
+              "version": "2B2.A",
+              "software_version": "V3R012C00S103",
+              "equipment_id": "010H",
+              "customized_info": "EUCOMMONEBG4",
+              "mac": "1234-ABCD-1234",
+              "equipment_sn": "123456789ABCDEFGHIJK",
+              "autofind_time": "2000-01-01 00:00:00+00:00",
+              "sn_alias": "HWTC-DE135E2D"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

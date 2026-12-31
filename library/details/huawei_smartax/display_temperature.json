@@ -1,0 +1,78 @@
+{
+  "os": "huawei_smartax",
+  "command": "display temperature",
+  "schema": {
+    "name": "DisplayTemperatureResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Board slot ID.",
+          "value": {
+            "name": "Reading",
+            "fields": {
+              "board_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_c": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "temperature_f": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Board readings in Celsius and Fahrenheit",
+      "input": "  SlotID:  4      BoardName: H805GPFD       Temperature:   57C( 134F)\n\n  SlotID:  5      BoardName: H808EPSD       Temperature:   59C( 138F)\n\n  SlotID:  7      BoardName: H802SCUN       Temperature:   69C( 156F)\n\n  SlotID:  8      BoardName: H802SCUN       Temperature:   67C( 152F)\n\n  SlotID: 11      BoardName: H807GPBD       Temperature:   55C( 131F)\n\n  SlotID: 18      BoardName: H801X2CS       Temperature:   38C( 100F)",
+      "expected": {
+        "slots": {
+          "4": {
+            "board_name": "H805GPFD",
+            "temperature_c": 57,
+            "temperature_f": 134
+          },
+          "5": {
+            "board_name": "H808EPSD",
+            "temperature_c": 59,
+            "temperature_f": 138
+          },
+          "7": {
+            "board_name": "H802SCUN",
+            "temperature_c": 69,
+            "temperature_f": 156
+          },
+          "8": {
+            "board_name": "H802SCUN",
+            "temperature_c": 67,
+            "temperature_f": 152
+          },
+          "11": {
+            "board_name": "H807GPBD",
+            "temperature_c": 55,
+            "temperature_f": 131
+          },
+          "18": {
+            "board_name": "H801X2CS",
+            "temperature_c": 38,
+            "temperature_f": 100
+          }
+        }
+      }
+    }
+  ]
+}

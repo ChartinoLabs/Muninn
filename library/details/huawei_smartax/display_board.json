@@ -1,0 +1,79 @@
+{
+  "os": "huawei_smartax",
+  "command": "display board",
+  "schema": {
+    "name": "DisplayBoardResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Board slot ID.",
+          "value": {
+            "name": "Board",
+            "fields": {
+              "board_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "subtype0": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "subtype1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "online_offline": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Populated and empty board slots with standby status",
+      "input": "  -------------------------------------------------------------------------\n  SlotID  BoardName  Status          SubType0 SubType1    Online/Offline\n  -------------------------------------------------------------------------\n  0       A123ABCD   Normal                           \n  1     \n  2       A123ABCDE  Normal                           \n  3       A123ABCDE  Active_normal   CPCF             \n  4       A123ABCDE  Standby_failed  CPCF                 Offline  \n  5     \n  -------------------------------------------------------------------------",
+      "expected": {
+        "slots": {
+          "0": {
+            "board_name": "A123ABCD",
+            "status": "Normal"
+          },
+          "1": {},
+          "2": {
+            "board_name": "A123ABCDE",
+            "status": "Normal"
+          },
+          "3": {
+            "board_name": "A123ABCDE",
+            "status": "Active_normal",
+            "subtype0": "CPCF"
+          },
+          "4": {
+            "board_name": "A123ABCDE",
+            "status": "Standby_failed",
+            "subtype0": "CPCF",
+            "online_offline": "Offline"
+          },
+          "5": {}
+        }
+      }
+    }
+  ]
+}

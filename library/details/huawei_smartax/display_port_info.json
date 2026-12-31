@@ -1,0 +1,187 @@
+{
+  "os": "huawei_smartax",
+  "command": "display port info",
+  "schema": {
+    "name": "DisplayPortInfoResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Frame/slot/port without padding, e.g. 0/1/0.",
+          "value": {
+            "name": "PonPort",
+            "fields": {
+              "min_distance_km": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_distance_km": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_guaranteed_bandwidth_kbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "left_guaranteed_bandwidth_kbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "t_conts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "autofind": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fec_check": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "admin_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "key_switching_interval_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pon_id_switch": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pon_id_identifier": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "jumbo_frame_switch": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "surplus_bandwidth_assignment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "best_effort_bandwidth_assignment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "traffic_alarm_profile_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ont_online_power_threshold_dbm": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "low_latency": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "multichannel_low_latency": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "optical_module_work_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "channels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "PON channel number.",
+                  "value": {
+                    "name": "Channel",
+                    "fields": {
+                      "channel_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "online_ont_number_threshold": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PON port settings and GPON channel information",
+      "input": "  -----------------------------------------------------------\n  F/S/P                                      0/0/0\n  Min distance(km)                           0\n  Max distance(km)                           20\n  Max guaranteed bandwidth(kbps)             -\n  Left guaranteed bandwidth(kbps)            1000000\n  Number of T-CONTs                          0\n  Autofind                                   Enable\n  FEC check                                  Disable\n  Admin State                                On\n  ONT encryption key switching interval(m)   1440\n  PON-ID switch                              Disable\n  PON-ID identifier                          1\n  Jumbo frame switch                         Disable\n  Port MTU(bytes)                            1024\n  Surplus bandwidth assignment               Disable\n  Best-effort bandwidth assignment           -\n  Traffic alarm-profile ID                   -\n  ONT online power threshold(dBm)            -\n  Low-latency                                no\n  Multichannel low latency                   Disable\n  Optical module work mode                   Standard\n  -----------------------------------------------------------\n  Channel 0 Information              \n  -----------------------------------------------------------\n  Channel Type                               GPON\n  Online ONT number threshold                Disable\n  -----------------------------------------------------------",
+      "expected": {
+        "ports": {
+          "0/0/0": {
+            "min_distance_km": 0,
+            "max_distance_km": 20,
+            "left_guaranteed_bandwidth_kbps": 1000000,
+            "t_conts": 0,
+            "autofind": "Enable",
+            "fec_check": "Disable",
+            "admin_state": "On",
+            "key_switching_interval_minutes": 1440,
+            "pon_id_switch": "Disable",
+            "pon_id_identifier": "1",
+            "jumbo_frame_switch": "Disable",
+            "mtu_bytes": 1024,
+            "surplus_bandwidth_assignment": "Disable",
+            "low_latency": false,
+            "multichannel_low_latency": "Disable",
+            "optical_module_work_mode": "Standard",
+            "channels": {
+              "0": {
+                "channel_type": "GPON",
+                "online_ont_number_threshold": "Disable"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "os": "huawei_smartax",
+  "command": "display version",
+  "schema": {
+    "name": "DisplayVersionResult",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "patch": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "product": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "mainboards": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Mainboard role.",
+          "value": {
+            "name": "Mainboard",
+            "fields": {
+              "current_program_area": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_data_area": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "program_versions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Program or data area letter.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "data_versions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Program or data area letter.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Program and data versions in both mainboard areas",
+      "input": "\n  VERSION : AB1234C342A123D23\n  PATCH   : QEF227\n  PRODUCT : MA5608T\n \n  Active Mainboard Running Area Information: \n  --------------------------------------------------\n  Current Program Area : Area A \n  Current Data Area : Area A\n \n  Program Area A Version : AB1234C342A123D23 \n  Program Area B Version : AB1234C342A123D23\n \n  Data Area A Version : AB1234C342A123D23 \n  Data Area B Version : AB1234C342A123D23 \n  --------------------------------------------------\n \n  Standby Mainboard Running Area Information: \n  --------------------------------------------------\n  Current Program Area : Area A \n  Current Data Area : Area A\n \n  Program Area A Version : AB1234C342A123D23 \n  Program Area B Version : AB1234C342A123D23\n \n  Data Area A Version : AB1234C342A123D23 \n  Data Area B Version : AB1234C342A123D23 \n  --------------------------------------------------\n \n  Uptime is 20 day(s), 23 hour(s), 19 minute(s), 16 second(s)",
+      "expected": {
+        "version": "AB1234C342A123D23",
+        "patch": "QEF227",
+        "product": "MA5608T",
+        "mainboards": {
+          "Active": {
+            "current_program_area": "Area A",
+            "current_data_area": "Area A",
+            "program_versions": {
+              "A": "AB1234C342A123D23",
+              "B": "AB1234C342A123D23"
+            },
+            "data_versions": {
+              "A": "AB1234C342A123D23",
+              "B": "AB1234C342A123D23"
+            }
+          },
+          "Standby": {
+            "current_program_area": "Area A",
+            "current_data_area": "Area A",
+            "program_versions": {
+              "A": "AB1234C342A123D23",
+              "B": "AB1234C342A123D23"
+            },
+            "data_versions": {
+              "A": "AB1234C342A123D23",
+              "B": "AB1234C342A123D23"
+            }
+          }
+        },
+        "uptime": "20 day(s), 23 hour(s), 19 minute(s), 16 second(s)"
+      }
+    }
+  ]
+}

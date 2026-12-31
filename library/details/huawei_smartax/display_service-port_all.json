@@ -1,0 +1,117 @@
+{
+  "os": "huawei_smartax",
+  "command": "display service-port all",
+  "schema": {
+    "name": "DisplayServicePortAllResult",
+    "fields": {
+      "service_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service port index.",
+          "value": {
+            "name": "Flow",
+            "fields": {
+              "vlan_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vlan_attr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "f_s_p": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vpi": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vci": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flow_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flow_para": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "up": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "down": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Switch-oriented service port flow and state totals",
+      "input": "Switch-Oriented Flow List\n  -----------------------------------------------------------------------------\n   INDEX VLAN VLAN     PORT F/ S/ P VPI  VCI   FLOW  FLOW       RX   TX   STATE\n         ID   ATTR     TYPE                    TYPE  PARA\n  -----------------------------------------------------------------------------\n    5827 2    common   gpon 0/1 /0  0    1     vlan  2          -    -    up   \n  -----------------------------------------------------------------------------\n   Total : 1  (Up/Down :    1/0)\n   Note : F--Frame, S--Slot, P--Port,\n          VPI indicates ONT ID for PON, VCI indicates GEM index for GPON,\n          v/e--vlan/encap, pritag--priority-tagged,\n          ppp--pppoe, ip--ipoe, ip4--ipv4oe, ip6--ipv6oe, vxl--vxlan.\n          When FLOW TYPE is plist, the value of FLOW PARA is a byte in\n          hexadecimal format and indicates a priority list. Eight bits\n          of its binary value indicate priorities 0-7 from the least\n          significant bit to the most significant bit. Value 1 indicates\n          that the priority is used. For example, if FLOW PARA is 0x23 and\n          its binary format is 0010 0011, priorities 0, 1 and 5 are used",
+      "expected": {
+        "service_ports": {
+          "5827": {
+            "vlan_id": 2,
+            "vlan_attr": "common",
+            "port_type": "gpon",
+            "f_s_p": "0/1/0",
+            "vpi": 0,
+            "vci": 1,
+            "flow_type": "vlan",
+            "flow_para": "2",
+            "state": "up"
+          }
+        },
+        "total": 1,
+        "up": 1,
+        "down": 0
+      }
+    }
+  ]
+}
