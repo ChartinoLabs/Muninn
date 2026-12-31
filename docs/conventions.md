@@ -267,6 +267,7 @@ When the CLI output contains a placeholder token that simply means "no value", t
 |---|---|---|
 | `-`, `--`, `n/a` | An empty table column | Omitted (`None` in `parse_with_nulls()` / Pydantic) |
 | `never` | `Last clearing of "show interface" counters never` | Kept (counters have never been cleared) |
+| `none` | Last switchover reason on IOS-XE | Omitted (there was no switchover) |
 | `None` | A port's flow control mode on IOS-XR | Kept (one of the valid flow control modes) |
 | `N/A` | Age of a static ARP entry on Arista EOS | Kept (indicates a static entry that does not age) |
 

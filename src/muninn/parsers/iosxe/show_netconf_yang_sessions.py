@@ -24,7 +24,7 @@ class NetconfYangSessionEntry(TypedDict):
     transport: str
     username: str
     source_host: str
-    global_lock: str
+    global_lock: NotRequired[str]
 
 
 class ShowNetconfYangSessionsResult(TypedDict):
@@ -91,8 +91,9 @@ class ShowNetconfYangSessionsParser(
                     "transport": row_match.group("transport"),
                     "username": row_match.group("username"),
                     "source_host": row_match.group("source"),
-                    "global_lock": row_match.group("lock"),
                 }
+                if (lock := row_match.group("lock")) != "None":
+                    sessions[sid]["global_lock"] = lock
 
         if not sessions and session_count != 0:
             raise ValueError("Missing NETCONF session rows")

@@ -22,7 +22,7 @@ class EthernetEntry(TypedDict):
     type: str
     mode: str
     status: str
-    reason: str
+    reason: NotRequired[str]
     speed: str
     vlan: NotRequired[str]
     port_channel: NotRequired[str]
@@ -34,7 +34,7 @@ class PortChannelEntry(TypedDict):
     type: str
     mode: str
     status: str
-    reason: str
+    reason: NotRequired[str]
     speed: str
     protocol: str
     vlan: NotRequired[str]
@@ -242,9 +242,10 @@ class ShowInterfaceBriefParser(
             "type": match.group("type"),
             "mode": match.group("mode"),
             "status": match.group("status"),
-            "reason": match.group("reason").strip(),
             "speed": cls._normalize_speed(match.group("speed")),
         }
+        if (reason := match.group("reason").strip()) != "none":
+            entry["reason"] = reason
         if vlan != "--":
             entry["vlan"] = vlan
         if port_ch != "--":
@@ -272,10 +273,11 @@ class ShowInterfaceBriefParser(
             "type": match.group("type"),
             "mode": match.group("mode"),
             "status": match.group("status"),
-            "reason": match.group("reason").strip(),
             "speed": cls._normalize_speed(match.group("speed")),
             "protocol": match.group("protocol"),
         }
+        if (reason := match.group("reason").strip()) != "none":
+            entry["reason"] = reason
         if vlan != "--":
             entry["vlan"] = vlan
 

@@ -18,8 +18,8 @@ class StackPortEntry(TypedDict):
 
     port1_status: str
     port2_status: str
-    port1_neighbor: str
-    port2_neighbor: str
+    port1_neighbor: NotRequired[str]
+    port2_neighbor: NotRequired[str]
 
 
 class SwitchEntry(TypedDict):
@@ -96,9 +96,11 @@ def _parse_port_row(m: re.Match[str], switches: dict[str, SwitchEntry]) -> None:
     port_entry: StackPortEntry = {
         "port1_status": m.group("port1_status").upper(),
         "port2_status": m.group("port2_status").upper(),
-        "port1_neighbor": m.group("port1_neighbor"),
-        "port2_neighbor": m.group("port2_neighbor"),
     }
+    if (neighbor := m.group("port1_neighbor")) != "None":
+        port_entry["port1_neighbor"] = neighbor
+    if (neighbor := m.group("port2_neighbor")) != "None":
+        port_entry["port2_neighbor"] = neighbor
     if switch_num in switches:
         switches[switch_num]["stack_ports"] = port_entry
 

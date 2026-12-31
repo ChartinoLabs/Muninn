@@ -67,7 +67,8 @@ def _pool_line(pool: Pool, line: str) -> None:
         case "Excluded addresses":
             pool["excluded_addresses"] = int(value)
         case "Pending event":
-            pool["pending_event"] = value.strip()
+            if (event := value.strip()) != "none":
+                pool["pending_event"] = event
         case _:
             _range_line(pool, line)
 

@@ -165,6 +165,8 @@ def _build_entry(
         "mdix": mapped["mdix"],
     }
 
+    if mapped.get("port_group_members") == "none":
+        del mapped["port_group_members"]
     for field_key in _OPTIONAL_FIELDS:
         if field_key in mapped:
             entry[field_key] = mapped[field_key]
