@@ -9,17 +9,20 @@ from muninn.schema import SchemaDoc
 
 
 class AuthorizationWithNulls(TypedDict):
-    """Authorization by product serial."""
+    """Authorization for one product role."""
 
     pid: str
-    role: str
     status: str
 
 
 class ShowLicenseAuthorizationResultWithNulls(TypedDict):
-    """Authorization status by serial number and purchase information."""
+    """Authorization status by serial number and role, and purchase information."""
 
     authorizations: dict[
-        Annotated[str, SchemaDoc(text="Product serial number.")], AuthorizationWithNulls
+        Annotated[str, SchemaDoc(text="Product serial number.")],
+        dict[
+            Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+            AuthorizationWithNulls,
+        ],
     ]
     purchased_licenses: str | None

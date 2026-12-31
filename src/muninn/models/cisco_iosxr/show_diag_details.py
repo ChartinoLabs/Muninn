@@ -26,12 +26,14 @@ class InfoModel(MuninnModel):
     pca_number: str | None = None
     pca_revision: str | None = None
     clei_code: str | None = None
-    eci_number: str | None = None
+    eci_number: list[str] | None = None
     deviation_numbers: (
         dict[Annotated[str, SchemaDoc(text="Index printed after the field name.")], str]
         | None
     ) = None
     manufacturing_test_data: str | None = None
+    field_diagnostics_data: str | None = None
+    environment_monitor_data: str | None = None
     calibration_data: str | None = None
     chassis_mac_address: str | None = None
     mac_address_block_size: int | None = None
@@ -50,7 +52,7 @@ class InfoModel(MuninnModel):
     vendor_id: str | None = None
     mainboard_serial_number: str | None = None
     capabilities: str | None = None
-    envmon_information: str | None = None
+    envmon_information: list[str] | None = None
     rma_test_history: str | None = None
     rma_number: str | None = None
     rma_history: str | None = None

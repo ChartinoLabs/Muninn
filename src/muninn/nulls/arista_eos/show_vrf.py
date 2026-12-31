@@ -18,6 +18,8 @@ class VrfEntryWithNulls(TypedDict):
     interfaces: list[str]
 
 
-ShowVrfResultWithNulls = dict[
-    Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryWithNulls
-]
+class ShowVrfResultWithNulls(TypedDict):
+    """Schema for 'show vrf' parsed output."""
+
+    maximum_number_of_vrfs_allowed: int | None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryWithNulls]

@@ -10,6 +10,8 @@ from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._columns import is_unset
+from ._fields import add
+from .show_license_udi import Role, SerialNumber
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_status import ShowLicenseStatusResultWithNulls
@@ -30,19 +32,20 @@ RequirementName = Annotated[
         "Reporting requirement label in lowercase with underscores in place of spaces."
     ),
 ]
-SerialNumber = Annotated[str, SchemaDoc("Product serial number.")]
 
 
 class TrustCode(TypedDict):
     """Trust code installation for a stack member."""
 
-    role: str
     pid: str
     installed_on: str
     valid_on: NotRequired[str]
     expired_on: NotRequired[str]
     trust_code_type: NotRequired[str]
     attributes: NotRequired[str]
+
+
+TrustCodes = dict[SerialNumber, dict[Role, TrustCode]]
 
 
 class ReportingRequirement(TypedDict):
@@ -66,7 +69,7 @@ class LicenseStatusSections(TypedDict):
     policy_attributes: NotRequired[
         dict[LicenseCategory, dict[RequirementName, ReportingRequirement]]
     ]
-    trust_code_installed: NotRequired[dict[SerialNumber, TrustCode]]
+    trust_code_installed: NotRequired[TrustCodes]
     trust_code_installed_on: NotRequired[str]
     registration: NotRequired[dict[LicenseField, str]]
     license_authorization: NotRequired[dict[LicenseField, str]]
@@ -165,30 +168,27 @@ def _trust_detail(line: str, code: TrustCode) -> None:
         code["attributes"] = value
 
 
-def _trust_codes(lines: list[str]) -> dict[str, TrustCode]:
-    codes: dict[str, TrustCode] = {}
-    device: tuple[str, ...] = ()
+def _trust_codes(lines: list[str]) -> TrustCodes:
+    codes: TrustCodes = {}
+    device = None
     code: TrustCode | None = None
     for line in lines:
         dates = _TRUST_DATES.fullmatch(line)
-        if bool(device) != bool(dates):
-            msg = f"Invalid trust code: {line}"
-            raise ValueError(msg)
-        if dates:
-            role, pid, serial = device
-            code = codes[serial] = TrustCode(role=role, pid=pid, installed_on=dates[1])
+        if device and dates:
+            role, pid, serial = device.groups()
+            code = TrustCode(pid=pid, installed_on=dates[1])
+            add(codes.setdefault(serial, {}), role, code, device[0])
             if dates[2]:
                 code["valid_on"] = dates[2]
-            device = ()
+            device = None
+        elif device or dates:
+            raise ValueError(f"Invalid trust code: {line}")
         elif match := _TRUST_DEVICE.fullmatch(line):
-            device = match.groups()
-            if device[2] in codes:
-                msg = f"Duplicate trust code for {device[2]}"
-                raise ValueError(msg)
+            device = match
         elif code:
             _trust_detail(line, code)
     if device:
-        msg = f"Missing installation date for {device[2]}"
+        msg = f"Missing installation date for {device[3]}"
         raise ValueError(msg)
     return codes
 

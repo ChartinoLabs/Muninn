@@ -20,7 +20,6 @@ class ReportingRequirementModel(MuninnModel):
 class TrustCodeModel(MuninnModel):
     """Trust code installation for a stack member."""
 
-    role: str
     pid: str
     installed_on: str
     valid_on: str | None = None
@@ -125,7 +124,13 @@ class ShowLicenseStatusModel(MuninnModel):
         | None
     ) = None
     trust_code_installed: (
-        dict[Annotated[str, SchemaDoc(text="Product serial number.")], TrustCodeModel]
+        dict[
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                TrustCodeModel,
+            ],
+        ]
         | None
     ) = None
     trust_code_installed_on: str | None = None

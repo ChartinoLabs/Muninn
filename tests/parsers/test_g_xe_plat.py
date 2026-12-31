@@ -72,10 +72,12 @@ def test_fan_without_speed(runtime: Muninn) -> None:
 
 
 def test_shared_chassis(runtime: Muninn) -> None:
-    """A single serial-keyed entry cannot represent both supervisor roles."""
+    """Supervisors on one chassis can have different installation times."""
     os, command, text = _capture("iosxe/show_license_all/003_proxy")
-    with pytest.raises(ParseError, match="Duplicate trust code"):
-        runtime.parse(os, command, text.replace("FOC2705Y8XF", "FOC2705Y8X0"))
+    result = runtime.parse(os, command, text.replace("FOC2705Y8XF", "FOC2705Y8X0"))
+    roles = result["trust_code_installed"]["FOC2705Y8X0"]
+    assert roles["Active"]["installed_on"] == "Mar 13 21:32:51 2024 UTC"
+    assert roles["Standby"]["installed_on"] == "Mar 13 21:32:52 2024 UTC"
 
 
 def test_duplicate_tty(runtime: Muninn) -> None:

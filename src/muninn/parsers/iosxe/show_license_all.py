@@ -10,9 +10,14 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
-from ._fields import CpuLoad, cpu_load
+from ._fields import CpuLoad, add, cpu_load
 from .show_license_status import LicenseStatusSections, parse_status
-from .show_license_udi import ShowLicenseUdiParser, ShowLicenseUdiResult
+from .show_license_udi import (
+    Role,
+    SerialNumber,
+    ShowLicenseUdiParser,
+    ShowLicenseUdiResult,
+)
 from .show_license_usage import EntitlementTag, License, parse_usage
 
 if TYPE_CHECKING:
@@ -25,7 +30,6 @@ LicenseField = Annotated[
         "Licensing field label in lowercase with words separated by underscores."
     ),
 ]
-SerialNumber = Annotated[str, SchemaDoc("Product serial number.")]
 ReportCounter = Annotated[
     str,
     SchemaDoc(
@@ -35,11 +39,13 @@ ReportCounter = Annotated[
 
 
 class Authorization(TypedDict):
-    """Authorization by product serial."""
+    """Authorization for one product role."""
 
     pid: str
-    role: str
     status: str
+
+
+Authorizations = dict[SerialNumber, dict[Role, Authorization]]
 
 
 class ShowLicenseAllResult(LicenseStatusSections):
@@ -51,7 +57,7 @@ class ShowLicenseAllResult(LicenseStatusSections):
     product_information: ShowLicenseUdiResult
     agent_version: str
     license_reservation: NotRequired[str]
-    authorizations: NotRequired[dict[SerialNumber, Authorization]]
+    authorizations: NotRequired[Authorizations]
     purchased_licenses: NotRequired[str]
     usage_report_summary: NotRequired[dict[ReportCounter, int]]
 
@@ -62,23 +68,22 @@ _TOTALS = re.compile(
 )
 
 
-def parse_authorizations(
-    lines: list[str], *, strict: bool = False
-) -> dict[str, Authorization]:
+def parse_authorizations(lines: list[str], *, strict: bool = False) -> Authorizations:
     """Only the standalone command restricts the input to authorization rows."""
-    entries: dict[str, Authorization] = {}
+    entries: Authorizations = {}
     pending = None
     for raw in lines:
         line = raw.strip()
         if match := re.fullmatch(r"([^:]+): PID:([^,]+),SN:(\S+)", line):
-            if pending or match[3] in entries:
+            if pending:
                 raise ValueError(f"Invalid authorization: {line}")
-            pending = match.groups()
+            pending = match
         elif line.startswith("Status: "):
             if not pending:
                 raise ValueError(f"Missing authorization identity: {line}")
-            role, pid, serial = pending
-            entries[serial] = Authorization(role=role, pid=pid, status=line[8:])
+            role, pid, serial = pending.groups()
+            entry = Authorization(pid=pid, status=line[8:])
+            add(entries.setdefault(serial, {}), role, entry, pending[0])
             pending = None
         elif (strict and line) or re.match(r"[^:]+:\s*PID:", line):
             raise ValueError(f"Bad authorization: {line}")

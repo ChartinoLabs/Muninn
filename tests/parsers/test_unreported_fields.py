@@ -83,7 +83,7 @@ def test_blank_columns(runtime: Muninn) -> None:
     row = runtime.parse("arista_eos", "show vlan", raw)["vlans"]["1"]
     assert "name" not in row and "status" not in row
     raw = _capture("arista_eos/show_vrf").partition("10.125.253.15:1")[0]
-    assert "rd" not in runtime.parse("arista_eos", "show vrf", raw)["blue"]
+    assert "rd" not in runtime.parse("arista_eos", "show vrf", raw)["vrfs"]["blue"]
 
 
 @pytest.mark.parametrize("suffix", ["routes", "advertised-routes"])

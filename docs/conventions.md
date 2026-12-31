@@ -343,7 +343,7 @@ When CLI output does not contain parseable data (as opposed to explicitly report
 | Command succeeded with zero entries | `Total cdp entries displayed : 0` | Empty container ([Rule 9](#rule-9-empty-containers-reflect-explicitly-empty-output)) |
 | CLI output is blank or whitespace-only | *(blank)* | `EmptyOutputError` |
 | Feature is not enabled | `% BGP not active`, `% CDP is not enabled` | `FeatureNotEnabledError` |
-| Device rejected the command | `% Invalid input detected` | `CommandRejectedError` |
+| Device rejected the command or could not carry it out | `% Invalid input detected`, `%Error: Invalid file: flash:x.cfg` | `CommandRejectedError` |
 | CLI output does not match expected format | *(unrecognized text)* | `ParseError` |
 | Muninn has no parser for the OS and command | | `ParserNotFoundError` |
 

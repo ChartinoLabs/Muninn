@@ -18,7 +18,6 @@ class ReportingRequirementWithNulls(TypedDict):
 class TrustCodeWithNulls(TypedDict):
     """Trust code installation for a stack member."""
 
-    role: str
     pid: str
     installed_on: str
     valid_on: str | None
@@ -61,9 +60,8 @@ class DeviceWithNulls(TypedDict):
 
 
 class MemberWithNulls(TypedDict):
-    """Stack member keyed by serial."""
+    """Product identified by serial number and role."""
 
-    role: str
     pid: str
 
 
@@ -72,16 +70,21 @@ class ShowLicenseUdiResultWithNulls(TypedDict):
 
     device: DeviceWithNulls
     ha_udi: (
-        dict[Annotated[str, SchemaDoc(text="Product serial number.")], MemberWithNulls]
+        dict[
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                MemberWithNulls,
+            ],
+        ]
         | None
     )
 
 
 class AuthorizationWithNulls(TypedDict):
-    """Authorization by product serial."""
+    """Authorization for one product role."""
 
     pid: str
-    role: str
     status: str
 
 
@@ -182,7 +185,11 @@ class ShowLicenseAllResultWithNulls(TypedDict):
     )
     trust_code_installed: (
         dict[
-            Annotated[str, SchemaDoc(text="Product serial number.")], TrustCodeWithNulls
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                TrustCodeWithNulls,
+            ],
         ]
         | None
     )
@@ -254,7 +261,10 @@ class ShowLicenseAllResultWithNulls(TypedDict):
     authorizations: (
         dict[
             Annotated[str, SchemaDoc(text="Product serial number.")],
-            AuthorizationWithNulls,
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                AuthorizationWithNulls,
+            ],
         ]
         | None
     )

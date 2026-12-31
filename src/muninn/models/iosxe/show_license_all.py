@@ -23,7 +23,6 @@ class ReportingRequirementModel(MuninnModel):
 class TrustCodeModel(MuninnModel):
     """Trust code installation for a stack member."""
 
-    role: str
     pid: str
     installed_on: str
     valid_on: str | None = None
@@ -66,9 +65,8 @@ class DeviceModel(MuninnModel):
 
 
 class MemberModel(MuninnModel):
-    """Stack member keyed by serial."""
+    """Product identified by serial number and role."""
 
-    role: str
     pid: str
 
 
@@ -77,16 +75,21 @@ class ShowLicenseUdiResultModel(MuninnModel):
 
     device: DeviceModel
     ha_udi: (
-        dict[Annotated[str, SchemaDoc(text="Product serial number.")], MemberModel]
+        dict[
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                MemberModel,
+            ],
+        ]
         | None
     ) = None
 
 
 class AuthorizationModel(MuninnModel):
-    """Authorization by product serial."""
+    """Authorization for one product role."""
 
     pid: str
-    role: str
     status: str
 
 
@@ -186,7 +189,13 @@ class ShowLicenseAllModel(MuninnModel):
         | None
     ) = None
     trust_code_installed: (
-        dict[Annotated[str, SchemaDoc(text="Product serial number.")], TrustCodeModel]
+        dict[
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                TrustCodeModel,
+            ],
+        ]
         | None
     ) = None
     trust_code_installed_on: str | None = None
@@ -256,7 +265,11 @@ class ShowLicenseAllModel(MuninnModel):
     license_reservation: str | None = None
     authorizations: (
         dict[
-            Annotated[str, SchemaDoc(text="Product serial number.")], AuthorizationModel
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                AuthorizationModel,
+            ],
         ]
         | None
     ) = None
@@ -376,7 +389,13 @@ class ShowAsaLicenseAllModel(MuninnModel):
         | None
     ) = None
     trust_code_installed: (
-        dict[Annotated[str, SchemaDoc(text="Product serial number.")], TrustCodeModel]
+        dict[
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                TrustCodeModel,
+            ],
+        ]
         | None
     ) = None
     trust_code_installed_on: str | None = None
@@ -446,7 +465,11 @@ class ShowAsaLicenseAllModel(MuninnModel):
     license_reservation: str | None = None
     authorizations: (
         dict[
-            Annotated[str, SchemaDoc(text="Product serial number.")], AuthorizationModel
+            Annotated[str, SchemaDoc(text="Product serial number.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Product role in the HA system.")],
+                AuthorizationModel,
+            ],
         ]
         | None
     ) = None
