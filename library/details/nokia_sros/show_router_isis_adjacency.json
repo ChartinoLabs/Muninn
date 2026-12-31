@@ -42,7 +42,10 @@
                   "description": null
                 },
                 "mt_id": {
-                  "type": "int",
+                  "type": {
+                    "type": "list",
+                    "items": "int"
+                  },
                   "required": true,
                   "description": null
                 }
@@ -51,6 +54,11 @@
           }
         },
         "required": true,
+        "description": null
+      },
+      "total_adjacencies": {
+        "type": "int",
+        "required": false,
         "description": null
       }
     }
@@ -68,7 +76,9 @@
               "state": "Up",
               "hold_time": 24,
               "interface": "To-GENIE01R07-LAG-7",
-              "mt_id": 0
+              "mt_id": [
+                0
+              ]
             }
           },
           "GENIE04XR1": {
@@ -76,7 +86,9 @@
               "state": "Up",
               "hold_time": 24,
               "interface": "To-GENIE04XR1-LAG-4",
-              "mt_id": 0
+              "mt_id": [
+                0
+              ]
             }
           },
           "GENIE03R07": {
@@ -84,10 +96,46 @@
               "state": "Up",
               "hold_time": 24,
               "interface": "To-GENIE03R07-LAG-9",
-              "mt_id": 0
+              "mt_id": [
+                0
+              ]
             }
           }
-        }
+        },
+        "total_adjacencies": 3
+      }
+    },
+    {
+      "name": "Two topology IDs per adjacency",
+      "input": "\n===============================================================================\nRtr Base ISIS Instance 0 Adjacency\n===============================================================================\nSystem ID                Usage State Hold Interface                     MT-ID\n-------------------------------------------------------------------------------\nR2                       L2    Up    27   R1_R2                         0,2\nR3                       L2    Up    19   R1_R3                         0,2\n-------------------------------------------------------------------------------\nAdjacencies : 2\n===============================================================================\n",
+      "expected": {
+        "router_context": "Base",
+        "isis_instance": 0,
+        "adjacencies": {
+          "R2": {
+            "L2": {
+              "state": "Up",
+              "hold_time": 27,
+              "interface": "R1_R2",
+              "mt_id": [
+                0,
+                2
+              ]
+            }
+          },
+          "R3": {
+            "L2": {
+              "state": "Up",
+              "hold_time": 19,
+              "interface": "R1_R3",
+              "mt_id": [
+                0,
+                2
+              ]
+            }
+          }
+        },
+        "total_adjacencies": 2
       }
     }
   ]
