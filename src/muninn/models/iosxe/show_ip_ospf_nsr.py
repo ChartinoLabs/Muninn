@@ -15,6 +15,12 @@ class ProcessEntryModel(MuninnModel):
 
     router_id: str
     nsr_status: str | None = None
+    checkpoint_message_sequence_number: int | None = None
+    standby_synchronization_state: str | None = None
+    bulk_sync_operations: int | None = None
+    next_sync_check_time: str | None = None
+    lsa_count: int | None = None
+    lsa_checksum_sum: str | None = None
 
 
 class ShowIpOspfNsrModel(MuninnModel):

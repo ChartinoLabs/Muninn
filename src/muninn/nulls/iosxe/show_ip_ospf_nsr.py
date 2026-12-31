@@ -13,6 +13,12 @@ class ProcessEntryWithNulls(TypedDict):
 
     router_id: str
     nsr_status: str | None
+    checkpoint_message_sequence_number: int | None
+    standby_synchronization_state: str | None
+    bulk_sync_operations: int | None
+    next_sync_check_time: str | None
+    lsa_count: int | None
+    lsa_checksum_sum: str | None
 
 
 class ShowIpOspfNsrResultWithNulls(TypedDict):
