@@ -2,43 +2,57 @@
   "os": "arista_eos",
   "command": "show vrf",
   "schema": {
-    "type": "dict",
-    "key": "str",
-    "key_description": "VRF name.",
-    "value": {
-      "name": "VrfEntry",
-      "fields": {
-        "rd": {
-          "type": "str",
-          "required": false,
-          "description": null
+    "name": "ShowVrfResult",
+    "fields": {
+      "maximum_number_of_vrfs_allowed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "rd": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "ipv4_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipv6_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
         },
-        "protocols": {
-          "type": {
-            "type": "list",
-            "items": "str"
-          },
-          "required": true,
-          "description": null
-        },
-        "ipv4_state": {
-          "type": "str",
-          "required": false,
-          "description": null
-        },
-        "ipv6_state": {
-          "type": "str",
-          "required": false,
-          "description": null
-        },
-        "interfaces": {
-          "type": {
-            "type": "list",
-            "items": "str"
-          },
-          "required": true,
-          "description": null
-        }
+        "required": true,
+        "description": null
       }
     }
   },
@@ -47,79 +61,236 @@
       "name": "Multiple VRFs with varying RD, state, and interface counts",
       "input": "  Vrf          RD                   Protocols      State             Interfaces\n------------ -------------------- -------------- ------------------- -----------------------------\n  blue         10.125.253.15:1      ipv4,ipv6      v4:no routing,    Vlan1006, Vlan2230, Vlan2231,\n                                                   v6:no routing     Vlan2232, Vlan2233, Vlan2234,\n                                                                     Vlan2235, Vlan2236, Vlan2237,\n                                                                     Vlan2238, Vlan2239, Vlan2240\n  green         <not set>           ipv4,ipv6      v4:routing,       Vlan1015, Vlan1016, Vlan1017,\n                                                   v6:no routing     Vlan1018, Vlan1019, Vlan1020,\n                                                                     Vlan1021\n  yellow        10.125.253.15:4     ipv4,ipv6      v4:routing,       Vlan1009\n                                                   v6:no routing\n  red           10.125.253.15:6     ipv4,ipv6      v4:routing,\n                                                   v6:no routing\n  black         999:999             ipv4,ipv6      v4:no routing     Management1\n",
       "expected": {
-        "blue": {
-          "rd": "10.125.253.15:1",
-          "protocols": [
-            "ipv4",
-            "ipv6"
-          ],
-          "ipv4_state": "no routing",
-          "ipv6_state": "no routing",
-          "interfaces": [
-            "Vlan1006",
-            "Vlan2230",
-            "Vlan2231",
-            "Vlan2232",
-            "Vlan2233",
-            "Vlan2234",
-            "Vlan2235",
-            "Vlan2236",
-            "Vlan2237",
-            "Vlan2238",
-            "Vlan2239",
-            "Vlan2240"
-          ]
-        },
-        "green": {
-          "protocols": [
-            "ipv4",
-            "ipv6"
-          ],
-          "ipv4_state": "routing",
-          "ipv6_state": "no routing",
-          "interfaces": [
-            "Vlan1015",
-            "Vlan1016",
-            "Vlan1017",
-            "Vlan1018",
-            "Vlan1019",
-            "Vlan1020",
-            "Vlan1021"
-          ]
-        },
-        "yellow": {
-          "rd": "10.125.253.15:4",
-          "protocols": [
-            "ipv4",
-            "ipv6"
-          ],
-          "ipv4_state": "routing",
-          "ipv6_state": "no routing",
-          "interfaces": [
-            "Vlan1009"
-          ]
-        },
-        "red": {
-          "rd": "10.125.253.15:6",
-          "protocols": [
-            "ipv4",
-            "ipv6"
-          ],
-          "ipv4_state": "routing",
-          "ipv6_state": "no routing",
-          "interfaces": []
-        },
-        "black": {
-          "rd": "999:999",
-          "protocols": [
-            "ipv4",
-            "ipv6"
-          ],
-          "ipv4_state": "no routing",
-          "interfaces": [
-            "Management1"
-          ]
+        "vrfs": {
+          "blue": {
+            "rd": "10.125.253.15:1",
+            "protocols": [
+              "ipv4",
+              "ipv6"
+            ],
+            "ipv4_state": "no routing",
+            "ipv6_state": "no routing",
+            "interfaces": [
+              "Vlan1006",
+              "Vlan2230",
+              "Vlan2231",
+              "Vlan2232",
+              "Vlan2233",
+              "Vlan2234",
+              "Vlan2235",
+              "Vlan2236",
+              "Vlan2237",
+              "Vlan2238",
+              "Vlan2239",
+              "Vlan2240"
+            ]
+          },
+          "green": {
+            "protocols": [
+              "ipv4",
+              "ipv6"
+            ],
+            "ipv4_state": "routing",
+            "ipv6_state": "no routing",
+            "interfaces": [
+              "Vlan1015",
+              "Vlan1016",
+              "Vlan1017",
+              "Vlan1018",
+              "Vlan1019",
+              "Vlan1020",
+              "Vlan1021"
+            ]
+          },
+          "yellow": {
+            "rd": "10.125.253.15:4",
+            "protocols": [
+              "ipv4",
+              "ipv6"
+            ],
+            "ipv4_state": "routing",
+            "ipv6_state": "no routing",
+            "interfaces": [
+              "Vlan1009"
+            ]
+          },
+          "red": {
+            "rd": "10.125.253.15:6",
+            "protocols": [
+              "ipv4",
+              "ipv6"
+            ],
+            "ipv4_state": "routing",
+            "ipv6_state": "no routing",
+            "interfaces": []
+          },
+          "black": {
+            "rd": "999:999",
+            "protocols": [
+              "ipv4",
+              "ipv6"
+            ],
+            "ipv4_state": "no routing",
+            "interfaces": [
+              "Management1"
+            ]
+          }
         }
+      }
+    },
+    {
+      "name": "Maximum number of VRFs and multicast routing",
+      "input": "Maximum number of vrfs allowed: 1023\n   VRF           RD              Protocols       State                     Interfaces\n------------- --------------- --------------- ---------------------------- ---------------------------\n   red           <not set>       ipv4,ipv6       v4:routing; multicast,    Ethernet10, Ethernet20/1,\n                                                 v6:no routing             Loopback0, Vlan100,\n                                                                           Vlan200\n   blue          1:1             ipv4,ipv6       v4:routing,               Ethernet20/1.10, Loopback1,\n                                                 v6:no routing             Port-Channel1.20\n\n",
+      "expected": {
+        "vrfs": {
+          "red": {
+            "protocols": [
+              "ipv4",
+              "ipv6"
+            ],
+            "ipv4_state": "routing; multicast",
+            "ipv6_state": "no routing",
+            "interfaces": [
+              "Ethernet10",
+              "Ethernet20/1",
+              "Loopback0",
+              "Vlan100",
+              "Vlan200"
+            ]
+          },
+          "blue": {
+            "rd": "1:1",
+            "protocols": [
+              "ipv4",
+              "ipv6"
+            ],
+            "ipv4_state": "routing",
+            "ipv6_state": "no routing",
+            "interfaces": [
+              "Ethernet20/1.10",
+              "Loopback1",
+              "Port-channel1.20"
+            ]
+          }
+        },
+        "maximum_number_of_vrfs_allowed": 1023
+      }
+    },
+    {
+      "name": "One row per protocol and no RD column",
+      "input": "Maximum number of VRFs allowed: 1023\n   VRF             Protocols       State         Interfaces                             \n--------------- --------------- ---------------- ---------------------------------------\n   default         IPv4            routing       Vl2000, Vl4094                         \n   default         IPv6            no routing                                           \n   guest-wan       IPv4            routing       Et4.930, Lo23, Vl23, Vl53, Vl93, Vl466 \n   guest-wan       IPv6            no routing                                           \n   p-wan           IPv4            routing       Et3, Lo29, Vl2, Vl5, Vl22, Vl29, Vl55, \n                                                 Vl99, Vl463                            \n   p-wan           IPv6            no routing                                           \n   sdwan           IPv4            routing       Et2                                    \n   sdwan           IPv6            no routing                                           \n   Sip-ext3        IPv4            routing       Et19, Vl204, Vl206, Vl207, Vl213       \n   Sip-ext3        IPv6            no routing                                           \n   Sip-wan6        IPv4            routing       Vl58, Vl89, Vl205, Vl208, Vl209, Vl210,\n                                                 Vl211, Vl212, Vl468                    \n   Sip-wan6        IPv6            no routing                                           \n   trade-wan       IPv4            routing       Et4.970, Lo26, Vl26, Vl57, Vl96, Vl465 \n   trade-wan       IPv6            no routing                                           ",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "protocols": [
+              "IPv4",
+              "IPv6"
+            ],
+            "ipv4_state": "routing",
+            "interfaces": [
+              "Vlan2000",
+              "Vlan4094"
+            ],
+            "ipv6_state": "no routing"
+          },
+          "guest-wan": {
+            "protocols": [
+              "IPv4",
+              "IPv6"
+            ],
+            "ipv4_state": "routing",
+            "interfaces": [
+              "Ethernet4.930",
+              "Loopback23",
+              "Vlan23",
+              "Vlan53",
+              "Vlan93",
+              "Vlan466"
+            ],
+            "ipv6_state": "no routing"
+          },
+          "p-wan": {
+            "protocols": [
+              "IPv4",
+              "IPv6"
+            ],
+            "ipv4_state": "routing",
+            "interfaces": [
+              "Ethernet3",
+              "Loopback29",
+              "Vlan2",
+              "Vlan5",
+              "Vlan22",
+              "Vlan29",
+              "Vlan55",
+              "Vlan99",
+              "Vlan463"
+            ],
+            "ipv6_state": "no routing"
+          },
+          "sdwan": {
+            "protocols": [
+              "IPv4",
+              "IPv6"
+            ],
+            "ipv4_state": "routing",
+            "interfaces": [
+              "Ethernet2"
+            ],
+            "ipv6_state": "no routing"
+          },
+          "Sip-ext3": {
+            "protocols": [
+              "IPv4",
+              "IPv6"
+            ],
+            "ipv4_state": "routing",
+            "interfaces": [
+              "Ethernet19",
+              "Vlan204",
+              "Vlan206",
+              "Vlan207",
+              "Vlan213"
+            ],
+            "ipv6_state": "no routing"
+          },
+          "Sip-wan6": {
+            "protocols": [
+              "IPv4",
+              "IPv6"
+            ],
+            "ipv4_state": "routing",
+            "interfaces": [
+              "Vlan58",
+              "Vlan89",
+              "Vlan205",
+              "Vlan208",
+              "Vlan209",
+              "Vlan210",
+              "Vlan211",
+              "Vlan212",
+              "Vlan468"
+            ],
+            "ipv6_state": "no routing"
+          },
+          "trade-wan": {
+            "protocols": [
+              "IPv4",
+              "IPv6"
+            ],
+            "ipv4_state": "routing",
+            "interfaces": [
+              "Ethernet4.970",
+              "Loopback26",
+              "Vlan26",
+              "Vlan57",
+              "Vlan96",
+              "Vlan465"
+            ],
+            "ipv6_state": "no routing"
+          }
+        },
+        "maximum_number_of_vrfs_allowed": 1023
       }
     }
   ]
