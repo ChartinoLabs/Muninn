@@ -18,7 +18,7 @@ class NetconfYangSessionEntryModel(MuninnModel):
     transport: str
     username: str
     source_host: str
-    global_lock: str
+    global_lock: str | None = None
 
 
 class ShowNetconfYangSessionsModel(MuninnModel):
