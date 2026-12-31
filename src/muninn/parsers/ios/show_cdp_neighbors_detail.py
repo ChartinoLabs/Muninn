@@ -1,4 +1,4 @@
-"""Parser for 'show cdp neighbors detail' command on IOS/IOS-XE."""
+"""Parser for 'show cdp neighbors detail' command on IOS, IOS-XE, and AireOS."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
@@ -49,6 +49,7 @@ class ShowCdpNeighborsDetailResult(TypedDict):
     total_entries: NotRequired[int]
 
 
+@register(OS.CISCO_AIREOS, "show cdp neighbors detail")
 @register(OS.CISCO_IOSXE, "show cdp entry *")
 @register(
     OS.CISCO_IOSXE,
@@ -66,7 +67,7 @@ class ShowCdpNeighborsDetailResult(TypedDict):
 class ShowCdpNeighborsDetailParser(
     BaseParser[ShowCdpNeighborsDetailResult, "ShowCdpNeighborsDetailResultWithNulls"]
 ):
-    """Parser for 'show cdp neighbors detail' on IOS/IOS-XE.
+    """Parser for 'show cdp neighbors detail' on IOS, IOS-XE, and AireOS.
 
     Parses detailed CDP neighbor information including software version,
     VTP domain, native VLAN, duplex, and management addresses.
@@ -88,7 +89,7 @@ class ShowCdpNeighborsDetailParser(
     )
     _HOLDTIME_PATTERN = re.compile(r"Holdtime\s*:\s*(\d+)")
     _VERSION_MARKER = re.compile(r"^Version\s*:", re.MULTILINE)
-    _ADV_VERSION_PATTERN = re.compile(r"advertisement version:\s*(\d+)")
+    _ADV_VERSION_PATTERN = re.compile(r"[Aa]dvertisement version:\s*(\d+)")
     _NATIVE_VLAN_PATTERN = re.compile(r"Native VLAN:\s*(\d+)")
     _DUPLEX_PATTERN = re.compile(r"Duplex:\s*(\S+)")
     _VTP_DOMAIN_PATTERN = re.compile(r"VTP Management Domain:\s*'([^']*)'")
@@ -311,7 +312,7 @@ class ShowCdpNeighborsDetailParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowCdpNeighborsDetailResult:
-        """Parse 'show cdp neighbors detail' output on IOS/IOS-XE.
+        """Parse 'show cdp neighbors detail' output on IOS, IOS-XE, and AireOS.
 
         Args:
             output: Raw CLI output from command.

@@ -89,6 +89,7 @@ _NETUTILS_PASSTHROUGH_OSES = frozenset(
         OS.NOKIA_SROS,
         OS.PALOALTO_PANOS,
         OS.LINUX,
+        OS.CISCO_AIREOS,
         OS.CISCO_ISE,
         OS.CISCO_VIPTELA,
     }

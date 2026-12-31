@@ -82,6 +82,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Cisco ISE (Identity Services Engine admin CLI) | `ise`, `cisco_ise` |
 | Cisco SD-WAN controllers (Viptela OS CLI) | `viptela`, `cisco_viptela` |
 | Cisco ACI (leaf and spine switches) | `aci`, `cisco_aci`, `aci-nxos` |
+| Cisco AireOS | `cisco_aireos`, `aireos`, `cisco_wlc`, `cisco_wlc_ssh`, `wlc` |
 | Cisco IOS-XE | `iosxe`, `cisco_iosxe`, `ios-xe` |
 | Cisco IOS | `ios`, `cisco_ios` |
 | Cisco IOS-XR | `iosxr`, `cisco_iosxr`, `ios-xr` |
