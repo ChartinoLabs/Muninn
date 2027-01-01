@@ -15,7 +15,7 @@ class ProcessEntryModel(MuninnModel):
 
     state: str
     type: str
-    start_cnt: int
+    start_cnt: int | None = None
     pid: int | None = None
     pc: str | None = None
     tty: int | None = None
@@ -24,7 +24,9 @@ class ProcessEntryModel(MuninnModel):
 class ShowProcessesModel(MuninnModel):
     """Schema for 'show processes' parsed output."""
 
-    processes: dict[Annotated[str, SchemaDoc(text="Process name.")], ProcessEntryModel]
+    processes: dict[
+        Annotated[str, SchemaDoc(text="Process name.")], list[ProcessEntryModel]
+    ]
 
     @classmethod
     def parse(cls, output: str) -> Self:

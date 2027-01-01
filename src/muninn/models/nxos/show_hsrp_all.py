@@ -23,6 +23,7 @@ class ActiveRouterModel(MuninnModel):
 
     address: str
     priority: int | None = None
+    expires_in_seconds: float | None = None
 
 
 class StandbyRouterModel(MuninnModel):
@@ -30,6 +31,7 @@ class StandbyRouterModel(MuninnModel):
 
     address: str
     priority: int | None = None
+    expires_in_seconds: float | None = None
 
 
 class HsrpGroupEntryModel(MuninnModel):
@@ -46,23 +48,36 @@ class HsrpGroupEntryModel(MuninnModel):
     preemption_delay: PreemptionDelayModel | None = None
     hellotime: int | None = None
     holdtime: int | None = None
+    next_hello_seconds: float | None = None
     virtual_ip: str | None = None
+    virtual_ip_type: str | None = None
     secondary_virtual_ips: list[str] | None = None
     active_router: ActiveRouterModel | None = None
     standby_router: StandbyRouterModel | None = None
     authentication_type: str | None = None
     authentication_value: str | None = None
     virtual_mac_address: str | None = None
+    virtual_mac_address_type: str | None = None
     state_changes: int | None = None
     last_state_change: str | None = None
     ip_redundancy_name: str | None = None
+    ip_redundancy_name_type: str | None = None
+
+
+class HsrpAddressFamilyModel(MuninnModel):
+    """Groups sharing one address family on an interface."""
+
+    groups: dict[
+        Annotated[str, SchemaDoc(text="HSRP group number.")], HsrpGroupEntryModel
+    ]
 
 
 class HsrpInterfaceModel(MuninnModel):
     """HSRP groups on one interface."""
 
-    groups: dict[
-        Annotated[str, SchemaDoc(text="HSRP group number.")], HsrpGroupEntryModel
+    address_families: dict[
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+        HsrpAddressFamilyModel,
     ]
 
 

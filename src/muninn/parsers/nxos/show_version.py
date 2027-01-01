@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nxos._cli import placeholder
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -33,8 +34,8 @@ class LastResetInfo(TypedDict):
 class ShowVersionResult(TypedDict):
     """Schema for 'show version' parsed output."""
 
-    # BIOS info (always present)
-    bios_version: str
+    # Virtual switches can leave both BIOS fields blank.
+    bios_version: NotRequired[str]
     bios_compile_time: NotRequired[str]
 
     # Modern NX-OS format
@@ -61,6 +62,7 @@ class ShowVersionResult(TypedDict):
     loader_version: NotRequired[str]
 
     software_banner: NotRequired[str]
+    demo_banner: NotRequired[str]
 
     # Hardware info
     chassis: NotRequired[str]
@@ -96,11 +98,11 @@ class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNull
 
     # Software version patterns
     _BIOS_VERSION = re.compile(r"^\s*BIOS:\s*version\s+(?P<version>\S+)", re.I)
-    _BIOS_COMPILE = re.compile(r"^\s*BIOS compile time:\s*(?P<time>.+)$", re.I)
+    _BIOS_COMPILE = re.compile(r"^\s*BIOS compile time:\s*(?P<time>\S.*)$", re.I)
 
     # Match NXOS version - strip trailing [build X.X.X] but keep [Feature Release]
     _NXOS_VERSION = re.compile(
-        r"^\s*NXOS:\s*version\s+(?P<version>.+?)(?:\s+\[build\s+[^\]]+\])?$", re.I
+        r"^\s*NXOS:\s*version\s+(?P<version>\S.*?)(?:\s+\[build\s+[^\]]+\])?$", re.I
     )
     _NXOS_IMAGE = re.compile(r"^\s*NXOS image file is:\s*(?P<file>.+)$", re.I)
     _NXOS_COMPILE = re.compile(r"^\s*NXOS compile time:\s*(?P<time>.+)$", re.I)
@@ -245,6 +247,9 @@ class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNull
         if line.strip() == "Cisco Nexus Operating System (NX-OS) Software":
             result["software_banner"] = line.strip()
             return True
+        if line.strip().endswith(" is a demo version of the Nexus Operating System"):
+            result["demo_banner"] = line.strip()
+            return True
         if match := cls._CHASSIS.match(line):
             chassis = f"cisco {match.group('chassis').strip()}"
             result["chassis"] = chassis
@@ -359,7 +364,9 @@ class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNull
             cls._parse_line(line, result, last_reset)
 
         # Validate required fields
-        required = ["bios_version", "cpu", "memory_kb", "device_name"]
+        required = ["cpu", "memory_kb", "device_name"]
+        if placeholder(str(result.get("nxos_version", ""))):
+            required.insert(0, "bios_version")
         if "software_banner" not in result:
             required.insert(1, "chassis")
         missing = [f for f in required if f not in result]

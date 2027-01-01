@@ -13,7 +13,7 @@ class ProcessEntryWithNulls(TypedDict):
 
     state: str
     type: str
-    start_cnt: int
+    start_cnt: int | None
     pid: int | None
     pc: str | None
     tty: int | None
@@ -23,5 +23,5 @@ class ShowProcessesResultWithNulls(TypedDict):
     """Schema for 'show processes' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="Process name.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="Process name.")], list[ProcessEntryWithNulls]
     ]

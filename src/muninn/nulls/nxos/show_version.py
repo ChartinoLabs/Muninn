@@ -27,7 +27,7 @@ class LastResetInfoWithNulls(TypedDict):
 class ShowVersionResultWithNulls(TypedDict):
     """Schema for 'show version' parsed output."""
 
-    bios_version: str
+    bios_version: str | None
     bios_compile_time: str | None
     nxos_version: str | None
     nxos_image_file: str | None
@@ -43,6 +43,7 @@ class ShowVersionResultWithNulls(TypedDict):
     pe_version: str | None
     loader_version: str | None
     software_banner: str | None
+    demo_banner: str | None
     chassis: str | None
     cpu: str
     memory_kb: int

@@ -1,14 +1,17 @@
-"""Parser for 'show hsrp all' command on NX-OS."""
+"""Parse 'show hsrp' and 'show hsrp all' on NX-OS."""
 
 import re
+from ipaddress import IPv6Address
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
+from muninn.parsers.nxos._cli import insert, placeholder
+from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS_RE
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import AddressFamily, InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_hsrp_all import ShowHsrpAllResultWithNulls
@@ -29,6 +32,7 @@ class StandbyRouter(TypedDict):
 
     address: str
     priority: NotRequired[int]
+    expires_in_seconds: NotRequired[float]
 
 
 class ActiveRouter(TypedDict):
@@ -36,6 +40,7 @@ class ActiveRouter(TypedDict):
 
     address: str
     priority: NotRequired[int]
+    expires_in_seconds: NotRequired[float]
 
 
 class HsrpGroupEntry(TypedDict):
@@ -52,22 +57,32 @@ class HsrpGroupEntry(TypedDict):
     preemption_delay: NotRequired[PreemptionDelay]
     hellotime: NotRequired[int]
     holdtime: NotRequired[int]
+    next_hello_seconds: NotRequired[float]
     virtual_ip: NotRequired[str]
+    virtual_ip_type: NotRequired[str]
     secondary_virtual_ips: NotRequired[list[str]]
     active_router: NotRequired[ActiveRouter]
     standby_router: NotRequired[StandbyRouter]
     authentication_type: NotRequired[str]
     authentication_value: NotRequired[str]
     virtual_mac_address: NotRequired[str]
+    virtual_mac_address_type: NotRequired[str]
     state_changes: NotRequired[int]
     last_state_change: NotRequired[str]
     ip_redundancy_name: NotRequired[str]
+    ip_redundancy_name_type: NotRequired[str]
+
+
+class HsrpAddressFamily(TypedDict):
+    """Groups sharing one address family on an interface."""
+
+    groups: dict[GroupNumber, HsrpGroupEntry]
 
 
 class HsrpInterface(TypedDict):
     """HSRP groups on one interface."""
 
-    groups: dict[GroupNumber, HsrpGroupEntry]
+    address_families: dict[AddressFamily, HsrpAddressFamily]
 
 
 class ShowHsrpAllResult(TypedDict):
@@ -76,9 +91,10 @@ class ShowHsrpAllResult(TypedDict):
     interfaces: dict[InterfaceName, HsrpInterface]
 
 
+@register(OS.CISCO_NXOS, "show hsrp")
 @register(OS.CISCO_NXOS, "show hsrp all")
 class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNulls"]):
-    """Parser for 'show hsrp all' command on NX-OS.
+    """Parser for 'show hsrp' and 'show hsrp all' on NX-OS.
 
     Parses operational HSRP state including group priorities, virtual IPs,
     active/standby routers, authentication, and timers.
@@ -115,9 +131,10 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
     _TIMER_PATTERN = re.compile(
         r"Hellotime\s+(?P<hello>\d+)\s+sec,\s+holdtime\s+(?P<hold>\d+)\s+sec"
     )
+    _NEXT_HELLO = re.compile(r"Next hello sent in (\d+(?:\.\d+)?) sec\(s\)")
 
     # Virtual IP address is 192.168.100.1 (Cfged)
-    _VIP_PATTERN = re.compile(r"Virtual IP address is (?P<vip>\S+)")
+    _VIP_PATTERN = re.compile(r"Virtual IP address is (?P<vip>\S+)(?:\s+\((.+)\))?")
 
     # Secondary Virtual IP address is 192.168.100.193
     _SECONDARY_VIP_INLINE_PATTERN = re.compile(
@@ -126,16 +143,9 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
 
     # Active router is local
     # Active router is 172.17.1.2, priority 150 expires in 0.661000 sec(s)
-    _ACTIVE_ROUTER_PATTERN = re.compile(
-        r"Active router is (?P<address>\S+?)\s*"
-        r"(?:,\s*priority\s+(?P<priority>\d+)\s+expires in .+)?$"
-    )
-
-    # Standby router is 192.168.100.69 , priority 200 expires in 10.174000 sec(s)
-    # Standby router is local
-    _STANDBY_ROUTER_PATTERN = re.compile(
-        r"Standby router is (?P<address>\S+?)\s*"
-        r"(?:,\s*priority\s+(?P<priority>\d+)\s+expires in .+)?$"
+    _ROUTER_PATTERN = re.compile(
+        r"(?P<role>Active|Standby) router is (?P<address>\S+?)\s*"
+        r"(?:,\s*priority\s+(?P<priority>\S+)(?:\s+expires in (?P<expiry>.+))?)?$"
     )
 
     # Authentication MD5, key-string "dr-hsrp"
@@ -147,7 +157,7 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
     )
 
     # Virtual mac address is 0000.0c9f.f384 (Default MAC)
-    _VMAC_PATTERN = re.compile(r"Virtual mac address is (?P<vmac>\S+)")
+    _VMAC_PATTERN = re.compile(r"Virtual mac address is (?P<vmac>\S+)(?:\s+\((.+)\))?")
 
     # 2 state changes, last state change 1y27w
     _STATE_CHANGES_PATTERN = re.compile(
@@ -155,25 +165,50 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
     )
 
     # IP redundancy name is hsrp-Vlan100-100 (default)
-    _REDUNDANCY_NAME_PATTERN = re.compile(r"IP redundancy name is (?P<name>\S+)")
+    _REDUNDANCY_NAME_PATTERN = re.compile(
+        r"IP redundancy name is (?P<name>\S+)(?:\s+\((.+)\))?"
+    )
 
-    # Secondary VIP listed under "Secondary VIP(s):" section
-    _SECONDARY_VIP_LIST_PATTERN = re.compile(rf"^\s+(?P<vip>{IPV4_ADDRESS})\s*$")
+    @staticmethod
+    def _is_secondary_vip(line: str) -> bool:
+        """Recognize a standalone address within the secondary VIP list."""
+        if IPV4_ADDRESS_RE.fullmatch(line):
+            return True
+        if ("::" in line or line.count(":") == 7) and re.fullmatch(
+            r"[\da-fA-F]*:\S+", line
+        ):
+            try:
+                IPv6Address(line)
+            except ValueError as exc:
+                raise ValueError(f"Invalid secondary VIP: {line}") from exc
+            return True
+        return False
 
     @classmethod
-    def _new_entry(cls, match: re.Match[str]) -> HsrpGroupEntry:
-        """Create a new HSRP group entry from a header match."""
-        return HsrpGroupEntry(
+    def _new_entry(
+        cls, match: re.Match[str], interfaces: dict[str, HsrpInterface]
+    ) -> HsrpGroupEntry:
+        """Add a group under its interface and address family."""
+        name = canonical_interface_name(match["interface"], os=OS.CISCO_NXOS)
+        interface = interfaces.setdefault(name, {"address_families": {}})
+        family = interface["address_families"].setdefault(match["af"], {"groups": {}})
+        entry = HsrpGroupEntry(
             version=int(match.group("version")),
             address_family=match.group("af"),
         )
+        insert(family["groups"], match["group"], entry, match[0])
+        return entry
 
     @classmethod
     def _parse_router(cls, match: re.Match[str]) -> ActiveRouter | StandbyRouter:
         """Parse an active or standby router match into a typed dict."""
         result: ActiveRouter = {"address": match.group("address")}
-        if match.group("priority"):
-            result["priority"] = int(match.group("priority"))
+        if (priority := match["priority"]) and not placeholder(priority):
+            if not priority.isdecimal():
+                raise ValueError(f"Invalid HSRP priority: {match[0]}")
+            result["priority"] = int(priority)
+        if expiry := re.fullmatch(r"(\d+(?:\.\d+)?) sec\(s\)", match["expiry"] or ""):
+            result["expires_in_seconds"] = float(expiry[1])
         return result
 
     @classmethod
@@ -244,6 +279,10 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
             entry["holdtime"] = int(timer_match.group("hold"))
             return True
 
+        if hello := cls._NEXT_HELLO.match(stripped):
+            entry["next_hello_seconds"] = float(hello[1])
+            return True
+
         return False
 
     @classmethod
@@ -258,19 +297,16 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
             vip_match = cls._VIP_PATTERN.search(stripped)
             if vip_match:
                 entry["virtual_ip"] = vip_match.group("vip")
+                if vip_match[2]:
+                    entry["virtual_ip_type"] = vip_match[2]
                 return True
 
-        if stripped.startswith("Active router"):
-            active_match = cls._ACTIVE_ROUTER_PATTERN.search(stripped)
-            if active_match:
-                entry["active_router"] = cls._parse_router(active_match)
-                return True
-
-        if stripped.startswith("Standby router"):
-            standby_match = cls._STANDBY_ROUTER_PATTERN.search(stripped)
-            if standby_match:
-                entry["standby_router"] = cls._parse_router(standby_match)
-                return True
+        if router := cls._ROUTER_PATTERN.match(stripped):
+            if router["role"] == "Active":
+                entry["active_router"] = cls._parse_router(router)
+            else:
+                entry["standby_router"] = cls._parse_router(router)
+            return True
 
         return False
 
@@ -290,6 +326,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
         vmac_match = cls._VMAC_PATTERN.search(stripped)
         if vmac_match:
             entry["virtual_mac_address"] = vmac_match.group("vmac")
+            if vmac_match[2]:
+                entry["virtual_mac_address_type"] = vmac_match[2]
             return True
 
         sc_match = cls._STATE_CHANGES_PATTERN.search(stripped)
@@ -301,6 +339,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
         rn_match = cls._REDUNDANCY_NAME_PATTERN.search(stripped)
         if rn_match:
             entry["ip_redundancy_name"] = rn_match.group("name")
+            if rn_match[2]:
+                entry["ip_redundancy_name_type"] = rn_match[2]
             return True
 
         return False
@@ -310,23 +350,23 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
         cls,
         stripped: str,
         entry: HsrpGroupEntry,
-    ) -> None:
-        """Dispatch a stripped line to the appropriate sub-parser."""
-        if cls._parse_line(stripped, entry):
-            return
-        if cls._parse_vip_and_router_line(stripped, entry):
-            return
-        cls._parse_metadata_line(stripped, entry)
+    ) -> bool:
+        """An unrelated line does not end a secondary address list."""
+        return (
+            cls._parse_line(stripped, entry)
+            or cls._parse_vip_and_router_line(stripped, entry)
+            or cls._parse_metadata_line(stripped, entry)
+        )
 
     @classmethod
     def parse(cls, output: str) -> ShowHsrpAllResult:
-        """Parse 'show hsrp all' output on NX-OS.
+        """Parse detailed HSRP output on NX-OS.
 
         Args:
             output: Raw CLI output from command.
 
         Returns:
-            Parsed HSRP groups keyed by interface name and group number.
+            HSRP groups keyed by interface, address family, and group number.
 
         Raises:
             ValueError: If no HSRP groups found in output.
@@ -338,34 +378,27 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
         for line in output.splitlines():
             stripped = line.strip()
             if not stripped:
-                in_secondary_vip_section = False
                 continue
 
             header_match = cls._HEADER_PATTERN.match(stripped)
             if header_match:
                 in_secondary_vip_section = False
-                current_entry = cls._new_entry(header_match)
-                intf = header_match.group("interface")
-                grp = header_match.group("group")
-                interface = interfaces.setdefault(intf, {"groups": {}})
-                interface["groups"][grp] = current_entry
+                current_entry = cls._new_entry(header_match, interfaces)
                 continue
+            if re.match(
+                rf"{INTERFACE_NAME}\s+-\s+Group\s+(?:\d+\b|.*\(HSRP-)", stripped
+            ):
+                raise ValueError(f"Invalid HSRP group header: {stripped}")
 
             if current_entry is None:
                 continue
 
-            if in_secondary_vip_section:
-                vip_match = cls._SECONDARY_VIP_LIST_PATTERN.match(line)
-                if vip_match:
-                    cls._add_secondary_vip(current_entry, vip_match.group("vip"))
-                    continue
-                in_secondary_vip_section = False
-
             if stripped.startswith("Secondary VIP(s):"):
                 in_secondary_vip_section = True
-                continue
-
-            cls._parse_entry_line(stripped, current_entry)
+            elif in_secondary_vip_section and cls._is_secondary_vip(stripped):
+                cls._add_secondary_vip(current_entry, stripped)
+            elif cls._parse_entry_line(stripped, current_entry):
+                in_secondary_vip_section = False
 
         if not interfaces:
             msg = "No HSRP groups found in output"
