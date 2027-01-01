@@ -197,6 +197,7 @@ def test_policy_class_variants(runtime: Muninn) -> None:
     """Unfamiliar class statistics stay separate from recognized counters."""
     raw = (
         _capture("show_policy-map_interface_TenGigE0_2_0_3")
+        .replace("Class cap", "Class cap\n  New statistics: Class cap")
         .replace(
             "Class class-default",
             "Class future\n  New statistics: experimental mode\nClass class-default",
@@ -207,6 +208,7 @@ def test_policy_class_variants(runtime: Muninn) -> None:
         "interfaces"
     ]["TenGigabitEthernet0/2/0/3"]["output"]["classes"]
     assert classes["cap"]["queue_id"] == "default"
+    assert classes["cap"]["details"] == "New statistics: Class cap"
     assert classes["future"]["details"] == "New statistics: experimental mode"
     assert classes["class-default"]["traffic"]["matched"]["packets"] == 0
 
@@ -386,9 +388,14 @@ def test_nested_policy_boundary(runtime: Muninn) -> None:
         "      RED random drops(packets/bytes) : 1/42\n"
     )
     nested = raw.replace("Class class-default", children + "Class class-default", 1)
-    assert runtime.parse("ios-xr", command, nested) == runtime.parse(
-        "ios-xr", command, raw
-    )
+    result = runtime.parse("ios-xr", command, nested)
+    classes = result["interfaces"]["TenGigabitEthernet0/2/0/3"]["output"]["classes"]
+    child = classes["cap"].pop("child_policies")["child-policy"]
+    assert child["realtime"]["queue_id"] == 101
+    assert child["realtime"]["traffic"]["matched"]["packets"] == 12
+    curve = child["class-default"]["wred_curves"]["1"]
+    assert curve["red_random_drops"] == {"packets": 1, "bytes": 42}
+    assert result == runtime.parse("ios-xr", command, raw)
 
 
 @pytest.mark.parametrize(

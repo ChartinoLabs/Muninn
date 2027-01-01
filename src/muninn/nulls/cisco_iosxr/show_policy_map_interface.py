@@ -23,6 +23,33 @@ class QueueLengthWithNulls(TypedDict):
     milliseconds: int
 
 
+class ChildClassStatsWithNulls(TypedDict):
+    """Statistics common to parent and child classes."""
+
+    traffic: (
+        dict[Annotated[str, SchemaDoc(text="Counter name.")], TrafficWithNulls] | None
+    )
+    wred_curves: (
+        dict[
+            Annotated[str, SchemaDoc(text="WRED curve number.")],
+            dict[Annotated[str, SchemaDoc(text="Counter name.")], TrafficWithNulls],
+        ]
+        | None
+    )
+    instantaneous_queue_packets: int | None
+    details: str | None
+    queue_id: int | str | None
+    queue_lengths: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Queue length measure, such as `high_watermark`.")
+            ],
+            QueueLengthWithNulls,
+        ]
+        | None
+    )
+
+
 class ClassStatsWithNulls(TypedDict):
     """Policy class statistics."""
 
@@ -45,6 +72,16 @@ class ClassStatsWithNulls(TypedDict):
                 str, SchemaDoc(text="Queue length measure, such as `high_watermark`.")
             ],
             QueueLengthWithNulls,
+        ]
+        | None
+    )
+    child_policies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Child policy name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Class map name.")],
+                ChildClassStatsWithNulls,
+            ],
         ]
         | None
     )

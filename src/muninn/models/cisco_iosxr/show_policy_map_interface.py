@@ -27,6 +27,33 @@ class QueueLengthModel(MuninnModel):
     milliseconds: int
 
 
+class ChildClassStatsModel(MuninnModel):
+    """Statistics common to parent and child classes."""
+
+    traffic: (
+        dict[Annotated[str, SchemaDoc(text="Counter name.")], TrafficModel] | None
+    ) = None
+    wred_curves: (
+        dict[
+            Annotated[str, SchemaDoc(text="WRED curve number.")],
+            dict[Annotated[str, SchemaDoc(text="Counter name.")], TrafficModel],
+        ]
+        | None
+    ) = None
+    instantaneous_queue_packets: int | None = None
+    details: str | None = None
+    queue_id: int | str | None = None
+    queue_lengths: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Queue length measure, such as `high_watermark`.")
+            ],
+            QueueLengthModel,
+        ]
+        | None
+    ) = None
+
+
 class ClassStatsModel(MuninnModel):
     """Policy class statistics."""
 
@@ -49,6 +76,15 @@ class ClassStatsModel(MuninnModel):
                 str, SchemaDoc(text="Queue length measure, such as `high_watermark`.")
             ],
             QueueLengthModel,
+        ]
+        | None
+    ) = None
+    child_policies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Child policy name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Class map name.")], ChildClassStatsModel
+            ],
         ]
         | None
     ) = None
