@@ -27,6 +27,26 @@
                 "required": false,
                 "description": null
               },
+              "tunnel_vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "policy_route_map": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "outgoing_inspection_rule": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inbound_ips_rule": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "ip_address": {
                 "type": "str",
                 "required": false,
@@ -233,6 +253,167 @@
                 "type": "bool",
                 "required": false,
                 "description": null
+              },
+              "ip_verify_source": {
+                "type": {
+                  "name": "VerifySource",
+                  "fields": {
+                    "reachable_via": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "acl": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "verification_drops": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "suppressed_verification_drops": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "verification_drop_rate": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_turbo_vectors": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_route_cache_flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "routing_topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Routing topology type, such as unicast.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Routing topology name.",
+                    "value": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "internet_protocol_processing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address_negotiation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "secondary_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "peer_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "unnumbered_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dialer_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "proxy_arp_scope": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_proxy_arp_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nat_domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_fast_switching_same_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_multicast_multilayer_switching": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_bridged_flow_creation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_routed_flow_creation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sampled_netflow": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "post_encapsulation_features": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "wccp_redirect_outbound": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wccp_redirect_inbound": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wccp_redirect_exclude": {
+                "type": "str",
+                "required": false,
+                "description": null
               }
             }
           }
@@ -289,7 +470,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           }
         }
       }
@@ -339,7 +533,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           }
         }
       }
@@ -387,7 +594,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "GigabitEthernet2": {
             "status": "up",
@@ -430,7 +650,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "GigabitEthernet2.10": {
             "status": "up",
@@ -474,7 +707,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "GigabitEthernet2.20": {
             "status": "up",
@@ -518,7 +764,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "GigabitEthernet3": {
             "status": "up",
@@ -561,7 +820,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "GigabitEthernet3.10": {
             "status": "up",
@@ -605,7 +877,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "GigabitEthernet3.20": {
             "status": "up",
@@ -649,11 +934,25 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "GigabitEthernet4": {
             "status": "administratively down",
-            "line_protocol": "down"
+            "line_protocol": "down",
+            "internet_protocol_processing": "disabled"
           },
           "Loopback0": {
             "status": "up",
@@ -695,7 +994,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "Loopback10": {
             "status": "up",
@@ -738,7 +1050,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "Loopback20": {
             "status": "up",
@@ -781,7 +1106,20 @@
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
             "ipv4_wccp_redirect_exclude": false,
-            "ip_clear_dont_fragment": false
+            "ip_clear_dont_fragment": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           }
         }
       }
@@ -836,7 +1174,20 @@
             ],
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
-            "ipv4_wccp_redirect_exclude": false
+            "ipv4_wccp_redirect_exclude": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "Vlan302": {
             "status": "up",
@@ -888,7 +1239,20 @@
             ],
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
-            "ipv4_wccp_redirect_exclude": false
+            "ipv4_wccp_redirect_exclude": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "Vlan303": {
             "status": "up",
@@ -942,7 +1306,20 @@
             ],
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
-            "ipv4_wccp_redirect_exclude": false
+            "ipv4_wccp_redirect_exclude": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           },
           "Vlan304": {
             "status": "up",
@@ -1001,7 +1378,20 @@
             ],
             "ipv4_wccp_redirect_outbound": false,
             "ipv4_wccp_redirect_inbound": false,
-            "ipv4_wccp_redirect_exclude": false
+            "ipv4_wccp_redirect_exclude": false,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ]
           }
         }
       }

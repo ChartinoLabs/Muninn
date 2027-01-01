@@ -1,0 +1,388 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface wireless security-profiles print terse without-paging",
+  "schema": {
+    "name": "InterfaceWirelessSecurityProfilesPrintTerseResult",
+    "fields": {
+      "profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Wireless security profile name.",
+          "value": {
+            "name": "SecurityProfile",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "authentication_types": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "unicast_ciphers": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "group_ciphers": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "wpa_pre_shared_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wpa2_pre_shared_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "supplicant_identity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "eap_methods": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "tls_mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "tls_certificate": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mschapv2_username": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mschapv2_password": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "disable_pmkid": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "static_algo_0": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "static_key_0": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "static_algo_1": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "static_key_1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "static_algo_2": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "static_key_2": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "static_algo_3": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "static_key_3": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "static_transmit_key": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "static_sta_private_algo": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "static_sta_private_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "radius_mac_authentication": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "radius_mac_accounting": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "radius_eap_accounting": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "interim_update": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "radius_mac_format": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "radius_mac_mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "radius_called_format": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "radius_mac_caching": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "group_key_update": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "management_protection": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "management_protection_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default and named WPA2 profiles with multiple ciphers",
+      "input": "0 * name=default mode=dynamic-keys authentication-types=wpa2-psk unicast-ciphers=tkip,aes-ccm group-ciphers=tkip,aes-ccm wpa-pre-shared-key= wpa2-pre-shared-key=ExamplePsk123! supplicant-identity=MikroTik eap-methods=passthrough tls-mode=no-certificates tls-certificate=none mschapv2-username= mschapv2-password= disable-pmkid=no static-algo-0=none static-key-0= static-algo-1=none static-key-1= static-algo-2=none static-key-2= static-algo-3=none static-key-3= static-transmit-key=key-0 static-sta-private-algo=none static-sta-private-key= radius-mac-authentication=no radius-mac-accounting=no radius-eap-accounting=no interim-update=0s radius-mac-format=XX:XX:XX:XX:XX:XX radius-mac-mode=as-username radius-called-format=mac:ssid radius-mac-caching=disabled group-key-update=5m management-protection=disabled management-protection-key=\n1   name=example-profile-1 mode=dynamic-keys authentication-types=wpa2-psk unicast-ciphers=tkip,aes-ccm group-ciphers=tkip,aes-ccm wpa-pre-shared-key= wpa2-pre-shared-key=ExamplePsk456! supplicant-identity=MikroTik eap-methods=passthrough tls-mode=no-certificates tls-certificate=none mschapv2-username= mschapv2-password= disable-pmkid=no static-algo-0=none static-key-0= static-algo-1=none static-key-1= static-algo-2=none static-key-2= static-algo-3=none static-key-3= static-transmit-key=key-0 static-sta-private-algo=none static-sta-private-key= radius-mac-authentication=no radius-mac-accounting=no radius-eap-accounting=no interim-update=0s radius-mac-format=XX:XX:XX:XX:XX:XX radius-mac-mode=as-username radius-called-format=mac:ssid radius-mac-caching=disabled group-key-update=5m management-protection=disabled management-protection-key=\n2   name=example-profile-2 mode=dynamic-keys authentication-types=wpa2-psk unicast-ciphers=tkip,aes-ccm group-ciphers=tkip,aes-ccm wpa-pre-shared-key= wpa2-pre-shared-key=ExamplePsk789! supplicant-identity=MikroTik eap-methods=passthrough tls-mode=no-certificates tls-certificate=none mschapv2-username= mschapv2-password= disable-pmkid=no static-algo-0=none static-key-0= static-algo-1=none static-key-1= static-algo-2=none static-key-2= static-algo-3=none static-key-3= static-transmit-key=key-0 static-sta-private-algo=none static-sta-private-key= radius-mac-authentication=no radius-mac-accounting=no radius-eap-accounting=no interim-update=0s radius-mac-format=XX:XX:XX:XX:XX:XX radius-mac-mode=as-username radius-called-format=mac:ssid radius-mac-caching=disabled group-key-update=5m management-protection=disabled management-protection-key=\n",
+      "expected": {
+        "profiles": {
+          "default": {
+            "mode": "dynamic-keys",
+            "authentication_types": [
+              "wpa2-psk"
+            ],
+            "unicast_ciphers": [
+              "tkip",
+              "aes-ccm"
+            ],
+            "group_ciphers": [
+              "tkip",
+              "aes-ccm"
+            ],
+            "wpa2_pre_shared_key": "ExamplePsk123!",
+            "supplicant_identity": "MikroTik",
+            "eap_methods": [
+              "passthrough"
+            ],
+            "tls_mode": "no-certificates",
+            "tls_certificate": "none",
+            "disable_pmkid": false,
+            "static_algo_0": "none",
+            "static_algo_1": "none",
+            "static_algo_2": "none",
+            "static_algo_3": "none",
+            "static_transmit_key": "key-0",
+            "static_sta_private_algo": "none",
+            "radius_mac_authentication": false,
+            "radius_mac_accounting": false,
+            "radius_eap_accounting": false,
+            "interim_update": "0s",
+            "radius_mac_format": "XX:XX:XX:XX:XX:XX",
+            "radius_mac_mode": "as-username",
+            "radius_called_format": "mac:ssid",
+            "radius_mac_caching": "disabled",
+            "group_key_update": "5m",
+            "management_protection": "disabled",
+            "flags": [
+              "*"
+            ]
+          },
+          "example-profile-1": {
+            "mode": "dynamic-keys",
+            "authentication_types": [
+              "wpa2-psk"
+            ],
+            "unicast_ciphers": [
+              "tkip",
+              "aes-ccm"
+            ],
+            "group_ciphers": [
+              "tkip",
+              "aes-ccm"
+            ],
+            "wpa2_pre_shared_key": "ExamplePsk456!",
+            "supplicant_identity": "MikroTik",
+            "eap_methods": [
+              "passthrough"
+            ],
+            "tls_mode": "no-certificates",
+            "tls_certificate": "none",
+            "disable_pmkid": false,
+            "static_algo_0": "none",
+            "static_algo_1": "none",
+            "static_algo_2": "none",
+            "static_algo_3": "none",
+            "static_transmit_key": "key-0",
+            "static_sta_private_algo": "none",
+            "radius_mac_authentication": false,
+            "radius_mac_accounting": false,
+            "radius_eap_accounting": false,
+            "interim_update": "0s",
+            "radius_mac_format": "XX:XX:XX:XX:XX:XX",
+            "radius_mac_mode": "as-username",
+            "radius_called_format": "mac:ssid",
+            "radius_mac_caching": "disabled",
+            "group_key_update": "5m",
+            "management_protection": "disabled"
+          },
+          "example-profile-2": {
+            "mode": "dynamic-keys",
+            "authentication_types": [
+              "wpa2-psk"
+            ],
+            "unicast_ciphers": [
+              "tkip",
+              "aes-ccm"
+            ],
+            "group_ciphers": [
+              "tkip",
+              "aes-ccm"
+            ],
+            "wpa2_pre_shared_key": "ExamplePsk789!",
+            "supplicant_identity": "MikroTik",
+            "eap_methods": [
+              "passthrough"
+            ],
+            "tls_mode": "no-certificates",
+            "tls_certificate": "none",
+            "disable_pmkid": false,
+            "static_algo_0": "none",
+            "static_algo_1": "none",
+            "static_algo_2": "none",
+            "static_algo_3": "none",
+            "static_transmit_key": "key-0",
+            "static_sta_private_algo": "none",
+            "radius_mac_authentication": false,
+            "radius_mac_accounting": false,
+            "radius_eap_accounting": false,
+            "interim_update": "0s",
+            "radius_mac_format": "XX:XX:XX:XX:XX:XX",
+            "radius_mac_mode": "as-username",
+            "radius_called_format": "mac:ssid",
+            "radius_mac_caching": "disabled",
+            "group_key_update": "5m",
+            "management_protection": "disabled"
+          }
+        }
+      }
+    },
+    {
+      "name": "Open default profile with empty authentication types and keys",
+      "input": "0 * name=default mode=none authentication-types= unicast-ciphers=aes-ccm group-ciphers=aes-ccm wpa-pre-shared-key= wpa2-pre-shared-key= supplicant-identity=MikroTik eap-methods=passthrough tls-mode=no-certificates tls-certificate=none mschapv2-username= mschapv2-password= disable-pmkid=no static-algo-0=none static-key-0= static-algo-1=none static-key-1= static-algo-2=none static-key-2= static-algo-3=none static-key-3= static-transmit-key=key-0 static-sta-private-algo=none static-sta-private-key= radius-mac-authentication=no radius-mac-accounting=no radius-eap-accounting=no interim-update=0s radius-mac-format=XX:XX:XX:XX:XX:XX radius-mac-mode=as-username radius-called-format=mac:ssid radius-mac-caching=disabled group-key-update=5m management-protection=disabled management-protection-key=\n",
+      "expected": {
+        "profiles": {
+          "default": {
+            "mode": "none",
+            "unicast_ciphers": [
+              "aes-ccm"
+            ],
+            "group_ciphers": [
+              "aes-ccm"
+            ],
+            "supplicant_identity": "MikroTik",
+            "eap_methods": [
+              "passthrough"
+            ],
+            "tls_mode": "no-certificates",
+            "tls_certificate": "none",
+            "disable_pmkid": false,
+            "static_algo_0": "none",
+            "static_algo_1": "none",
+            "static_algo_2": "none",
+            "static_algo_3": "none",
+            "static_transmit_key": "key-0",
+            "static_sta_private_algo": "none",
+            "radius_mac_authentication": false,
+            "radius_mac_accounting": false,
+            "radius_eap_accounting": false,
+            "interim_update": "0s",
+            "radius_mac_format": "XX:XX:XX:XX:XX:XX",
+            "radius_mac_mode": "as-username",
+            "radius_called_format": "mac:ssid",
+            "radius_mac_caching": "disabled",
+            "group_key_update": "5m",
+            "management_protection": "disabled",
+            "flags": [
+              "*"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

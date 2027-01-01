@@ -48,6 +48,61 @@
         "required": false,
         "description": null
       },
+      "active_message_discriminators": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Message discriminator name.",
+          "value": {
+            "name": "MessageDiscriminator",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "action": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "pattern": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "inactive_message_discriminators": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Message discriminator name.",
+          "value": {
+            "type": "ref",
+            "name": "MessageDiscriminator"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "active_filter_modules": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "esm_messages_dropped": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
       "console_logging": {
         "type": {
           "name": "LoggingSectionEntry",
@@ -64,6 +119,21 @@
             },
             "messages_logged": {
               "type": "int",
+              "required": false,
+              "description": null
+            },
+            "filtering_messages_logged": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "terminals": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Monitor logging terminal name.",
+                "value": "int"
+              },
               "required": false,
               "description": null
             },
@@ -112,6 +182,11 @@
         "required": false,
         "description": null
       },
+      "exception_logging_enabled": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
       "count_and_timestamp_logging": {
         "type": "bool",
         "required": false,
@@ -156,6 +231,11 @@
             },
             "threshold_capacity": {
               "type": "int",
+              "required": false,
+              "description": null
+            },
+            "alert": {
+              "type": "bool",
               "required": false,
               "description": null
             },
@@ -211,6 +291,21 @@
                       "required": true,
                       "description": null
                     },
+                    "tls_profile": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "authentication_disabled": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "encryption_disabled": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
                     "port": {
                       "type": "int",
                       "required": true,
@@ -261,6 +356,24 @@
               },
               "required": false,
               "description": null
+            },
+            "vrfs": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "VRF name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Syslog server address or hostname.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TrapHostEntry"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
             }
           }
         },
@@ -279,6 +392,38 @@
                 "description": null
               },
               "vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tls_profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Syslog TLS profile name.",
+          "value": {
+            "name": "TlsProfileEntry",
+            "fields": {
+              "ciphersuites": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "trustpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tls_version": {
                 "type": "str",
                 "required": false,
                 "description": null
@@ -435,7 +580,11 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": []
       }
     },
     {
@@ -738,7 +887,12 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": [],
+        "tls_profiles": {}
       }
     },
     {
@@ -803,7 +957,11 @@
           "disk_space_bytes": 104857600,
           "file_size_bytes": 10485760,
           "batch_size_bytes": 4096
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": []
       }
     },
     {
@@ -896,6 +1054,22 @@
               "sequence_number_disabled": true,
               "filtering_disabled": true
             }
+          },
+          "vrfs": {
+            "Mgmt-vrf": {
+              "55.55.55.70": {
+                "protocol": "udp",
+                "port": 514,
+                "audit_disabled": true,
+                "link_status": "up",
+                "message_lines_logged": 1189,
+                "message_lines_rate_limited": 0,
+                "message_lines_dropped_by_md": 0,
+                "xml_disabled": true,
+                "sequence_number_disabled": true,
+                "filtering_disabled": true
+              }
+            }
           }
         },
         "log_buffer_size_bytes": 214748364,
@@ -908,7 +1082,32 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": [
+          {
+            "interface": "Loopback246"
+          },
+          {
+            "interface": "GigabitEthernet1",
+            "vrf": "Mgmt-intf"
+          },
+          {
+            "interface": "Loopback1",
+            "vrf": "000000"
+          },
+          {
+            "interface": "Loopback2",
+            "vrf": "default"
+          },
+          {
+            "interface": "Loopback3",
+            "vrf": "global"
+          }
+        ],
+        "tls_profiles": {}
       }
     },
     {
@@ -931,7 +1130,9 @@
           "enabled": false
         },
         "buffer_logging": {
-          "enabled": false
+          "enabled": false,
+          "xml_disabled": true,
+          "filtering_disabled": true
         },
         "count_and_timestamp_logging": false,
         "trap_logging": {
@@ -948,8 +1149,14 @@
           "notify": true,
           "disk_space_bytes": 16384,
           "file_size_bytes": 8192,
-          "batch_size_bytes": 4096
-        }
+          "batch_size_bytes": 4096,
+          "alert": true
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "exception_logging_enabled": false,
+        "active_filter_modules": [],
+        "tls_profiles": {}
       }
     },
     {
@@ -1031,7 +1238,12 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": [],
+        "tls_profiles": {}
       }
     },
     {
@@ -1054,7 +1266,10 @@
           "level": "informational",
           "messages_logged": 1297,
           "xml_disabled": true,
-          "filtering_disabled": true
+          "filtering_disabled": true,
+          "terminals": {
+            "vty2": 1297
+          }
         },
         "buffer_logging": {
           "level": "informational",
@@ -1065,7 +1280,35 @@
         "count_and_timestamp_logging": false,
         "trap_logging": {
           "level": "informational",
-          "message_lines_logged": 5509
+          "message_lines_logged": 5509,
+          "vrfs": {
+            "MGMT": {
+              "2001:DB8::1": {
+                "protocol": "udp",
+                "port": 514,
+                "audit_disabled": true,
+                "link_status": "up",
+                "message_lines_logged": 5508,
+                "message_lines_rate_limited": 0,
+                "message_lines_dropped_by_md": 0,
+                "xml_disabled": true,
+                "sequence_number_disabled": true,
+                "filtering_disabled": true
+              },
+              "2001:DB8::2": {
+                "protocol": "udp",
+                "port": 514,
+                "audit_disabled": true,
+                "link_status": "up",
+                "message_lines_logged": 5509,
+                "message_lines_rate_limited": 0,
+                "message_lines_dropped_by_md": 0,
+                "xml_disabled": true,
+                "sequence_number_disabled": true,
+                "filtering_disabled": true
+              }
+            }
+          }
         },
         "log_buffer_size_bytes": 10000000,
         "logs": [],
@@ -1080,7 +1323,11 @@
             "interface": "Loopback0",
             "vrf": "MGMT"
           }
-        ]
+        ],
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "tls_profiles": {}
       }
     },
     {

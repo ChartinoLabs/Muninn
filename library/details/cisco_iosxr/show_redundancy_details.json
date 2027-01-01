@@ -4,6 +4,41 @@
   "schema": {
     "name": "ShowRedundancyDetailsResult",
     "fields": {
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Event name before the timestamp.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "event_ages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Event name before the timestamp.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "switchover_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reload_reasons": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Node role, either `Active` or `Standby`.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
       "nodes": {
         "type": {
           "type": "dict",
@@ -41,36 +76,129 @@
                 "type": "bool",
                 "required": false,
                 "description": null
+              },
+              "standby_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nsr_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_rmf_state": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_rmf_state_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_rmf_state_for_nsr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "standby_readiness_message": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nsr_not_ready_reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "standby_not_nsr_ready": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Node location.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Job ID.",
+                    "value": {
+                      "name": "NsrReason",
+                      "fields": {
+                        "name": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "reason": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "not_ready_set": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "not_ready_set_ago": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "reload_and_boot_info": {
+                "type": {
+                  "name": "ReloadHistory",
+                  "fields": {
+                    "events": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Event name before the timestamp.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "event_ages": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Event name before the timestamp.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "switchover_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "reload_reasons": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Node role, either `Active` or `Standby`.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
               }
             }
           }
         },
         "required": true,
-        "description": null
-      },
-      "events": {
-        "type": {
-          "type": "dict",
-          "key": "str",
-          "key_description": "Event name before the timestamp.",
-          "value": "str"
-        },
-        "required": false,
-        "description": null
-      },
-      "switchover_count": {
-        "type": "int",
-        "required": false,
-        "description": null
-      },
-      "reload_reasons": {
-        "type": {
-          "type": "dict",
-          "key": "str",
-          "key_description": "Node role, either `Active` or `Standby`.",
-          "value": "str"
-        },
-        "required": false,
         "description": null
       }
     }
@@ -100,6 +228,16 @@
           "Standby node last went not NSR-ready": "Tue Oct 20 11:12:45 2026",
           "Standby node last went NSR-ready": "Tue Oct 20 11:18:05 2026"
         },
+        "event_ages": {
+          "A9K-RSP880-SE reloaded": "9 weeks, 3 hours, 46 minutes ago",
+          "Active node booted": "9 weeks, 3 hours, 46 minutes ago",
+          "Last switch-over": "8 weeks, 1 day, 2 hours, 58 minutes ago",
+          "Standby node boot": "8 weeks, 1 day, 2 hours, 53 minutes ago",
+          "Standby node last went not ready": "8 weeks, 1 day, 2 hours, 49 minutes ago",
+          "Standby node last went ready": "8 weeks, 1 day, 2 hours, 45 minutes ago",
+          "Standby node last went not NSR-ready": "8 weeks, 1 day, 2 hours, 49 minutes ago",
+          "Standby node last went NSR-ready": "8 weeks, 1 day, 2 hours, 44 minutes ago"
+        },
         "switchover_count": 1,
         "reload_reasons": {
           "Active": "CARD_SHUTDOWN",
@@ -121,10 +259,13 @@
             "nsr_ready": true
           }
         },
-        "switchover_count": 0,
         "events": {
           "Standby node last went not NSR-ready": "Sat May  4 15:29:44 2024"
-        }
+        },
+        "event_ages": {
+          "Standby node last went not NSR-ready": "1 day, 23 hours, 41 minutes ago"
+        },
+        "switchover_count": 0
       }
     }
   ]

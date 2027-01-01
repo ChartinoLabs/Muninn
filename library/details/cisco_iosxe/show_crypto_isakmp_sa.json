@@ -68,6 +68,11 @@
                 "type": "bool",
                 "required": false,
                 "description": null
+              },
+              "isakmp_profile_name": {
+                "type": "str",
+                "required": false,
+                "description": null
               }
             }
           }
@@ -116,6 +121,32 @@
         "established_peers": {
           "192.0.2.1": {
             "192.0.2.2": {
+              "statuses": [
+                "ACTIVE"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv4 association with an ISAKMP profile after the status and an empty IPv6 table",
+      "input": "IPv4 Crypto ISAKMP SA\ndst             src             state          conn-id status\n100.0.10.2      100.13.220.2    QM_IDLE          29609 ACTIVE test1\n\nIPv6 Crypto ISAKMP SA\n",
+      "expected": {
+        "ipv4_sa": {
+          "29609": {
+            "dst": "100.0.10.2",
+            "src": "100.13.220.2",
+            "state": "QM_IDLE",
+            "conn_id": 29609,
+            "status": "ACTIVE",
+            "isakmp_profile_name": "test1"
+          }
+        },
+        "ipv6_sa": {},
+        "established_peers": {
+          "100.0.10.2": {
+            "100.13.220.2": {
               "statuses": [
                 "ACTIVE"
               ]

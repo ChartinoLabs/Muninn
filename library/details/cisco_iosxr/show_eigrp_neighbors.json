@@ -8,7 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "VRF name.",
+          "key_description": "VRF name or `default` when no VRF name is shown.",
           "value": {
             "type": "dict",
             "key": "str",
@@ -16,7 +16,7 @@
             "value": {
               "type": "dict",
               "key": "str",
-              "key_description": "EIGRP autonomous system number.",
+              "key_description": "EIGRP autonomous system number or legacy process number.",
               "value": {
                 "type": "dict",
                 "key": "str",
@@ -30,12 +30,12 @@
                     "fields": {
                       "handle": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "hold_seconds": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "uptime": {
@@ -45,22 +45,22 @@
                       },
                       "srtt_ms": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "rto": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "queue_count": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "sequence": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "bfd": {
@@ -239,6 +239,50 @@
                     "rto": 200,
                     "queue_count": 0,
                     "sequence": 3283787
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IP-EIGRP neighbors with queue and sequence before SRTT and RTO",
+      "input": "Thu Jun  1 14:31:31.200 UTC \n\nIP-EIGRP Neighbors for process 77\n  \n  Address                 Interface     Holdtime Uptime   Q      Seq  SRTT  RTO\n                                        (secs)   (h:m:s)  Count  Num  (ms)  (ms)\n  172.16.81.28             Gi0/2/0/3     13       0:00:41  0      11   4     20\n  172.16.80.28            Gi0/6/0/0      14       0:02:01  0      10   12    24\n  172.16.80.31            Gi0/6/2/5      12       0:02:02  0      4    5     20 ",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "null": {
+              "77": {
+                "172.16.81.28": {
+                  "GigabitEthernet0/2/0/3": {
+                    "hold_seconds": 13,
+                    "uptime": "0:00:41",
+                    "srtt_ms": 4,
+                    "rto": 20,
+                    "queue_count": 0,
+                    "sequence": 11
+                  }
+                },
+                "172.16.80.28": {
+                  "GigabitEthernet0/6/0/0": {
+                    "hold_seconds": 14,
+                    "uptime": "0:02:01",
+                    "srtt_ms": 12,
+                    "rto": 24,
+                    "queue_count": 0,
+                    "sequence": 10
+                  }
+                },
+                "172.16.80.31": {
+                  "GigabitEthernet0/6/2/5": {
+                    "hold_seconds": 12,
+                    "uptime": "0:02:02",
+                    "srtt_ms": 5,
+                    "rto": 20,
+                    "queue_count": 0,
+                    "sequence": 4
                   }
                 }
               }

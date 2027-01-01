@@ -41,6 +41,124 @@
                 "type": "bool",
                 "required": false,
                 "description": null
+              },
+              "standby_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nsr_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_rmf_state": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_rmf_state_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_rmf_state_for_nsr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "standby_readiness_message": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nsr_not_ready_reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "standby_not_nsr_ready": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Node location.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Job ID.",
+                    "value": {
+                      "name": "NsrReason",
+                      "fields": {
+                        "name": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "reason": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "not_ready_set": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "not_ready_set_ago": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "reload_and_boot_info": {
+                "type": {
+                  "name": "ReloadHistory",
+                  "fields": {
+                    "events": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Event name before the timestamp.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "event_ages": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Event name before the timestamp.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "switchover_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "reload_reasons": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Node role, either `Active` or `Standby`.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
               }
             }
           }
@@ -62,7 +180,16 @@
             "partner_node": "0/RP1/CPU0",
             "partner_role": "STANDBY",
             "standby_ready": true,
-            "nsr_ready": true
+            "nsr_ready": true,
+            "reload_and_boot_info": {
+              "events": {
+                "Standby node last went not NSR-ready": "Sat May  4 15:29:44 2024"
+              },
+              "event_ages": {
+                "Standby node last went not NSR-ready": "1 day, 23 hours, 41 minutes ago"
+              },
+              "switchover_count": 0
+            }
           }
         }
       }
@@ -89,6 +216,162 @@
             "has_partner": true,
             "partner_node": "0/RP0/CPU0",
             "partner_role": "UNKNOWN"
+          }
+        }
+      }
+    },
+    {
+      "name": "Route processor reload and shutdown reasons for both nodes",
+      "input": "Redundancy information for node 0/RP0/CPU0:\n==========================================\nNode 0/RP0/CPU0 is in ACTIVE role\nPartner node (0/RP1/CPU0) is in STANDBY role\nStandby node in 0/RP1/CPU0 is ready\nStandby node in 0/RP1/CPU0 is NSR-ready\n\nReload and boot info\n----------------------\nA99-RP3-32G reloaded Fri Jun 11 01:50:09 2021: 3 weeks, 5 days, 9 hours, 8 minutes ago\nActive node booted Fri Jun 11 01:50:09 2021: 3 weeks, 5 days, 9 hours, 8 minutes ago\nStandby node boot Fri Jun 11 01:54:14 2021: 3 weeks, 5 days, 9 hours, 4 minutes ago\nStandby node last went not ready Fri Jun 11 02:06:13 2021: 3 weeks, 5 days, 8 hours, 52 minutes ago\nStandby node last went ready Fri Jun 11 02:06:13 2021: 3 weeks, 5 days, 8 hours, 52 minutes ago\nStandby node last went not NSR-ready Fri Jun 11 01:51:22 2021: 3 weeks, 5 days, 9 hours, 7 minutes ago\nStandby node last went NSR-ready Fri Jun 11 02:00:49 2021: 3 weeks, 5 days, 8 hours, 57 minutes ago\nThere have been 0 switch-overs since reload\n\nActive node reload \"CARD_SHUTDOWN\"\nStandby node reload \"CARD_SHUTDOWN \"\n\n",
+      "expected": {
+        "nodes": {
+          "0/RP0/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": true,
+            "partner_node": "0/RP1/CPU0",
+            "partner_role": "STANDBY",
+            "standby_ready": true,
+            "nsr_ready": true,
+            "reload_and_boot_info": {
+              "events": {
+                "A99-RP3-32G reloaded": "Fri Jun 11 01:50:09 2021",
+                "Active node booted": "Fri Jun 11 01:50:09 2021",
+                "Standby node boot": "Fri Jun 11 01:54:14 2021",
+                "Standby node last went not ready": "Fri Jun 11 02:06:13 2021",
+                "Standby node last went ready": "Fri Jun 11 02:06:13 2021",
+                "Standby node last went not NSR-ready": "Fri Jun 11 01:51:22 2021",
+                "Standby node last went NSR-ready": "Fri Jun 11 02:00:49 2021"
+              },
+              "event_ages": {
+                "A99-RP3-32G reloaded": "3 weeks, 5 days, 9 hours, 8 minutes ago",
+                "Active node booted": "3 weeks, 5 days, 9 hours, 8 minutes ago",
+                "Standby node boot": "3 weeks, 5 days, 9 hours, 4 minutes ago",
+                "Standby node last went not ready": "3 weeks, 5 days, 8 hours, 52 minutes ago",
+                "Standby node last went ready": "3 weeks, 5 days, 8 hours, 52 minutes ago",
+                "Standby node last went not NSR-ready": "3 weeks, 5 days, 9 hours, 7 minutes ago",
+                "Standby node last went NSR-ready": "3 weeks, 5 days, 8 hours, 57 minutes ago"
+              },
+              "switchover_count": 0,
+              "reload_reasons": {
+                "Active": "CARD_SHUTDOWN",
+                "Standby": "CARD_SHUTDOWN"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Ready standby with boot and NSR history and empty reload reasons",
+      "input": "Redundancy information for node 0/RP0/CPU0:\n==========================================\nNode 0/RP0/CPU0 is in ACTIVE role\nPartner node (0/RP1/CPU0) is in STANDBY role\nStandby node in 0/RP1/CPU0 is ready\nStandby node in 0/RP1/CPU0 is NSR-ready\n\nReload and Boot Info\n-----------------------\nRP reloaded Fri Feb 13 13:17:16 2026: 5 weeks, 2 days, 19 hours, 24 minutes ago\nActive node booted Fri Feb 13 13:17:16 2026: 5 weeks, 2 days, 19 hours, 24 minutes ago\nStandby node boot Fri Feb 13 13:17:40 2026: 5 weeks, 2 days, 19 hours, 24 minutes ago\nStandby node last went not ready Wed Mar 18 16:06:59 2026: 4 days, 16 hours, 34 minutes ago\nStandby node last went ready Wed Mar 18 16:06:59 2026: 4 days, 16 hours, 34 minutes ago\nStandby node last went not NSR-ready Fri Feb 13 13:18:47 2026: 5 weeks, 2 days, 19 hours, 23 minutes ago\nStandby node last went NSR-ready Fri Feb 13 13:22:32 2026: 5 weeks, 2 days, 19 hours, 19 minutes ago\nThere have been 0 switch-overs since reload\n\nActive node reload \"\"\nStandby node reload \" \"\n",
+      "expected": {
+        "nodes": {
+          "0/RP0/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": true,
+            "partner_node": "0/RP1/CPU0",
+            "partner_role": "STANDBY",
+            "standby_ready": true,
+            "nsr_ready": true,
+            "reload_and_boot_info": {
+              "events": {
+                "RP reloaded": "Fri Feb 13 13:17:16 2026",
+                "Active node booted": "Fri Feb 13 13:17:16 2026",
+                "Standby node boot": "Fri Feb 13 13:17:40 2026",
+                "Standby node last went not ready": "Wed Mar 18 16:06:59 2026",
+                "Standby node last went ready": "Wed Mar 18 16:06:59 2026",
+                "Standby node last went not NSR-ready": "Fri Feb 13 13:18:47 2026",
+                "Standby node last went NSR-ready": "Fri Feb 13 13:22:32 2026"
+              },
+              "event_ages": {
+                "RP reloaded": "5 weeks, 2 days, 19 hours, 24 minutes ago",
+                "Active node booted": "5 weeks, 2 days, 19 hours, 24 minutes ago",
+                "Standby node boot": "5 weeks, 2 days, 19 hours, 24 minutes ago",
+                "Standby node last went not ready": "4 days, 16 hours, 34 minutes ago",
+                "Standby node last went ready": "4 days, 16 hours, 34 minutes ago",
+                "Standby node last went not NSR-ready": "5 weeks, 2 days, 19 hours, 23 minutes ago",
+                "Standby node last went NSR-ready": "5 weeks, 2 days, 19 hours, 19 minutes ago"
+              },
+              "switchover_count": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "NSR unavailable with no standby and an empty active RMF state",
+      "input": "Redundancy information for node 0/RP0/CPU0:\n==========================================\nNode 0/RP0/CPU0 is in ACTIVE role\nNode 0/RP0/CPU0 has no valid partner\n\nDetails\n--------\nCurrent active rmf state:\n    NSR not ready since Standby is not Present\n\nReload and boot info\n----------------------\nRP reloaded Wed Apr 15 17:01:08 2026: 21 hours, 58 minutes ago\nActive node booted Wed Apr 15 17:01:08 2026: 21 hours, 58 minutes ago\n\nActive node reload \"\"\n",
+      "expected": {
+        "nodes": {
+          "0/RP0/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": false,
+            "nsr_not_ready_reason": "NSR not ready since Standby is not Present",
+            "reload_and_boot_info": {
+              "events": {
+                "RP reloaded": "Wed Apr 15 17:01:08 2026",
+                "Active node booted": "Wed Apr 15 17:01:08 2026"
+              },
+              "event_ages": {
+                "RP reloaded": "21 hours, 58 minutes ago",
+                "Active node booted": "21 hours, 58 minutes ago"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Standby waiting for two processes to become NSR-ready",
+      "input": "Redundancy information for node 0/RP0/CPU0:\n==========================================\nNode 0/RP0/CPU0 is in ACTIVE role\nPartner node (0/RP1/CPU0) is in STANDBY role\nStandby node in 0/RP1/CPU0 is ready\nStandby node in 0/RP1/CPU0 is not NSR-ready\n\nDetails\n--------\nCurrent active rmf state: 4 (I_READY)\nAll standby not-ready bits clear - standby should be ready\n\nCurrent active rmf state for NSR: Not ready\n  <jid>       <node>       <name> Reason for standby not NSR-ready\n   1148   0/RP0/CPU0          pim Standby partner proc not connected to Active\n        Not ready set Wed Jul 10 11:04:15 2019: 2 minutes ago\n   1149   0/RP0/CPU0         pim6 Standby partner proc not connected to Active\n        Not ready set Wed Jul 10 11:04:15 2019: 2 minutes ago\n\nReload and boot info\n----------------------\nRP reloaded Wed Jul 10 11:02:53 2019: 3 minutes ago\nActive node booted Wed Jul 10 11:02:53 2019: 3 minutes ago\nStandby node boot Wed Jul 10 11:02:57 2019: 3 minutes ago\nStandby node last went not ready Wed Jul 10 11:04:40 2019: 1 minute ago\nStandby node last went ready Wed Jul 10 11:06:28 2019:  2 seconds ago\nStandby node last went not NSR-ready Wed Jul 10 11:04:13 2019: 2 minutes ago\nThere have been 0 switch-overs since reload\n\nActive node reload\nStandby node reload \" \"\n",
+      "expected": {
+        "nodes": {
+          "0/RP0/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": true,
+            "partner_node": "0/RP1/CPU0",
+            "partner_role": "STANDBY",
+            "standby_ready": true,
+            "nsr_ready": false,
+            "active_rmf_state": 4,
+            "active_rmf_state_name": "I_READY",
+            "standby_readiness_message": "All standby not-ready bits clear - standby should be ready",
+            "active_rmf_state_for_nsr": "Not ready",
+            "standby_not_nsr_ready": {
+              "0/RP0/CPU0": {
+                "1148": {
+                  "name": "pim",
+                  "reason": "Standby partner proc not connected to Active",
+                  "not_ready_set": "Wed Jul 10 11:04:15 2019",
+                  "not_ready_set_ago": "2 minutes ago"
+                },
+                "1149": {
+                  "name": "pim6",
+                  "reason": "Standby partner proc not connected to Active",
+                  "not_ready_set": "Wed Jul 10 11:04:15 2019",
+                  "not_ready_set_ago": "2 minutes ago"
+                }
+              }
+            },
+            "reload_and_boot_info": {
+              "events": {
+                "RP reloaded": "Wed Jul 10 11:02:53 2019",
+                "Active node booted": "Wed Jul 10 11:02:53 2019",
+                "Standby node boot": "Wed Jul 10 11:02:57 2019",
+                "Standby node last went not ready": "Wed Jul 10 11:04:40 2019",
+                "Standby node last went ready": "Wed Jul 10 11:06:28 2019",
+                "Standby node last went not NSR-ready": "Wed Jul 10 11:04:13 2019"
+              },
+              "event_ages": {
+                "RP reloaded": "3 minutes ago",
+                "Active node booted": "3 minutes ago",
+                "Standby node boot": "3 minutes ago",
+                "Standby node last went not ready": "1 minute ago",
+                "Standby node last went ready": "2 seconds ago",
+                "Standby node last went not NSR-ready": "2 minutes ago"
+              },
+              "switchover_count": 0
+            }
           }
         }
       }

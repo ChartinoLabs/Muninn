@@ -4,6 +4,250 @@
   "schema": {
     "name": "ShowEnvironmentAllResult",
     "fields": {
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply slot letter or label such as PS1.",
+          "value": {
+            "name": "PowerSupplyEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "voltage_volts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capacity_watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan number in the Fan States heading.",
+                  "value": {
+                    "name": "PowerSupplyFanEntry",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_power": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "poe_power": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "watts_pair": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": "Slash-separated wattages in printed order."
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "absent_power_supplies": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "fan_trays": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fan tray or module label, such as `FT1` or `FM0`.",
+          "value": {
+            "name": "FanTrayEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "fans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan number in the Fan States heading.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PowerSupplyFanEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "critical_alarms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "major_alarms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "minor_alarms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "configuration_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "operating_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_power_supplies": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "available_power_supplies": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "fantray": {
+        "type": {
+          "name": "Fantray",
+          "fields": {
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "power_consumed_watts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "airflow_direction": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "beacon_led": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "status_led": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "system": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "switches": {
         "type": {
           "type": "dict",
@@ -12,6 +256,40 @@
           "value": {
             "name": "SwitchEntry",
             "fields": {
+              "power_supplies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply slot letter or label such as PS1.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PowerSupplyEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "absent_power_supplies": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "fan_trays": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan tray or module label, such as `FT1` or `FM0`.",
+                  "value": {
+                    "type": "ref",
+                    "name": "FanTrayEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
               "system_temperature_state": {
                 "type": "str",
                 "required": false,
@@ -47,6 +325,59 @@
                       },
                       "maximum": {
                         "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "thresholds": {
+                        "type": {
+                          "name": "ThresholdEntry",
+                          "fields": {
+                            "minor": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "major": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "critical": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "shutdown": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
                         "required": false,
                         "description": null
                       }
@@ -142,7 +473,7 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
-                  "key_description": "Power supply slot letter.",
+                  "key_description": "Power supply slot letter or label such as PS1.",
                   "value": "str"
                 },
                 "required": false,
@@ -189,68 +520,6 @@
                 "type": {
                   "type": "ref",
                   "name": "TemperatureEntry"
-                },
-                "required": false,
-                "description": null
-              },
-              "power_supplies": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "key_description": "Power supply slot letter.",
-                  "value": {
-                    "name": "PowerSupplyEntry",
-                    "fields": {
-                      "status": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "type": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "voltage_volts": {
-                        "type": "int",
-                        "required": false,
-                        "description": null
-                      },
-                      "pid": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "serial_number": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "system_power": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "poe_power": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "watts": {
-                        "type": "int",
-                        "required": false,
-                        "description": null
-                      },
-                      "watts_pair": {
-                        "type": {
-                          "type": "list",
-                          "items": "int"
-                        },
-                        "required": false,
-                        "description": "Slash-separated wattages in printed order."
-                      }
-                    }
-                  }
                 },
                 "required": false,
                 "description": null
@@ -324,19 +593,6 @@
               "required": false,
               "description": null
             }
-          }
-        },
-        "required": false,
-        "description": null
-      },
-      "power_supplies": {
-        "type": {
-          "type": "dict",
-          "key": "str",
-          "key_description": "Power supply slot letter.",
-          "value": {
-            "type": "ref",
-            "name": "PowerSupplyEntry"
           }
         },
         "required": false,

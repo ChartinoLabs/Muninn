@@ -48,6 +48,61 @@
         "required": false,
         "description": null
       },
+      "active_message_discriminators": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Message discriminator name.",
+          "value": {
+            "name": "MessageDiscriminator",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "action": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "pattern": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "inactive_message_discriminators": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Message discriminator name.",
+          "value": {
+            "type": "ref",
+            "name": "MessageDiscriminator"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "active_filter_modules": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "esm_messages_dropped": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
       "console_logging": {
         "type": {
           "name": "LoggingSectionEntry",
@@ -64,6 +119,21 @@
             },
             "messages_logged": {
               "type": "int",
+              "required": false,
+              "description": null
+            },
+            "filtering_messages_logged": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "terminals": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Monitor logging terminal name.",
+                "value": "int"
+              },
               "required": false,
               "description": null
             },
@@ -112,6 +182,11 @@
         "required": false,
         "description": null
       },
+      "exception_logging_enabled": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
       "count_and_timestamp_logging": {
         "type": "bool",
         "required": false,
@@ -156,6 +231,11 @@
             },
             "threshold_capacity": {
               "type": "int",
+              "required": false,
+              "description": null
+            },
+            "alert": {
+              "type": "bool",
               "required": false,
               "description": null
             },
@@ -211,6 +291,21 @@
                       "required": true,
                       "description": null
                     },
+                    "tls_profile": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "authentication_disabled": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "encryption_disabled": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
                     "port": {
                       "type": "int",
                       "required": true,
@@ -261,6 +356,24 @@
               },
               "required": false,
               "description": null
+            },
+            "vrfs": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "VRF name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Syslog server address or hostname.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TrapHostEntry"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
             }
           }
         },
@@ -279,6 +392,38 @@
                 "description": null
               },
               "vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tls_profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Syslog TLS profile name.",
+          "value": {
+            "name": "TlsProfileEntry",
+            "fields": {
+              "ciphersuites": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "trustpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tls_version": {
                 "type": "str",
                 "required": false,
                 "description": null
@@ -435,7 +580,11 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": []
       }
     },
     {
@@ -512,7 +661,10 @@
           {
             "interface": "Vlan200"
           }
-        ]
+        ],
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": []
       }
     },
     {
@@ -555,7 +707,11 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": []
       }
     },
     {
@@ -627,7 +783,9 @@
             "interface": "Loopback3",
             "vrf": "global"
           }
-        ]
+        ],
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {}
       }
     },
     {
@@ -707,7 +865,9 @@
             "interface": "Loopback3",
             "vrf": "global"
           }
-        ]
+        ],
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {}
       }
     },
     {
@@ -789,7 +949,12 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "esm_messages_dropped": 0,
+        "source_interfaces": []
       }
     },
     {
@@ -886,7 +1051,11 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": []
       }
     },
     {
@@ -973,7 +1142,55 @@
         },
         "persistent_logging": {
           "enabled": false
-        }
+        },
+        "active_message_discriminators": {},
+        "inactive_message_discriminators": {},
+        "active_filter_modules": [],
+        "source_interfaces": []
+      }
+    },
+    {
+      "name": "Wrapped syslog counters, IOS logging exception size, disabled console and persistent logging, and an empty buffer",
+      "input": "Syslog logging: enabled (11 messages dropped, 1 messages rate-limited,\n                0 flushes, 0 overruns, xml disabled, filtering disabled)\n\nNo Active Message Discriminator.\n\n    Console logging: disabled\n    Monitor logging: level debugging, 0 messages logged, xml disabled,\n                     filtering disabled\n    Buffer logging:  level debugging, 1518 messages logged, xml disabled,\n                     filtering disabled\n    Logging Exception size (8192 bytes)\n    Count and timestamp logging messages: disabled\n\nPersistent logging: disabled\n\n    Trap logging: level informational, 1522 message lines logged\n\nLog Buffer (8192 bytes):\n",
+      "expected": {
+        "syslog": {
+          "enabled": true,
+          "messages_dropped": 11,
+          "messages_rate_limited": 1,
+          "flushes": 0,
+          "overruns": 0,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "active_message_discriminators": {},
+        "console_logging": {
+          "enabled": false
+        },
+        "monitor_logging": {
+          "level": "debugging",
+          "messages_logged": 0,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "buffer_logging": {
+          "level": "debugging",
+          "messages_logged": 1518,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "exception_logging": {
+          "size_bytes": 8192
+        },
+        "count_and_timestamp_logging": false,
+        "persistent_logging": {
+          "enabled": false
+        },
+        "trap_logging": {
+          "level": "informational",
+          "message_lines_logged": 1522
+        },
+        "log_buffer_size_bytes": 8192,
+        "logs": []
       }
     }
   ]

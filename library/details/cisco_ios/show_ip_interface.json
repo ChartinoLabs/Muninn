@@ -27,6 +27,26 @@
                 "required": false,
                 "description": null
               },
+              "tunnel_vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "policy_route_map": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "outgoing_inspection_rule": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inbound_ips_rule": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "ip_address": {
                 "type": "str",
                 "required": false,
@@ -233,6 +253,167 @@
                 "type": "bool",
                 "required": false,
                 "description": null
+              },
+              "ip_verify_source": {
+                "type": {
+                  "name": "VerifySource",
+                  "fields": {
+                    "reachable_via": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "acl": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "verification_drops": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "suppressed_verification_drops": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "verification_drop_rate": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_turbo_vectors": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_route_cache_flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "routing_topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Routing topology type, such as unicast.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Routing topology name.",
+                    "value": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "internet_protocol_processing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address_negotiation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "secondary_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "peer_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "unnumbered_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dialer_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "proxy_arp_scope": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_proxy_arp_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nat_domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_fast_switching_same_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_multicast_multilayer_switching": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_bridged_flow_creation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_routed_flow_creation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sampled_netflow": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "post_encapsulation_features": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "wccp_redirect_outbound": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wccp_redirect_inbound": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wccp_redirect_exclude": {
+                "type": "str",
+                "required": false,
+                "description": null
               }
             }
           }
@@ -242,5 +423,213 @@
       }
     }
   },
-  "examples": []
+  "examples": [
+    {
+      "name": "Source verification without an ACL, unicast and multicast topologies, and a second interface",
+      "input": "Vlan20 is up, line protocol is up\n  Internet address is 10.81.0.1/24\n  Broadcast address is 255.255.255.255\n  Address determined by non-volatile memory\n  MTU is 9100 bytes\n  Helper addresses are 111.222.188.253\n                       111.222.189.253\n  Directed broadcast forwarding is disabled\n  Multicast reserved groups joined: 224.0.0.1 224.0.0.2 224.0.0.22 224.0.0.13\n  Outgoing Common access list is not set\n  Outgoing access list is not set\n  Inbound Common access list is not set\n  Inbound  access list is not set\n  Proxy ARP is disabled\n  Local Proxy ARP is disabled\n  Security level is default\n  Split horizon is enabled\n  ICMP redirects are never sent\n  ICMP unreachables are always sent\n  ICMP mask replies are never sent\n  IP fast switching is enabled\n  IP Flow switching is disabled\n  IP CEF switching is enabled\n  IP CEF switching turbo vector\n  IP Null turbo vector\n  VPN Routing/Forwarding \"WALKUP\"\n  Associated unicast routing topologies:\n        Topology \"base\", operation state is UP\n  Associated multicast routing topologies:\n        Topology \"base\", operation state is UP\n  IP multicast fast switching is enabled\n  IP multicast distributed fast switching is disabled\n  IP route-cache flags are Fast, CEF\n  Router Discovery is disabled\n  IP output packet accounting is disabled\n  IP access violation accounting is disabled\n  TCP/IP header compression is disabled\n  RTP/IP header compression is disabled\n  Probe proxy name replies are disabled\n  Policy routing is disabled\n  Network address translation is disabled\n  BGP Policy Mapping is disabled\n  Input features: uRPF, MCI Check\n  Output features: MFIB Adjacency\n  IPv4 WCCP Redirect outbound is disabled\n  IPv4 WCCP Redirect inbound is disabled\n  IPv4 WCCP Redirect exclude is disabled\n  IP verify source reachable-via RX\n   0 verification drops\n   0 suppressed verification drops\n   0 verification drop-rate\nFastEthernet0 is up, line protocol is up\n  Internet address is 172.16.3.226/29\n  Broadcast address is 255.255.255.255\n  Address determined by non-volatile memory\n  MTU is 1500 bytes\n  Helper address is not set\n  Directed broadcast forwarding is disabled\n  Multicast reserved groups joined: 224.0.0.1 224.0.0.2 224.0.0.22 224.0.0.13\n      224.0.0.9 224.0.0.5\n  Outgoing access list is not set\n  Inbound  access list is not set\n  Proxy ARP is disabled\n  Local Proxy ARP is disabled\n  Security level is default\n  Split horizon is enabled\n  ICMP redirects are never sent\n  ICMP unreachables are never sent\n  ICMP mask replies are never sent\n  IP fast switching is enabled\n  IP fast switching on the same interface is disabled\n  IP Flow switching is enabled\n  IP CEF switching is enabled\n  IP CEF Flow Fast switching turbo vector\n  IP multicast fast switching is enabled\n  IP multicast distributed fast switching is disabled\n  IP route-cache flags are Fast, Flow cache, CEF, Full Flow\n  Router Discovery is disabled\n  IP output packet accounting is disabled\n  IP access violation accounting is disabled\n  TCP/IP header compression is disabled\n  RTP/IP header compression is disabled\n  Policy routing is disabled\n  Network address translation is disabled\n  BGP Policy Mapping is disabled\n  WCCP Redirect outbound is disabled\n  WCCP Redirect inbound is disabled\n  WCCP Redirect exclude is disabled\n",
+      "expected": {
+        "interfaces": {
+          "Vlan20": {
+            "status": "up",
+            "line_protocol": "up",
+            "ip_address": "10.81.0.1",
+            "prefix_length": 24,
+            "broadcast_address": "255.255.255.255",
+            "address_determined_by": "non-volatile memory",
+            "mtu": 9100,
+            "helper_addresses": [
+              "111.222.188.253",
+              "111.222.189.253"
+            ],
+            "directed_broadcast_forwarding": false,
+            "multicast_groups": [
+              "224.0.0.1",
+              "224.0.0.2",
+              "224.0.0.22",
+              "224.0.0.13"
+            ],
+            "proxy_arp": false,
+            "local_proxy_arp": false,
+            "security_level": "default",
+            "split_horizon": true,
+            "icmp_redirects": "never sent",
+            "icmp_unreachables": "always sent",
+            "icmp_mask_replies": "never sent",
+            "ip_fast_switching": true,
+            "ip_flow_switching": false,
+            "ip_cef_switching": true,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "vrf": "WALKUP",
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              },
+              "multicast": {
+                "base": "UP"
+              }
+            },
+            "ip_multicast_fast_switching": true,
+            "ip_multicast_distributed_fast_switching": false,
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ],
+            "router_discovery": false,
+            "ip_output_packet_accounting": false,
+            "ip_access_violation_accounting": false,
+            "tcp_ip_header_compression": false,
+            "rtp_ip_header_compression": false,
+            "probe_proxy_name_replies": false,
+            "policy_routing": false,
+            "network_address_translation": false,
+            "bgp_policy_mapping": false,
+            "input_features": [
+              "uRPF",
+              "MCI Check"
+            ],
+            "output_features": [
+              "MFIB Adjacency"
+            ],
+            "ipv4_wccp_redirect_outbound": false,
+            "ipv4_wccp_redirect_inbound": false,
+            "ipv4_wccp_redirect_exclude": false,
+            "ip_verify_source": {
+              "reachable_via": "RX",
+              "verification_drops": 0,
+              "suppressed_verification_drops": 0,
+              "verification_drop_rate": 0
+            }
+          },
+          "FastEthernet0": {
+            "status": "up",
+            "line_protocol": "up",
+            "ip_address": "172.16.3.226",
+            "prefix_length": 29,
+            "broadcast_address": "255.255.255.255",
+            "address_determined_by": "non-volatile memory",
+            "mtu": 1500,
+            "helper_addresses": [],
+            "directed_broadcast_forwarding": false,
+            "multicast_groups": [
+              "224.0.0.1",
+              "224.0.0.2",
+              "224.0.0.22",
+              "224.0.0.13",
+              "224.0.0.9",
+              "224.0.0.5"
+            ],
+            "proxy_arp": false,
+            "local_proxy_arp": false,
+            "security_level": "default",
+            "split_horizon": true,
+            "icmp_redirects": "never sent",
+            "icmp_unreachables": "never sent",
+            "icmp_mask_replies": "never sent",
+            "ip_fast_switching": true,
+            "ip_fast_switching_same_interface": "disabled",
+            "ip_flow_switching": true,
+            "ip_cef_switching": true,
+            "ip_turbo_vectors": [
+              "CEF Flow Fast switching"
+            ],
+            "ip_multicast_fast_switching": true,
+            "ip_multicast_distributed_fast_switching": false,
+            "ip_route_cache_flags": [
+              "Fast",
+              "Flow cache",
+              "CEF",
+              "Full Flow"
+            ],
+            "router_discovery": false,
+            "ip_output_packet_accounting": false,
+            "ip_access_violation_accounting": false,
+            "tcp_ip_header_compression": false,
+            "rtp_ip_header_compression": false,
+            "policy_routing": false,
+            "network_address_translation": false,
+            "bgp_policy_mapping": false,
+            "wccp_redirect_outbound": "disabled",
+            "wccp_redirect_inbound": "disabled",
+            "wccp_redirect_exclude": "disabled"
+          }
+        }
+      }
+    },
+    {
+      "name": "Loopback with post encapsulation features, sampled NetFlow, and flow creation settings",
+      "input": "Loopback1001 is up, line protocol is up\n  Internet address is 10.0.0.0/32\n  Broadcast address is 255.255.255.255\n  Address determined by setup command\n  MTU is 1514 bytes\n  Helper address is not set\n  Directed broadcast forwarding is disabled\n  Outgoing access list is not set\n  Inbound  access list is not set\n  Proxy ARP is enabled\n  Local Proxy ARP is disabled\n  Security level is default\n  Split horizon is enabled\n  ICMP redirects are always sent\n  ICMP unreachables are always sent\n  ICMP mask replies are never sent\n  IP fast switching is enabled\n  IP Flow switching is disabled\n  IP CEF switching is enabled\n  IP CEF switching turbo vector\n  IP Null turbo vector\n  Associated unicast routing topologies:\n        Topology \"base\", operation state is UP\n  IP multicast fast switching is enabled\n  IP multicast distributed fast switching is disabled\n  IP route-cache flags are Fast, CEF\n  Router Discovery is disabled\n  IP output packet accounting is disabled\n  IP access violation accounting is disabled\n  TCP/IP header compression is disabled\n  RTP/IP header compression is disabled\n  Probe proxy name replies are disabled\n  Policy routing is disabled\n  Network address translation is disabled\n  BGP Policy Mapping is disabled\n  Input features: MCI Check\n  Output features: IP Post Routing Processing, HW Shortcut Installation\n  Post encapsulation features: MTU Processing, IP Protocol Output Counter, IP Sendself Check, HW Shortcut Installation\n  Sampled Netflow is disabled\n  IP Routed Flow creation is disabled in netflow table\n  IP Bridged Flow creation is disabled in netflow table\n  IPv4 WCCP Redirect outbound is disabled\n  IPv4 WCCP Redirect inbound is disabled\n  IPv4 WCCP Redirect exclude is disabled\n  IP multicast multilayer switching is disabled\n",
+      "expected": {
+        "interfaces": {
+          "Loopback1001": {
+            "status": "up",
+            "line_protocol": "up",
+            "ip_address": "10.0.0.0",
+            "prefix_length": 32,
+            "broadcast_address": "255.255.255.255",
+            "address_determined_by": "setup command",
+            "mtu": 1514,
+            "helper_addresses": [],
+            "directed_broadcast_forwarding": false,
+            "proxy_arp": true,
+            "local_proxy_arp": false,
+            "security_level": "default",
+            "split_horizon": true,
+            "icmp_redirects": "always sent",
+            "icmp_unreachables": "always sent",
+            "icmp_mask_replies": "never sent",
+            "ip_fast_switching": true,
+            "ip_flow_switching": false,
+            "ip_cef_switching": true,
+            "ip_turbo_vectors": [
+              "CEF switching",
+              "Null"
+            ],
+            "routing_topologies": {
+              "unicast": {
+                "base": "UP"
+              }
+            },
+            "ip_multicast_fast_switching": true,
+            "ip_multicast_distributed_fast_switching": false,
+            "ip_route_cache_flags": [
+              "Fast",
+              "CEF"
+            ],
+            "router_discovery": false,
+            "ip_output_packet_accounting": false,
+            "ip_access_violation_accounting": false,
+            "tcp_ip_header_compression": false,
+            "rtp_ip_header_compression": false,
+            "probe_proxy_name_replies": false,
+            "policy_routing": false,
+            "network_address_translation": false,
+            "bgp_policy_mapping": false,
+            "input_features": [
+              "MCI Check"
+            ],
+            "output_features": [
+              "IP Post Routing Processing",
+              "HW Shortcut Installation"
+            ],
+            "post_encapsulation_features": [
+              "MTU Processing",
+              "IP Protocol Output Counter",
+              "IP Sendself Check",
+              "HW Shortcut Installation"
+            ],
+            "sampled_netflow": "disabled",
+            "ip_routed_flow_creation": "disabled",
+            "ip_bridged_flow_creation": "disabled",
+            "ipv4_wccp_redirect_outbound": false,
+            "ipv4_wccp_redirect_inbound": false,
+            "ipv4_wccp_redirect_exclude": false,
+            "ip_multicast_multilayer_switching": "disabled"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -4,6 +4,250 @@
   "schema": {
     "name": "ShowEnvironmentAllResult",
     "fields": {
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply slot letter or label such as PS1.",
+          "value": {
+            "name": "PowerSupplyEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "voltage_volts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capacity_watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan number in the Fan States heading.",
+                  "value": {
+                    "name": "PowerSupplyFanEntry",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_power": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "poe_power": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "watts_pair": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": "Slash-separated wattages in printed order."
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "absent_power_supplies": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "fan_trays": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fan tray or module label, such as `FT1` or `FM0`.",
+          "value": {
+            "name": "FanTrayEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "fans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan number in the Fan States heading.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PowerSupplyFanEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "critical_alarms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "major_alarms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "minor_alarms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "configuration_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "operating_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_power_supplies": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "available_power_supplies": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "fantray": {
+        "type": {
+          "name": "Fantray",
+          "fields": {
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "power_consumed_watts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "airflow_direction": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "beacon_led": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "status_led": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "system": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "switches": {
         "type": {
           "type": "dict",
@@ -12,6 +256,40 @@
           "value": {
             "name": "SwitchEntry",
             "fields": {
+              "power_supplies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply slot letter or label such as PS1.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PowerSupplyEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "absent_power_supplies": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "fan_trays": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan tray or module label, such as `FT1` or `FM0`.",
+                  "value": {
+                    "type": "ref",
+                    "name": "FanTrayEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
               "system_temperature_state": {
                 "type": "str",
                 "required": false,
@@ -47,6 +325,59 @@
                       },
                       "maximum": {
                         "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "thresholds": {
+                        "type": {
+                          "name": "ThresholdEntry",
+                          "fields": {
+                            "minor": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "major": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "critical": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "shutdown": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "<class 'NoneType'>"
+                                ]
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
                         "required": false,
                         "description": null
                       }
@@ -142,7 +473,7 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
-                  "key_description": "Power supply slot letter.",
+                  "key_description": "Power supply slot letter or label such as PS1.",
                   "value": "str"
                 },
                 "required": false,
@@ -189,68 +520,6 @@
                 "type": {
                   "type": "ref",
                   "name": "TemperatureEntry"
-                },
-                "required": false,
-                "description": null
-              },
-              "power_supplies": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "key_description": "Power supply slot letter.",
-                  "value": {
-                    "name": "PowerSupplyEntry",
-                    "fields": {
-                      "status": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "type": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "voltage_volts": {
-                        "type": "int",
-                        "required": false,
-                        "description": null
-                      },
-                      "pid": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "serial_number": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "system_power": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "poe_power": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "watts": {
-                        "type": "int",
-                        "required": false,
-                        "description": null
-                      },
-                      "watts_pair": {
-                        "type": {
-                          "type": "list",
-                          "items": "int"
-                        },
-                        "required": false,
-                        "description": "Slash-separated wattages in printed order."
-                      }
-                    }
-                  }
                 },
                 "required": false,
                 "description": null
@@ -324,19 +593,6 @@
               "required": false,
               "description": null
             }
-          }
-        },
-        "required": false,
-        "description": null
-      },
-      "power_supplies": {
-        "type": {
-          "type": "dict",
-          "key": "str",
-          "key_description": "Power supply slot letter.",
-          "value": {
-            "type": "ref",
-            "name": "PowerSupplyEntry"
           }
         },
         "required": false,
@@ -823,6 +1079,2780 @@
             "voltage_volts": 54
           }
         }
+      }
+    },
+    {
+      "name": "Chassis temperature thresholds, voltage rails, and supply and tray fans",
+      "input": "C9500X-60L4D#show environment all \n\nNumber of Critical alarms:  0\nNumber of Major alarms:     0\nNumber of Minor alarms:     0\n\n\nSensor List:  Environmental Monitoring \n Sensor           Location      State     Reading        Threshold(Minor,Major,Critical,Shutdown)\n --------------   ----------    ------    ------------   ---------------------------------------\n Temp: CPU board  R0            Normal    35    Celsius         ( 80, 86, 92, 98)(Celsius)\n Temp: GB_local   R0            Normal    42    Celsius         ( 80, 90,100,110)(Celsius)\n Temp: CPUcore:0  R0            Normal    46    Celsius         ( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:1  R0            Normal    45    Celsius         ( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:2  R0            Normal    45    Celsius         ( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:3  R0            Normal    45    Celsius         ( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:4  R0            Normal    45    Celsius         ( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:5  R0            Normal    45    Celsius         ( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:6  R0            Normal    45    Celsius         ( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:7  R0            Normal    46    Celsius         ( 86, 92, 98,104)(Celsius)\n PVCCKRHV         R0            Normal    1308  mV              na\n P3V3_PCH         R0            Normal    3317  mV              na\n P3_3V            R0            Normal    3309  mV              na\n P2V5_VPP         R0            Normal    2508  mV              na\n PVCCFUSESUS      R0            Normal    1707  mV              na\n P3_3V_STBY       R0            Normal    3319  mV              na\n A2_5V            R0            Normal    2498  mV              na\n A1_2V            R0            Normal    1201  mV              na\n P12V             R0            Normal    12102 mV              na\n P1V5_PCH         R0            Normal    1507  mV              na\n P0V6_VTT         R0            Normal    594   mV              na\n P5V              R0            Normal    5003  mV              na\n IO_SENSE_5V      R0            Normal    5005  mV              na\n FRUSATA_SENSE_3  R0            Normal    3279  mV              na\n IO_SENSE_A3V3    R0            Normal    3284  mV              na\n PVCCIN           R0            Normal    1790  mV              na\n P1V05_VCCSUS     R0            Normal    1050  mV              na\n P1V2_VDDQ        R0            Normal    1200  mV              na\n P1V05_COMBINED   R0            Normal    1050  mV              na\n P0_8VA           R0            Normal    802   mV              na\n P0_8VB           R0            Normal    801   mV              na\n P1_2VA           R0            Normal    1153  mV              na\n P1_2VB           R0            Normal    1148  mV              na\n P0_8VA_PHY01     R0            Normal    848   mV              na\n P0_8VA_PHY02     R0            Normal    846   mV              na\n P0_8VA_PHY04     R0            Normal    851   mV              na\n P0_8VA_PHY06     R0            Normal    851   mV              na\n P0_8VA_PHY07     R0            Normal    848   mV              na\n P0_8VA_PHY09     R0            Normal    848   mV              na\n P3_3V_XINDI_R    R0            Normal    3292  mV              na\n P1_2VF           R0            Normal    1202  mV              na\n P1_8V            R0            Normal    1798  mV              na\n VDD_0P75V        R0            Normal    750   mV              na\n AVDD_1P8V        R0            Normal    1797  mV              na\n VDDCK_1P15V      R0            Normal    1150  mV              na\n HBM_VPP_2P5V     R0            Normal    2501  mV              na\n VDDC_P0P76V      R0            Normal    823   mV              na\n P0V94_VDDA       R0            Normal    960   mV              na\n P1V2_HBM         R0            Normal    1197  mV              na\n P1V8_PLL         R0            Normal    1801  mV              na\n P1VF             R0            Normal    1000  mV              na\n P3_3V-BB         R0            Normal    3284  mV              na\n P3_3V_XINDI_L    R0            Normal    3294  mV              na\n P5V-BB           R0            Normal    4999  mV              na\n P7V-BB           R0            Normal    7001  mV              na\n A3P3V            R0            Normal    3295  mV              na\n P12V-BB          R0            Normal    12113 mV              na\n Temp: S1_I_00    R0            Normal    41    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_01    R0            Normal    42    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_02    R0            Normal    42    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_03    R0            Normal    42    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_04    R0            Normal    40    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_05    R0            Normal    38    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_06    R0            Normal    30    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_07    R0            Normal    36    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_08    R0            Normal    39    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_I_09    R0            Normal    33    Celsius         ( 95,105,115,125)(Celsius)\n Temp: S1_H_10    R0            Normal    38    Celsius         ( 90, 95,100,105)(Celsius)\n Temp: S1_H_11    R0            Normal    39    Celsius         ( 90, 95,100,105)(Celsius)\n\nPower                                                    Fan States\nSupply  Model No              Type  Capacity  Status     1     2\n------  --------------------  ----  --------  ---------  -----------\nPS1     C9K-PWR-1500WAC       ac    1500 W    active     good  n.a. \nPS2     C9K-PWR-1500WAC       ac    n.a.      bad-input  n.a.  n.a. \n\nFan                 Fan States\nTray    Status       1     2     \n------  ----------  ------------\nFT1     active       good  good \nFT2     active       good  good \nFT3     active       good  good \nFT4     active       good  good \nFT5     active       good  good \nFT6     active       good  good \n",
+      "expected": {
+        "critical_alarms": 0,
+        "major_alarms": 0,
+        "minor_alarms": 0,
+        "switches": {
+          "R0": {
+            "sensors": {
+              "Temp: CPU board": {
+                "state": "normal",
+                "reading": 35,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 80,
+                  "major": 86,
+                  "critical": 92,
+                  "shutdown": 98
+                }
+              },
+              "Temp: GB_local": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 80,
+                  "major": 90,
+                  "critical": 100,
+                  "shutdown": 110
+                }
+              },
+              "Temp: CPUcore:0": {
+                "state": "normal",
+                "reading": 46,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:1": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:2": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:3": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:4": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:5": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:6": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:7": {
+                "state": "normal",
+                "reading": 46,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "PVCCKRHV": {
+                "state": "normal",
+                "reading": 1308,
+                "unit": "mV"
+              },
+              "P3V3_PCH": {
+                "state": "normal",
+                "reading": 3317,
+                "unit": "mV"
+              },
+              "P3_3V": {
+                "state": "normal",
+                "reading": 3309,
+                "unit": "mV"
+              },
+              "P2V5_VPP": {
+                "state": "normal",
+                "reading": 2508,
+                "unit": "mV"
+              },
+              "PVCCFUSESUS": {
+                "state": "normal",
+                "reading": 1707,
+                "unit": "mV"
+              },
+              "P3_3V_STBY": {
+                "state": "normal",
+                "reading": 3319,
+                "unit": "mV"
+              },
+              "A2_5V": {
+                "state": "normal",
+                "reading": 2498,
+                "unit": "mV"
+              },
+              "A1_2V": {
+                "state": "normal",
+                "reading": 1201,
+                "unit": "mV"
+              },
+              "P12V": {
+                "state": "normal",
+                "reading": 12102,
+                "unit": "mV"
+              },
+              "P1V5_PCH": {
+                "state": "normal",
+                "reading": 1507,
+                "unit": "mV"
+              },
+              "P0V6_VTT": {
+                "state": "normal",
+                "reading": 594,
+                "unit": "mV"
+              },
+              "P5V": {
+                "state": "normal",
+                "reading": 5003,
+                "unit": "mV"
+              },
+              "IO_SENSE_5V": {
+                "state": "normal",
+                "reading": 5005,
+                "unit": "mV"
+              },
+              "FRUSATA_SENSE_3": {
+                "state": "normal",
+                "reading": 3279,
+                "unit": "mV"
+              },
+              "IO_SENSE_A3V3": {
+                "state": "normal",
+                "reading": 3284,
+                "unit": "mV"
+              },
+              "PVCCIN": {
+                "state": "normal",
+                "reading": 1790,
+                "unit": "mV"
+              },
+              "P1V05_VCCSUS": {
+                "state": "normal",
+                "reading": 1050,
+                "unit": "mV"
+              },
+              "P1V2_VDDQ": {
+                "state": "normal",
+                "reading": 1200,
+                "unit": "mV"
+              },
+              "P1V05_COMBINED": {
+                "state": "normal",
+                "reading": 1050,
+                "unit": "mV"
+              },
+              "P0_8VA": {
+                "state": "normal",
+                "reading": 802,
+                "unit": "mV"
+              },
+              "P0_8VB": {
+                "state": "normal",
+                "reading": 801,
+                "unit": "mV"
+              },
+              "P1_2VA": {
+                "state": "normal",
+                "reading": 1153,
+                "unit": "mV"
+              },
+              "P1_2VB": {
+                "state": "normal",
+                "reading": 1148,
+                "unit": "mV"
+              },
+              "P0_8VA_PHY01": {
+                "state": "normal",
+                "reading": 848,
+                "unit": "mV"
+              },
+              "P0_8VA_PHY02": {
+                "state": "normal",
+                "reading": 846,
+                "unit": "mV"
+              },
+              "P0_8VA_PHY04": {
+                "state": "normal",
+                "reading": 851,
+                "unit": "mV"
+              },
+              "P0_8VA_PHY06": {
+                "state": "normal",
+                "reading": 851,
+                "unit": "mV"
+              },
+              "P0_8VA_PHY07": {
+                "state": "normal",
+                "reading": 848,
+                "unit": "mV"
+              },
+              "P0_8VA_PHY09": {
+                "state": "normal",
+                "reading": 848,
+                "unit": "mV"
+              },
+              "P3_3V_XINDI_R": {
+                "state": "normal",
+                "reading": 3292,
+                "unit": "mV"
+              },
+              "P1_2VF": {
+                "state": "normal",
+                "reading": 1202,
+                "unit": "mV"
+              },
+              "P1_8V": {
+                "state": "normal",
+                "reading": 1798,
+                "unit": "mV"
+              },
+              "VDD_0P75V": {
+                "state": "normal",
+                "reading": 750,
+                "unit": "mV"
+              },
+              "AVDD_1P8V": {
+                "state": "normal",
+                "reading": 1797,
+                "unit": "mV"
+              },
+              "VDDCK_1P15V": {
+                "state": "normal",
+                "reading": 1150,
+                "unit": "mV"
+              },
+              "HBM_VPP_2P5V": {
+                "state": "normal",
+                "reading": 2501,
+                "unit": "mV"
+              },
+              "VDDC_P0P76V": {
+                "state": "normal",
+                "reading": 823,
+                "unit": "mV"
+              },
+              "P0V94_VDDA": {
+                "state": "normal",
+                "reading": 960,
+                "unit": "mV"
+              },
+              "P1V2_HBM": {
+                "state": "normal",
+                "reading": 1197,
+                "unit": "mV"
+              },
+              "P1V8_PLL": {
+                "state": "normal",
+                "reading": 1801,
+                "unit": "mV"
+              },
+              "P1VF": {
+                "state": "normal",
+                "reading": 1000,
+                "unit": "mV"
+              },
+              "P3_3V-BB": {
+                "state": "normal",
+                "reading": 3284,
+                "unit": "mV"
+              },
+              "P3_3V_XINDI_L": {
+                "state": "normal",
+                "reading": 3294,
+                "unit": "mV"
+              },
+              "P5V-BB": {
+                "state": "normal",
+                "reading": 4999,
+                "unit": "mV"
+              },
+              "P7V-BB": {
+                "state": "normal",
+                "reading": 7001,
+                "unit": "mV"
+              },
+              "A3P3V": {
+                "state": "normal",
+                "reading": 3295,
+                "unit": "mV"
+              },
+              "P12V-BB": {
+                "state": "normal",
+                "reading": 12113,
+                "unit": "mV"
+              },
+              "Temp: S1_I_00": {
+                "state": "normal",
+                "reading": 41,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_01": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_02": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_03": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_04": {
+                "state": "normal",
+                "reading": 40,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_05": {
+                "state": "normal",
+                "reading": 38,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_06": {
+                "state": "normal",
+                "reading": 30,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_07": {
+                "state": "normal",
+                "reading": 36,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_08": {
+                "state": "normal",
+                "reading": 39,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_09": {
+                "state": "normal",
+                "reading": 33,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_H_10": {
+                "state": "normal",
+                "reading": 38,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 90,
+                  "major": 95,
+                  "critical": 100,
+                  "shutdown": 105
+                }
+              },
+              "Temp: S1_H_11": {
+                "state": "normal",
+                "reading": 39,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 90,
+                  "major": 95,
+                  "critical": 100,
+                  "shutdown": 105
+                }
+              }
+            }
+          }
+        },
+        "power_supplies": {
+          "PS1": {
+            "model": "C9K-PWR-1500WAC",
+            "status": "active",
+            "type": "ac",
+            "capacity_watts": 1500,
+            "fans": {
+              "1": {
+                "status": "good"
+              }
+            }
+          },
+          "PS2": {
+            "model": "C9K-PWR-1500WAC",
+            "status": "bad-input",
+            "type": "ac"
+          }
+        },
+        "fan_trays": {
+          "FT1": {
+            "status": "active",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          },
+          "FT2": {
+            "status": "active",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          },
+          "FT3": {
+            "status": "active",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          },
+          "FT4": {
+            "status": "active",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          },
+          "FT5": {
+            "status": "active",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          },
+          "FT6": {
+            "status": "active",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "StackWise Virtual sensors by location with separate power and fan tables per member",
+      "input": "9500x-svl-dut1#show environment all\n\nNumber of Critical alarms:  0\nNumber of Major alarms:     0\nNumber of Minor alarms:     0\n\n\nSensor List:  Environmental Monitoring \n Sensor           Location      State     Reading        Threshold(Minor,Major,Critical,Shutdown)\n --------------   ----------    ------    ------------   ---------------------------------------\n Temp: CPU board  Switch1-R0    Normal    42    Celsius \t( 80, 86, 92, 98)(Celsius)\n Temp: GB_local   Switch1-R0    Normal    44    Celsius \t( 80, 90,100,110)(Celsius)\n Temp: CPUcore:0  Switch1-R0    Normal    49    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:1  Switch1-R0    Normal    49    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:2  Switch1-R0    Normal    49    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:3  Switch1-R0    Normal    49    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:4  Switch1-R0    Normal    50    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:5  Switch1-R0    Normal    49    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:6  Switch1-R0    Normal    49    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:7  Switch1-R0    Normal    49    Celsius \t( 86, 92, 98,104)(Celsius)\n PVCCKRHV         Switch1-R0    Normal    1304  mV      \tna\n P3V3_PCH         Switch1-R0    Normal    3301  mV      \tna\n P3_3V            Switch1-R0    Normal    3297  mV      \tna\n P2V5_VPP         Switch1-R0    Normal    2503  mV      \tna\n PVCCFUSESUS      Switch1-R0    Normal    1703  mV      \tna\n P3_3V_STBY       Switch1-R0    Normal    3307  mV      \tna\n A2_5V            Switch1-R0    Normal    2502  mV      \tna\n A1_2V            Switch1-R0    Normal    1200  mV      \tna\n P12V             Switch1-R0    Normal    12070 mV      \tna\n P1V5_PCH         Switch1-R0    Normal    1506  mV      \tna\n P0V6_VTT         Switch1-R0    Normal    596   mV      \tna\n P5V              Switch1-R0    Normal    4992  mV      \tna\n IO_SENSE_5V      Switch1-R0    Normal    4988  mV      \tna\n FRUSATA_SENSE_3  Switch1-R0    Normal    5     mV      \tna\n IO_SENSE_A3V3    Switch1-R0    Normal    3284  mV      \tna\n PVCCIN           Switch1-R0    Normal    1790  mV      \tna\n P1V05_VCCSUS     Switch1-R0    Normal    1050  mV      \tna\n P1V2_VDDQ        Switch1-R0    Normal    1200  mV      \tna\n P1V05_COMBINED   Switch1-R0    Normal    1050  mV      \tna\n P0_8VA           Switch1-R0    Normal    799   mV      \tna\n P0_8VB           Switch1-R0    Normal    799   mV      \tna\n P1_2VA           Switch1-R0    Normal    1205  mV      \tna\n P1_2VB           Switch1-R0    Normal    1206  mV      \tna\n P1_2VF           Switch1-R0    Normal    1197  mV      \tna\n P1_8V            Switch1-R0    Normal    1793  mV      \tna\n VDD_0P75V        Switch1-R0    Normal    752   mV      \tna\n AVDD_1P8V        Switch1-R0    Normal    1800  mV      \tna\n VDDCK_1P15V      Switch1-R0    Normal    1151  mV      \tna\n HBM_VPP_2P5V     Switch1-R0    Normal    2493  mV      \tna\n VDDC_P0P76V      Switch1-R0    Normal    825   mV      \tna\n P0V94_VDDA       Switch1-R0    Normal    958   mV      \tna\n P1V2_HBM         Switch1-R0    Normal    1197  mV      \tna\n P1V8_PLL         Switch1-R0    Normal    1803  mV      \tna\n P1VF             Switch1-R0    Normal    995   mV      \tna\n P3_3V-BB         Switch1-R0    Normal    3302  mV      \tna\n P3V3B_QSFP       Switch1-R0    Normal    3310  mV      \tna\n P5V-BB           Switch1-R0    Normal    4995  mV      \tna\n P7V-BB           Switch1-R0    Normal    6970  mV      \tna\n A3P3V            Switch1-R0    Normal    3267  mV      \tna\n P12V-BB          Switch1-R0    Normal    12098 mV      \tna\n Temp: S1_I_00    Switch1-R0    Normal    45    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_01    Switch1-R0    Normal    45    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_02    Switch1-R0    Normal    48    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_03    Switch1-R0    Normal    44    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_04    Switch1-R0    Normal    47    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_05    Switch1-R0    Normal    46    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_06    Switch1-R0    Normal    41    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_07    Switch1-R0    Normal    39    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_08    Switch1-R0    Normal    41    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_09    Switch1-R0    Normal    42    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_H_10    Switch1-R0    Normal    42    Celsius \t( 90, 95,100,105)(Celsius)\n Temp: S1_H_11    Switch1-R0    Normal    43    Celsius \t( 90, 95,100,105)(Celsius)\n Temp: CPU board  Switch2-R0    Normal    38    Celsius \t( 80, 86, 92, 98)(Celsius)\n Temp: GB_local   Switch2-R0    Normal    41    Celsius \t( 80, 90,100,110)(Celsius)\n Temp: CPUcore:0  Switch2-R0    Normal    44    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:1  Switch2-R0    Normal    43    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:2  Switch2-R0    Normal    43    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:3  Switch2-R0    Normal    44    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:4  Switch2-R0    Normal    44    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:5  Switch2-R0    Normal    44    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:6  Switch2-R0    Normal    44    Celsius \t( 86, 92, 98,104)(Celsius)\n Temp: CPUcore:7  Switch2-R0    Normal    44    Celsius \t( 86, 92, 98,104)(Celsius)\n PVCCKRHV         Switch2-R0    Normal    1306  mV      \tna\n P3V3_PCH         Switch2-R0    Normal    3312  mV      \tna\n P3_3V            Switch2-R0    Normal    3306  mV      \tna\n P2V5_VPP         Switch2-R0    Normal    2507  mV      \tna\n PVCCFUSESUS      Switch2-R0    Normal    1705  mV      \tna\n P3_3V_STBY       Switch2-R0    Normal    3322  mV      \tna\n A2_5V            Switch2-R0    Normal    2505  mV      \tna\n A1_2V            Switch2-R0    Normal    1202  mV      \tna\n P12V             Switch2-R0    Normal    12082 mV      \tna\n P1V5_PCH         Switch2-R0    Normal    1505  mV      \tna\n P0V6_VTT         Switch2-R0    Normal    596   mV      \tna\n P5V              Switch2-R0    Normal    5003  mV      \tna\n IO_SENSE_5V      Switch2-R0    Normal    5004  mV      \tna\n FRUSATA_SENSE_3  Switch2-R0    Normal    6     mV      \tna\n IO_SENSE_A3V3    Switch2-R0    Normal    3297  mV      \tna\n PVCCIN           Switch2-R0    Normal    1780  mV      \tna\n P1V05_VCCSUS     Switch2-R0    Normal    1050  mV      \tna\n P1V2_VDDQ        Switch2-R0    Normal    1200  mV      \tna\n P1V05_COMBINED   Switch2-R0    Normal    1050  mV      \tna\n P0_8VA           Switch2-R0    Normal    802   mV      \tna\n P0_8VB           Switch2-R0    Normal    801   mV      \tna\n P1_2VA           Switch2-R0    Normal    1205  mV      \tna\n P1_2VB           Switch2-R0    Normal    1203  mV      \tna\n P1_2VF           Switch2-R0    Normal    1203  mV      \tna\n P1_8V            Switch2-R0    Normal    1793  mV      \tna\n VDD_0P75V        Switch2-R0    Normal    754   mV      \tna\n AVDD_1P8V        Switch2-R0    Normal    1796  mV      \tna\n VDDCK_1P15V      Switch2-R0    Normal    1150  mV      \tna\n HBM_VPP_2P5V     Switch2-R0    Normal    2504  mV      \tna\n VDDC_P0P76V      Switch2-R0    Normal    825   mV      \tna\n P0V94_VDDA       Switch2-R0    Normal    961   mV      \tna\n P1V2_HBM         Switch2-R0    Normal    1197  mV      \tna\n P1V8_PLL         Switch2-R0    Normal    1802  mV      \tna\n P1VF             Switch2-R0    Normal    1000  mV      \tna\n P3_3V-BB         Switch2-R0    Normal    3297  mV      \tna\n P3V3B_QSFP       Switch2-R0    Normal    3303  mV      \tna\n P5V-BB           Switch2-R0    Normal    4998  mV      \tna\n P7V-BB           Switch2-R0    Normal    6983  mV      \tna\n A3P3V            Switch2-R0    Normal    3299  mV      \tna\n P12V-BB          Switch2-R0    Normal    12093 mV      \tna\n Temp: S1_I_00    Switch2-R0    Normal    40    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_01    Switch2-R0    Normal    41    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_02    Switch2-R0    Normal    45    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_03    Switch2-R0    Normal    42    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_04    Switch2-R0    Normal    38    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_05    Switch2-R0    Normal    42    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_06    Switch2-R0    Normal    36    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_07    Switch2-R0    Normal    36    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_08    Switch2-R0    Normal    34    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_I_09    Switch2-R0    Normal    36    Celsius \t( 95,105,115,125)(Celsius)\n Temp: S1_H_10    Switch2-R0    Normal    36    Celsius \t( 90, 95,100,105)(Celsius)\n Temp: S1_H_11    Switch2-R0    Normal    37    Celsius \t( 90, 95,100,105)(Celsius)\n\nSwitch:1\n\nPower                                                    Fan States\nSupply  Model No              Type  Capacity  Status     1     2\n------  --------------------  ----  --------  ---------  -----------\nPS1     C9K-PWR-1500WAC-R     ac    n.a.      bad-input  n.a.  n.a. \nPS2     C9K-PWR-1500WAC       ac    1500 W    active     good  n.a. \n\nFan                 Fan States\nTray    Status       1     2     \n------  ----------  ------------\nFT1     active       good  good \nFT2     active       good  good \nFT3     active       good  good \nFT4     active       good  good \nFT5     active       good  good \nFT6     active       good  good \n\nSwitch:2\n\nPower                                                    Fan States\nSupply  Model No              Type  Capacity  Status     1     2\n------  --------------------  ----  --------  ---------  -----------\nPS1     C9K-PWR-1500WAC-R     ac    1500 W    active     good  n.a. \nPS2     C9K-PWR-1500WAC       ac    n.a.      bad-input  n.a.  n.a. \n\nFan                 Fan States\nTray    Status       1     2     \n------  ----------  ------------\nFT1     active       good  good \nFT2     active       good  good \nFT3     active       good  good \nFT4     active       good  good \nFT5     active       good  good \nFT6     active       good  good ",
+      "expected": {
+        "critical_alarms": 0,
+        "major_alarms": 0,
+        "minor_alarms": 0,
+        "switches": {
+          "Switch1-R0": {
+            "sensors": {
+              "Temp: CPU board": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 80,
+                  "major": 86,
+                  "critical": 92,
+                  "shutdown": 98
+                }
+              },
+              "Temp: GB_local": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 80,
+                  "major": 90,
+                  "critical": 100,
+                  "shutdown": 110
+                }
+              },
+              "Temp: CPUcore:0": {
+                "state": "normal",
+                "reading": 49,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:1": {
+                "state": "normal",
+                "reading": 49,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:2": {
+                "state": "normal",
+                "reading": 49,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:3": {
+                "state": "normal",
+                "reading": 49,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:4": {
+                "state": "normal",
+                "reading": 50,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:5": {
+                "state": "normal",
+                "reading": 49,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:6": {
+                "state": "normal",
+                "reading": 49,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:7": {
+                "state": "normal",
+                "reading": 49,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "PVCCKRHV": {
+                "state": "normal",
+                "reading": 1304,
+                "unit": "mV"
+              },
+              "P3V3_PCH": {
+                "state": "normal",
+                "reading": 3301,
+                "unit": "mV"
+              },
+              "P3_3V": {
+                "state": "normal",
+                "reading": 3297,
+                "unit": "mV"
+              },
+              "P2V5_VPP": {
+                "state": "normal",
+                "reading": 2503,
+                "unit": "mV"
+              },
+              "PVCCFUSESUS": {
+                "state": "normal",
+                "reading": 1703,
+                "unit": "mV"
+              },
+              "P3_3V_STBY": {
+                "state": "normal",
+                "reading": 3307,
+                "unit": "mV"
+              },
+              "A2_5V": {
+                "state": "normal",
+                "reading": 2502,
+                "unit": "mV"
+              },
+              "A1_2V": {
+                "state": "normal",
+                "reading": 1200,
+                "unit": "mV"
+              },
+              "P12V": {
+                "state": "normal",
+                "reading": 12070,
+                "unit": "mV"
+              },
+              "P1V5_PCH": {
+                "state": "normal",
+                "reading": 1506,
+                "unit": "mV"
+              },
+              "P0V6_VTT": {
+                "state": "normal",
+                "reading": 596,
+                "unit": "mV"
+              },
+              "P5V": {
+                "state": "normal",
+                "reading": 4992,
+                "unit": "mV"
+              },
+              "IO_SENSE_5V": {
+                "state": "normal",
+                "reading": 4988,
+                "unit": "mV"
+              },
+              "FRUSATA_SENSE_3": {
+                "state": "normal",
+                "reading": 5,
+                "unit": "mV"
+              },
+              "IO_SENSE_A3V3": {
+                "state": "normal",
+                "reading": 3284,
+                "unit": "mV"
+              },
+              "PVCCIN": {
+                "state": "normal",
+                "reading": 1790,
+                "unit": "mV"
+              },
+              "P1V05_VCCSUS": {
+                "state": "normal",
+                "reading": 1050,
+                "unit": "mV"
+              },
+              "P1V2_VDDQ": {
+                "state": "normal",
+                "reading": 1200,
+                "unit": "mV"
+              },
+              "P1V05_COMBINED": {
+                "state": "normal",
+                "reading": 1050,
+                "unit": "mV"
+              },
+              "P0_8VA": {
+                "state": "normal",
+                "reading": 799,
+                "unit": "mV"
+              },
+              "P0_8VB": {
+                "state": "normal",
+                "reading": 799,
+                "unit": "mV"
+              },
+              "P1_2VA": {
+                "state": "normal",
+                "reading": 1205,
+                "unit": "mV"
+              },
+              "P1_2VB": {
+                "state": "normal",
+                "reading": 1206,
+                "unit": "mV"
+              },
+              "P1_2VF": {
+                "state": "normal",
+                "reading": 1197,
+                "unit": "mV"
+              },
+              "P1_8V": {
+                "state": "normal",
+                "reading": 1793,
+                "unit": "mV"
+              },
+              "VDD_0P75V": {
+                "state": "normal",
+                "reading": 752,
+                "unit": "mV"
+              },
+              "AVDD_1P8V": {
+                "state": "normal",
+                "reading": 1800,
+                "unit": "mV"
+              },
+              "VDDCK_1P15V": {
+                "state": "normal",
+                "reading": 1151,
+                "unit": "mV"
+              },
+              "HBM_VPP_2P5V": {
+                "state": "normal",
+                "reading": 2493,
+                "unit": "mV"
+              },
+              "VDDC_P0P76V": {
+                "state": "normal",
+                "reading": 825,
+                "unit": "mV"
+              },
+              "P0V94_VDDA": {
+                "state": "normal",
+                "reading": 958,
+                "unit": "mV"
+              },
+              "P1V2_HBM": {
+                "state": "normal",
+                "reading": 1197,
+                "unit": "mV"
+              },
+              "P1V8_PLL": {
+                "state": "normal",
+                "reading": 1803,
+                "unit": "mV"
+              },
+              "P1VF": {
+                "state": "normal",
+                "reading": 995,
+                "unit": "mV"
+              },
+              "P3_3V-BB": {
+                "state": "normal",
+                "reading": 3302,
+                "unit": "mV"
+              },
+              "P3V3B_QSFP": {
+                "state": "normal",
+                "reading": 3310,
+                "unit": "mV"
+              },
+              "P5V-BB": {
+                "state": "normal",
+                "reading": 4995,
+                "unit": "mV"
+              },
+              "P7V-BB": {
+                "state": "normal",
+                "reading": 6970,
+                "unit": "mV"
+              },
+              "A3P3V": {
+                "state": "normal",
+                "reading": 3267,
+                "unit": "mV"
+              },
+              "P12V-BB": {
+                "state": "normal",
+                "reading": 12098,
+                "unit": "mV"
+              },
+              "Temp: S1_I_00": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_01": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_02": {
+                "state": "normal",
+                "reading": 48,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_03": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_04": {
+                "state": "normal",
+                "reading": 47,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_05": {
+                "state": "normal",
+                "reading": 46,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_06": {
+                "state": "normal",
+                "reading": 41,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_07": {
+                "state": "normal",
+                "reading": 39,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_08": {
+                "state": "normal",
+                "reading": 41,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_09": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_H_10": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 90,
+                  "major": 95,
+                  "critical": 100,
+                  "shutdown": 105
+                }
+              },
+              "Temp: S1_H_11": {
+                "state": "normal",
+                "reading": 43,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 90,
+                  "major": 95,
+                  "critical": 100,
+                  "shutdown": 105
+                }
+              }
+            }
+          },
+          "Switch2-R0": {
+            "sensors": {
+              "Temp: CPU board": {
+                "state": "normal",
+                "reading": 38,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 80,
+                  "major": 86,
+                  "critical": 92,
+                  "shutdown": 98
+                }
+              },
+              "Temp: GB_local": {
+                "state": "normal",
+                "reading": 41,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 80,
+                  "major": 90,
+                  "critical": 100,
+                  "shutdown": 110
+                }
+              },
+              "Temp: CPUcore:0": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:1": {
+                "state": "normal",
+                "reading": 43,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:2": {
+                "state": "normal",
+                "reading": 43,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:3": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:4": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:5": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:6": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "Temp: CPUcore:7": {
+                "state": "normal",
+                "reading": 44,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 86,
+                  "major": 92,
+                  "critical": 98,
+                  "shutdown": 104
+                }
+              },
+              "PVCCKRHV": {
+                "state": "normal",
+                "reading": 1306,
+                "unit": "mV"
+              },
+              "P3V3_PCH": {
+                "state": "normal",
+                "reading": 3312,
+                "unit": "mV"
+              },
+              "P3_3V": {
+                "state": "normal",
+                "reading": 3306,
+                "unit": "mV"
+              },
+              "P2V5_VPP": {
+                "state": "normal",
+                "reading": 2507,
+                "unit": "mV"
+              },
+              "PVCCFUSESUS": {
+                "state": "normal",
+                "reading": 1705,
+                "unit": "mV"
+              },
+              "P3_3V_STBY": {
+                "state": "normal",
+                "reading": 3322,
+                "unit": "mV"
+              },
+              "A2_5V": {
+                "state": "normal",
+                "reading": 2505,
+                "unit": "mV"
+              },
+              "A1_2V": {
+                "state": "normal",
+                "reading": 1202,
+                "unit": "mV"
+              },
+              "P12V": {
+                "state": "normal",
+                "reading": 12082,
+                "unit": "mV"
+              },
+              "P1V5_PCH": {
+                "state": "normal",
+                "reading": 1505,
+                "unit": "mV"
+              },
+              "P0V6_VTT": {
+                "state": "normal",
+                "reading": 596,
+                "unit": "mV"
+              },
+              "P5V": {
+                "state": "normal",
+                "reading": 5003,
+                "unit": "mV"
+              },
+              "IO_SENSE_5V": {
+                "state": "normal",
+                "reading": 5004,
+                "unit": "mV"
+              },
+              "FRUSATA_SENSE_3": {
+                "state": "normal",
+                "reading": 6,
+                "unit": "mV"
+              },
+              "IO_SENSE_A3V3": {
+                "state": "normal",
+                "reading": 3297,
+                "unit": "mV"
+              },
+              "PVCCIN": {
+                "state": "normal",
+                "reading": 1780,
+                "unit": "mV"
+              },
+              "P1V05_VCCSUS": {
+                "state": "normal",
+                "reading": 1050,
+                "unit": "mV"
+              },
+              "P1V2_VDDQ": {
+                "state": "normal",
+                "reading": 1200,
+                "unit": "mV"
+              },
+              "P1V05_COMBINED": {
+                "state": "normal",
+                "reading": 1050,
+                "unit": "mV"
+              },
+              "P0_8VA": {
+                "state": "normal",
+                "reading": 802,
+                "unit": "mV"
+              },
+              "P0_8VB": {
+                "state": "normal",
+                "reading": 801,
+                "unit": "mV"
+              },
+              "P1_2VA": {
+                "state": "normal",
+                "reading": 1205,
+                "unit": "mV"
+              },
+              "P1_2VB": {
+                "state": "normal",
+                "reading": 1203,
+                "unit": "mV"
+              },
+              "P1_2VF": {
+                "state": "normal",
+                "reading": 1203,
+                "unit": "mV"
+              },
+              "P1_8V": {
+                "state": "normal",
+                "reading": 1793,
+                "unit": "mV"
+              },
+              "VDD_0P75V": {
+                "state": "normal",
+                "reading": 754,
+                "unit": "mV"
+              },
+              "AVDD_1P8V": {
+                "state": "normal",
+                "reading": 1796,
+                "unit": "mV"
+              },
+              "VDDCK_1P15V": {
+                "state": "normal",
+                "reading": 1150,
+                "unit": "mV"
+              },
+              "HBM_VPP_2P5V": {
+                "state": "normal",
+                "reading": 2504,
+                "unit": "mV"
+              },
+              "VDDC_P0P76V": {
+                "state": "normal",
+                "reading": 825,
+                "unit": "mV"
+              },
+              "P0V94_VDDA": {
+                "state": "normal",
+                "reading": 961,
+                "unit": "mV"
+              },
+              "P1V2_HBM": {
+                "state": "normal",
+                "reading": 1197,
+                "unit": "mV"
+              },
+              "P1V8_PLL": {
+                "state": "normal",
+                "reading": 1802,
+                "unit": "mV"
+              },
+              "P1VF": {
+                "state": "normal",
+                "reading": 1000,
+                "unit": "mV"
+              },
+              "P3_3V-BB": {
+                "state": "normal",
+                "reading": 3297,
+                "unit": "mV"
+              },
+              "P3V3B_QSFP": {
+                "state": "normal",
+                "reading": 3303,
+                "unit": "mV"
+              },
+              "P5V-BB": {
+                "state": "normal",
+                "reading": 4998,
+                "unit": "mV"
+              },
+              "P7V-BB": {
+                "state": "normal",
+                "reading": 6983,
+                "unit": "mV"
+              },
+              "A3P3V": {
+                "state": "normal",
+                "reading": 3299,
+                "unit": "mV"
+              },
+              "P12V-BB": {
+                "state": "normal",
+                "reading": 12093,
+                "unit": "mV"
+              },
+              "Temp: S1_I_00": {
+                "state": "normal",
+                "reading": 40,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_01": {
+                "state": "normal",
+                "reading": 41,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_02": {
+                "state": "normal",
+                "reading": 45,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_03": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_04": {
+                "state": "normal",
+                "reading": 38,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_05": {
+                "state": "normal",
+                "reading": 42,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_06": {
+                "state": "normal",
+                "reading": 36,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_07": {
+                "state": "normal",
+                "reading": 36,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_08": {
+                "state": "normal",
+                "reading": 34,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_I_09": {
+                "state": "normal",
+                "reading": 36,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 95,
+                  "major": 105,
+                  "critical": 115,
+                  "shutdown": 125
+                }
+              },
+              "Temp: S1_H_10": {
+                "state": "normal",
+                "reading": 36,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 90,
+                  "major": 95,
+                  "critical": 100,
+                  "shutdown": 105
+                }
+              },
+              "Temp: S1_H_11": {
+                "state": "normal",
+                "reading": 37,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 90,
+                  "major": 95,
+                  "critical": 100,
+                  "shutdown": 105
+                }
+              }
+            }
+          },
+          "1": {
+            "power_supplies": {
+              "PS1": {
+                "model": "C9K-PWR-1500WAC-R",
+                "status": "bad-input",
+                "type": "ac"
+              },
+              "PS2": {
+                "model": "C9K-PWR-1500WAC",
+                "status": "active",
+                "type": "ac",
+                "capacity_watts": 1500,
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  }
+                }
+              }
+            },
+            "fan_trays": {
+              "FT1": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT2": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT3": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT4": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT5": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT6": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              }
+            }
+          },
+          "2": {
+            "power_supplies": {
+              "PS1": {
+                "model": "C9K-PWR-1500WAC-R",
+                "status": "active",
+                "type": "ac",
+                "capacity_watts": 1500,
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  }
+                }
+              },
+              "PS2": {
+                "model": "C9K-PWR-1500WAC",
+                "status": "bad-input",
+                "type": "ac"
+              }
+            },
+            "fan_trays": {
+              "FT1": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT2": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT3": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT4": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT5": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              },
+              "FT6": {
+                "status": "active",
+                "fans": {
+                  "1": {
+                    "status": "good"
+                  },
+                  "2": {
+                    "status": "good"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Slot sensors with DC readings, supply redundancy, and chassis fan tray LEDs",
+      "input": "\nNumber of Critical alarms:  0\nNumber of Major alarms:     0\nNumber of Minor alarms:     0\n\n\nSensor List:  Environmental Monitoring\n Sensor           Location          State          Reading           Threshold(Minor,Major,Critical,Shutdown)\n Temp: Coretemp   R0                Normal            47 Celsius          \t(107,117,123,125)(Celsius)\n Temp: UADP       R0                Normal            56 Celsius          \t(107,117,123,125)(Celsius)\n V1: VX1          R0                Normal            871 mV               \tna\n V1: VX2          R0                Normal            1499 mV               \tna\n V1: VX3          R0                Normal            1055 mV               \tna\n V1: VX4          R0                Normal            851 mV               \tna\n V1: VX5          R0                Normal            1509 mV               \tna\n V1: VX6          R0                Normal            1304 mV               \tna\n V1: VX7          R0                Normal            1008 mV               \tna\n V1: VX8          R0                Normal            1098 mV               \tna\n V1: VX9          R0                Normal            1204 mV               \tna\n V1: VX10         R0                Normal            1704 mV               \tna\n V1: VX11         R0                Normal            1224 mV               \tna\n V1: VX12         R0                Normal            1804 mV               \tna\n V1: VX13         R0                Normal            2488 mV               \tna\n V1: VX14         R0                Normal            3290 mV               \tna\n V1: VX15         R0                Normal            5020 mV               \tna\n V1: VX16         R0                Normal            900 mV               \tna\n Temp:   outlet   R0                Normal            39 Celsius          \t(63 ,73 ,103,105)(Celsius)\n Temp:    inlet   R0                Normal            32 Celsius          \t(56 ,66 ,96 ,98 )(Celsius)\n HotSwap: Volts   R0                Normal            53 V DC             \tna\n HotSwap: Power   R0                Normal            263 Watts            \tna\n V1: VX1          1/0               Normal            1027 mV               \tna\n V1: VX2          1/0               Normal            899 mV               \tna\n V1: VX3          1/0               Normal            1801 mV               \tna\n V1: VX4          1/0               Normal            3306 mV               \tna\n V1: VX5          1/0               Normal            3315 mV               \tna\n V1: VX6          1/0               Normal            1508 mV               \tna\n V1: VX7          1/0               Normal            999 mV               \tna\n V1: VX8          1/0               Normal            12031 mV               \tna\n V1: VX9          1/0               Normal            1037 mV               \tna\n V1: VX10         1/0               Normal            1036 mV               \tna\n V1: VX11         1/0               Normal            1038 mV               \tna\n V1: VX12         1/0               Normal            1036 mV               \tna\n Temp:   Outlet   1/0               Normal            31 Celsius          \t(51 ,61 ,88 ,90 )(Celsius)\n Temp:    Inlet   1/0               Normal            28 Celsius          \t(50 ,60 ,84 ,86 )(Celsius)\n HotSwap: Volts   1/0               Normal            53 V DC             \tna\n HotSwap: Power   1/0               Normal            413 Watts            \tna\n V1: VX1          5/0               Normal            3301 mV               \tna\n V1: VX2          5/0               Normal            899 mV               \tna\n V1: VX3          5/0               Normal            995 mV               \tna\n V1: VX4          5/0               Normal            1025 mV               \tna\n V1: VX5          5/0               Normal            1507 mV               \tna\n V1: VX6          5/0               Normal            1200 mV               \tna\n V1: VX7          5/0               Normal            1500 mV               \tna\n V1: VX8          5/0               Normal            1792 mV               \tna\n V1: VX9          5/0               Normal            2085 mV               \tna\n V1: VX10         5/0               Normal            2508 mV               \tna\n V1: VX11         5/0               Normal            3313 mV               \tna\n V1: VX12         5/0               Normal            851 mV               \tna\n V1: VX13         5/0               Normal            1036 mV               \tna\n V1: VX14         5/0               Normal            1035 mV               \tna\n V1: VX15         5/0               Normal            1033 mV               \tna\n V1: VX16         5/0               Normal            1035 mV               \tna\n Temp:   Outlet   5/0               Normal            37 Celsius          \t(58 ,68 ,111,113)(Celsius)\n Temp:    Inlet   5/0               Normal            33 Celsius          \t(52 ,62 ,104,106)(Celsius)\n HotSwap: Volts   5/0               Normal            53 V DC             \tna\n HotSwap: Power   5/0               Normal            311 Watts            \tna\n\nPower                                                       Fan States\nSupply  Model No              Type  Capacity  Status        1     2\n------  --------------------  ----  --------  ------------  -----------\nPS1     C9400-PWR-3200AC      ac    3200 W    active        good  good\nPS2     C9400-PWR-3200AC      ac    n.a.      faulty        good  good\nPS4     C9400-PWR-3200AC      ac    n.a.      faulty        good  good\n\nPS Current Configuration Mode : Combined\nPS Current Operating State    : Combined\n\nPower supplies currently active    : 1\nPower supplies currently available : 1\n\n\nFantray : good\nPower consumed by Fantray : 540 Watts\nFantray airflow direction : side-to-side\nFantray beacon LED: off\nFantray status LED: green\nSYSTEM : GREEN\n",
+      "expected": {
+        "critical_alarms": 0,
+        "major_alarms": 0,
+        "minor_alarms": 0,
+        "switches": {
+          "R0": {
+            "sensors": {
+              "Temp: Coretemp": {
+                "state": "normal",
+                "reading": 47,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 107,
+                  "major": 117,
+                  "critical": 123,
+                  "shutdown": 125
+                }
+              },
+              "Temp: UADP": {
+                "state": "normal",
+                "reading": 56,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 107,
+                  "major": 117,
+                  "critical": 123,
+                  "shutdown": 125
+                }
+              },
+              "V1: VX1": {
+                "state": "normal",
+                "reading": 871,
+                "unit": "mV"
+              },
+              "V1: VX2": {
+                "state": "normal",
+                "reading": 1499,
+                "unit": "mV"
+              },
+              "V1: VX3": {
+                "state": "normal",
+                "reading": 1055,
+                "unit": "mV"
+              },
+              "V1: VX4": {
+                "state": "normal",
+                "reading": 851,
+                "unit": "mV"
+              },
+              "V1: VX5": {
+                "state": "normal",
+                "reading": 1509,
+                "unit": "mV"
+              },
+              "V1: VX6": {
+                "state": "normal",
+                "reading": 1304,
+                "unit": "mV"
+              },
+              "V1: VX7": {
+                "state": "normal",
+                "reading": 1008,
+                "unit": "mV"
+              },
+              "V1: VX8": {
+                "state": "normal",
+                "reading": 1098,
+                "unit": "mV"
+              },
+              "V1: VX9": {
+                "state": "normal",
+                "reading": 1204,
+                "unit": "mV"
+              },
+              "V1: VX10": {
+                "state": "normal",
+                "reading": 1704,
+                "unit": "mV"
+              },
+              "V1: VX11": {
+                "state": "normal",
+                "reading": 1224,
+                "unit": "mV"
+              },
+              "V1: VX12": {
+                "state": "normal",
+                "reading": 1804,
+                "unit": "mV"
+              },
+              "V1: VX13": {
+                "state": "normal",
+                "reading": 2488,
+                "unit": "mV"
+              },
+              "V1: VX14": {
+                "state": "normal",
+                "reading": 3290,
+                "unit": "mV"
+              },
+              "V1: VX15": {
+                "state": "normal",
+                "reading": 5020,
+                "unit": "mV"
+              },
+              "V1: VX16": {
+                "state": "normal",
+                "reading": 900,
+                "unit": "mV"
+              },
+              "Temp:   outlet": {
+                "state": "normal",
+                "reading": 39,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 63,
+                  "major": 73,
+                  "critical": 103,
+                  "shutdown": 105
+                }
+              },
+              "Temp:    inlet": {
+                "state": "normal",
+                "reading": 32,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 56,
+                  "major": 66,
+                  "critical": 96,
+                  "shutdown": 98
+                }
+              },
+              "HotSwap: Volts": {
+                "state": "normal",
+                "reading": 53,
+                "unit": "V DC"
+              },
+              "HotSwap: Power": {
+                "state": "normal",
+                "reading": 263,
+                "unit": "Watts"
+              }
+            }
+          },
+          "1/0": {
+            "sensors": {
+              "V1: VX1": {
+                "state": "normal",
+                "reading": 1027,
+                "unit": "mV"
+              },
+              "V1: VX2": {
+                "state": "normal",
+                "reading": 899,
+                "unit": "mV"
+              },
+              "V1: VX3": {
+                "state": "normal",
+                "reading": 1801,
+                "unit": "mV"
+              },
+              "V1: VX4": {
+                "state": "normal",
+                "reading": 3306,
+                "unit": "mV"
+              },
+              "V1: VX5": {
+                "state": "normal",
+                "reading": 3315,
+                "unit": "mV"
+              },
+              "V1: VX6": {
+                "state": "normal",
+                "reading": 1508,
+                "unit": "mV"
+              },
+              "V1: VX7": {
+                "state": "normal",
+                "reading": 999,
+                "unit": "mV"
+              },
+              "V1: VX8": {
+                "state": "normal",
+                "reading": 12031,
+                "unit": "mV"
+              },
+              "V1: VX9": {
+                "state": "normal",
+                "reading": 1037,
+                "unit": "mV"
+              },
+              "V1: VX10": {
+                "state": "normal",
+                "reading": 1036,
+                "unit": "mV"
+              },
+              "V1: VX11": {
+                "state": "normal",
+                "reading": 1038,
+                "unit": "mV"
+              },
+              "V1: VX12": {
+                "state": "normal",
+                "reading": 1036,
+                "unit": "mV"
+              },
+              "Temp:   Outlet": {
+                "state": "normal",
+                "reading": 31,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 51,
+                  "major": 61,
+                  "critical": 88,
+                  "shutdown": 90
+                }
+              },
+              "Temp:    Inlet": {
+                "state": "normal",
+                "reading": 28,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 50,
+                  "major": 60,
+                  "critical": 84,
+                  "shutdown": 86
+                }
+              },
+              "HotSwap: Volts": {
+                "state": "normal",
+                "reading": 53,
+                "unit": "V DC"
+              },
+              "HotSwap: Power": {
+                "state": "normal",
+                "reading": 413,
+                "unit": "Watts"
+              }
+            }
+          },
+          "5/0": {
+            "sensors": {
+              "V1: VX1": {
+                "state": "normal",
+                "reading": 3301,
+                "unit": "mV"
+              },
+              "V1: VX2": {
+                "state": "normal",
+                "reading": 899,
+                "unit": "mV"
+              },
+              "V1: VX3": {
+                "state": "normal",
+                "reading": 995,
+                "unit": "mV"
+              },
+              "V1: VX4": {
+                "state": "normal",
+                "reading": 1025,
+                "unit": "mV"
+              },
+              "V1: VX5": {
+                "state": "normal",
+                "reading": 1507,
+                "unit": "mV"
+              },
+              "V1: VX6": {
+                "state": "normal",
+                "reading": 1200,
+                "unit": "mV"
+              },
+              "V1: VX7": {
+                "state": "normal",
+                "reading": 1500,
+                "unit": "mV"
+              },
+              "V1: VX8": {
+                "state": "normal",
+                "reading": 1792,
+                "unit": "mV"
+              },
+              "V1: VX9": {
+                "state": "normal",
+                "reading": 2085,
+                "unit": "mV"
+              },
+              "V1: VX10": {
+                "state": "normal",
+                "reading": 2508,
+                "unit": "mV"
+              },
+              "V1: VX11": {
+                "state": "normal",
+                "reading": 3313,
+                "unit": "mV"
+              },
+              "V1: VX12": {
+                "state": "normal",
+                "reading": 851,
+                "unit": "mV"
+              },
+              "V1: VX13": {
+                "state": "normal",
+                "reading": 1036,
+                "unit": "mV"
+              },
+              "V1: VX14": {
+                "state": "normal",
+                "reading": 1035,
+                "unit": "mV"
+              },
+              "V1: VX15": {
+                "state": "normal",
+                "reading": 1033,
+                "unit": "mV"
+              },
+              "V1: VX16": {
+                "state": "normal",
+                "reading": 1035,
+                "unit": "mV"
+              },
+              "Temp:   Outlet": {
+                "state": "normal",
+                "reading": 37,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 58,
+                  "major": 68,
+                  "critical": 111,
+                  "shutdown": 113
+                }
+              },
+              "Temp:    Inlet": {
+                "state": "normal",
+                "reading": 33,
+                "unit": "Celsius",
+                "thresholds": {
+                  "minor": 52,
+                  "major": 62,
+                  "critical": 104,
+                  "shutdown": 106
+                }
+              },
+              "HotSwap: Volts": {
+                "state": "normal",
+                "reading": 53,
+                "unit": "V DC"
+              },
+              "HotSwap: Power": {
+                "state": "normal",
+                "reading": 311,
+                "unit": "Watts"
+              }
+            }
+          }
+        },
+        "power_supplies": {
+          "PS1": {
+            "model": "C9400-PWR-3200AC",
+            "status": "active",
+            "type": "ac",
+            "capacity_watts": 3200,
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          },
+          "PS2": {
+            "model": "C9400-PWR-3200AC",
+            "status": "faulty",
+            "type": "ac",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          },
+          "PS4": {
+            "model": "C9400-PWR-3200AC",
+            "status": "faulty",
+            "type": "ac",
+            "fans": {
+              "1": {
+                "status": "good"
+              },
+              "2": {
+                "status": "good"
+              }
+            }
+          }
+        },
+        "configuration_mode": "Combined",
+        "operating_state": "Combined",
+        "active_power_supplies": 1,
+        "available_power_supplies": 1,
+        "fantray": {
+          "status": "good",
+          "power_consumed_watts": 540,
+          "airflow_direction": "side-to-side",
+          "beacon_led": "off",
+          "status_led": "green"
+        },
+        "system": "GREEN"
+      }
+    },
+    {
+      "name": "Four switches with signed readings and multiword fan states",
+      "input": "show environment all\nLoad for five secs: 1%/0%; one minute: 1%; five minutes: 1%\nTime source is NTP, 01:21:21.121 UTC Sat Jun 15 2024\n\nSensor List: Environmental Monitoring \n Sensor          Location        State               Reading       Range(min-max)       \n PS1 Vout        1               GOOD               55998 mV          na\n PS1 Vin         1               GOOD              200000 mV        90 - 264\n PS1 CURin       1               GOOD                 549 mA          na\n PS1 Curout      1               GOOD                1541 mA          na\n PS1 POWin       1               GOOD              104375 mW          na\n PS1 POWout      1               GOOD               86250 mW          na\n PS1 FAN         1               GOOD                6192 rpm         na\n PS2 Vout        1               NOT PRESENT            0 mV          na\n PS2 Vin         1               NOT PRESENT            0 mV        90 - 264\n PS2 CURin       1               NOT PRESENT            0 mA          na\n PS2 CURout      1               NOT PRESENT            0 mA          na\n PS2 POWin       1               NOT PRESENT            0 mW          na\n PS2 POWout      1               NOT PRESENT            0 mW          na\n PS2 FAN         1               NOT PRESENT            0 rpm         na\n PS3 Vout        1               NOT PRESENT            0 mV          na\n PS3 Vin         1               NOT PRESENT            0 mV        90 - 264\n PS3 CURin       1               NOT PRESENT            0 mA          na\n PS3 CURout      1               NOT PRESENT            0 mA          na\n PS3 POWin       1               NOT PRESENT            0 mW          na\n PS3 POWout      1               NOT PRESENT            0 mW          na\n PS3 FAN         1               NOT PRESENT            0 rpm         na\n SYSTEM INLET    1               GREEN                 29 Celsius   0 - 56\n SYSTEM OUTLET   1               GREEN                 31 Celsius   0 - 125\n SYSTEM HOTSPOT  1               GREEN                 53 Celsius   0 - 125\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  1  \t  1\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  1  \t  2\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  1  \t  3\t0\t  NOT PRESENT or FAULTY\t Front to Back\n\nSW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n1A  PWR-C2-1600WAC-I    DCA2713701M  OK              Good     Good     1600\n1B  Not Present\n1C  Not Present\n\n---------------------------------------------------\n\nSensor List: Environmental Monitoring \n Sensor          Location        State               Reading       Range(min-max)       \n PS1 Vout        2               GOOD               56006 mV          na\n PS1 Vin         2               GOOD              201000 mV        90 - 264\n PS1 CURin       2               GOOD                 283 mA          na\n PS1 Curout      2               GOOD                 756 mA          na\n PS1 POWin       2               GOOD               53625 mW          na\n PS1 POWout      2               GOOD               42250 mW          na\n PS1 FAN         2               GOOD                6448 rpm         na\n PS2 Vout        2               GOOD               55998 mV          na\n PS2 Vin         2               GOOD              200500 mV        90 - 264\n PS2 CURin       2               GOOD                 322 mA          na\n PS2 CURout      2               GOOD                 840 mA          na\n PS2 POWin       2               GOOD               58125 mW          na\n PS2 POWout      2               GOOD               46375 mW          na\n PS2 FAN         2               GOOD                5832 rpm         na\n PS3 Vout        2               GOOD               55979 mV          na\n PS3 Vin         2               GOOD              201250 mV        90 - 264\n PS3 CURin       2               GOOD                 182 mA          na\n PS3 CURout      2               GOOD                 197 mA          na\n PS3 POWin       2               GOOD               24250 mW          na\n PS3 POWout      2               GOOD               11000 mW          na\n PS3 FAN         2               GOOD                5864 rpm         na\n SYSTEM INLET    2               GREEN                 29 Celsius   0 - 56\n SYSTEM OUTLET   2               GREEN                 39 Celsius   0 - 125\n SYSTEM HOTSPOT  2               GREEN                 57 Celsius   0 - 125\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  2  \t  1\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  2  \t  2\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  2  \t  3\t0\t  NOT PRESENT or FAULTY\t Front to Back\n\nSW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n2A  PWR-C2-1600WAC-I    DCA2713706M  OK              Good     Good     1600\n2B  PWR-C2-1600WAC-I    DCA2713701T  OK              Good     Good     1600\n2C  PWR-C2-1600WAC-I    DCA2713705U  OK              Good     Good     1600\n\n---------------------------------------------------\n\nSensor List: Environmental Monitoring \n Sensor          Location        State               Reading       Range(min-max)       \n PS1 Vout        3               GOOD            -  22258 mV          na\n PS1 Vin         3               GOOD              200000 mV        90 - 264\n PS1 CURin       3               GOOD                 688 mA          na\n PS1 Curout      3               GOOD                1938 mA          na\n PS1 POWin       3               GOOD              126500 mW          na\n PS1 POWout      3               GOOD              111000 mW          na\n PS1 FAN         3               GOOD            -    876 rpm         na\n PS2 Vout        3               NOT PRESENT            0 mV          na\n PS2 Vin         3               NOT PRESENT            0 mV        90 - 264\n PS2 CURin       3               NOT PRESENT            0 mA          na\n PS2 CURout      3               NOT PRESENT            0 mA          na\n PS2 POWin       3               NOT PRESENT            0 mW          na\n PS2 POWout      3               NOT PRESENT            0 mW          na\n PS2 FAN         3               NOT PRESENT            0 rpm         na\n PS3 Vout        3               NOT PRESENT            0 mV          na\n PS3 Vin         3               NOT PRESENT            0 mV        90 - 264\n PS3 CURin       3               NOT PRESENT            0 mA          na\n PS3 CURout      3               NOT PRESENT            0 mA          na\n PS3 POWin       3               NOT PRESENT            0 mW          na\n PS3 POWout      3               NOT PRESENT            0 mW          na\n PS3 FAN         3               NOT PRESENT            0 rpm         na\n SYSTEM INLET    3               GREEN                 31 Celsius   0 - 56\n SYSTEM OUTLET   3               GREEN                 39 Celsius   0 - 125\n SYSTEM HOTSPOT  3               GREEN                 63 Celsius   0 - 125\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  3  \t  1\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  3  \t  2\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  3  \t  3\t0\t  NOT PRESENT or FAULTY\t Front to Back\n\nSW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n3A  PWR-C2-850WAC-I     MEG27160038  OK              Good     Good     850 \n3B  Not Present\n3C  Not Present\n\n---------------------------------------------------\n\nSensor List: Environmental Monitoring \n Sensor          Location        State               Reading       Range(min-max)       \n PS1 Vout        4               GOOD               56002 mV          na\n PS1 Vin         4               GOOD              200250 mV        90 - 264\n PS1 CURin       4               GOOD                 604 mA          na\n PS1 Curout      4               GOOD                1781 mA          na\n PS1 POWin       4               GOOD              116500 mW          na\n PS1 POWout      4               GOOD               99000 mW          na\n PS1 FAN         4               GOOD                5848 rpm         na\n PS2 Vout        4               NOT PRESENT            0 mV          na\n PS2 Vin         4               NOT PRESENT            0 mV        90 - 264\n PS2 CURin       4               NOT PRESENT            0 mA          na\n PS2 CURout      4               NOT PRESENT            0 mA          na\n PS2 POWin       4               NOT PRESENT            0 mW          na\n PS2 POWout      4               NOT PRESENT            0 mW          na\n PS2 FAN         4               NOT PRESENT            0 rpm         na\n PS3 Vout        4               NOT PRESENT            0 mV          na\n PS3 Vin         4               NOT PRESENT            0 mV        90 - 264\n PS3 CURin       4               NOT PRESENT            0 mA          na\n PS3 CURout      4               NOT PRESENT            0 mA          na\n PS3 POWin       4               NOT PRESENT            0 mW          na\n PS3 POWout      4               NOT PRESENT            0 mW          na\n PS3 FAN         4               NOT PRESENT            0 rpm         na\n SYSTEM INLET    4               GREEN                 30 Celsius   0 - 56\n SYSTEM OUTLET   4               GREEN                 37 Celsius   0 - 125\n SYSTEM HOTSPOT  4               GREEN                 61 Celsius   0 - 125\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  4  \t  1\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  4  \t  2\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  4  \t  3\t0\t  NOT PRESENT or FAULTY\t Front to Back\n\nSW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n4A  PWR-C2-1600WAC-I    DCA2713701G  OK              Good     Good     1600\n4B  Not Present\n4C  Not Present\n\n---------------------------------------------------",
+      "expected": {
+        "switches": {
+          "1": {
+            "sensors": {
+              "PS1 Vout": {
+                "state": "good",
+                "reading": 55998,
+                "unit": "mV"
+              },
+              "PS1 Vin": {
+                "state": "good",
+                "reading": 200000,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS1 CURin": {
+                "state": "good",
+                "reading": 549,
+                "unit": "mA"
+              },
+              "PS1 Curout": {
+                "state": "good",
+                "reading": 1541,
+                "unit": "mA"
+              },
+              "PS1 POWin": {
+                "state": "good",
+                "reading": 104375,
+                "unit": "mW"
+              },
+              "PS1 POWout": {
+                "state": "good",
+                "reading": 86250,
+                "unit": "mW"
+              },
+              "PS1 FAN": {
+                "state": "good",
+                "reading": 6192,
+                "unit": "rpm"
+              },
+              "PS2 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS2 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS2 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 CURout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "PS3 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS3 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS3 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS3 CURout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS3 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS3 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS3 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "SYSTEM INLET": {
+                "state": "green",
+                "reading": 29,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 56
+              },
+              "SYSTEM OUTLET": {
+                "state": "green",
+                "reading": 31,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              },
+              "SYSTEM HOTSPOT": {
+                "state": "green",
+                "reading": 53,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              }
+            },
+            "fans": {
+              "1": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "2": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "3": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              }
+            },
+            "power_supplies": {
+              "A": {
+                "status": "ok",
+                "system_power": "good",
+                "pid": "PWR-C2-1600WAC-I",
+                "serial_number": "DCA2713701M",
+                "watts": 1600,
+                "poe_power": "good"
+              },
+              "B": {
+                "status": "not present"
+              },
+              "C": {
+                "status": "not present"
+              }
+            }
+          },
+          "2": {
+            "sensors": {
+              "PS1 Vout": {
+                "state": "good",
+                "reading": 56006,
+                "unit": "mV"
+              },
+              "PS1 Vin": {
+                "state": "good",
+                "reading": 201000,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS1 CURin": {
+                "state": "good",
+                "reading": 283,
+                "unit": "mA"
+              },
+              "PS1 Curout": {
+                "state": "good",
+                "reading": 756,
+                "unit": "mA"
+              },
+              "PS1 POWin": {
+                "state": "good",
+                "reading": 53625,
+                "unit": "mW"
+              },
+              "PS1 POWout": {
+                "state": "good",
+                "reading": 42250,
+                "unit": "mW"
+              },
+              "PS1 FAN": {
+                "state": "good",
+                "reading": 6448,
+                "unit": "rpm"
+              },
+              "PS2 Vout": {
+                "state": "good",
+                "reading": 55998,
+                "unit": "mV"
+              },
+              "PS2 Vin": {
+                "state": "good",
+                "reading": 200500,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS2 CURin": {
+                "state": "good",
+                "reading": 322,
+                "unit": "mA"
+              },
+              "PS2 CURout": {
+                "state": "good",
+                "reading": 840,
+                "unit": "mA"
+              },
+              "PS2 POWin": {
+                "state": "good",
+                "reading": 58125,
+                "unit": "mW"
+              },
+              "PS2 POWout": {
+                "state": "good",
+                "reading": 46375,
+                "unit": "mW"
+              },
+              "PS2 FAN": {
+                "state": "good",
+                "reading": 5832,
+                "unit": "rpm"
+              },
+              "PS3 Vout": {
+                "state": "good",
+                "reading": 55979,
+                "unit": "mV"
+              },
+              "PS3 Vin": {
+                "state": "good",
+                "reading": 201250,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS3 CURin": {
+                "state": "good",
+                "reading": 182,
+                "unit": "mA"
+              },
+              "PS3 CURout": {
+                "state": "good",
+                "reading": 197,
+                "unit": "mA"
+              },
+              "PS3 POWin": {
+                "state": "good",
+                "reading": 24250,
+                "unit": "mW"
+              },
+              "PS3 POWout": {
+                "state": "good",
+                "reading": 11000,
+                "unit": "mW"
+              },
+              "PS3 FAN": {
+                "state": "good",
+                "reading": 5864,
+                "unit": "rpm"
+              },
+              "SYSTEM INLET": {
+                "state": "green",
+                "reading": 29,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 56
+              },
+              "SYSTEM OUTLET": {
+                "state": "green",
+                "reading": 39,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              },
+              "SYSTEM HOTSPOT": {
+                "state": "green",
+                "reading": 57,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              }
+            },
+            "fans": {
+              "1": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "2": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "3": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              }
+            },
+            "power_supplies": {
+              "A": {
+                "status": "ok",
+                "system_power": "good",
+                "pid": "PWR-C2-1600WAC-I",
+                "serial_number": "DCA2713706M",
+                "watts": 1600,
+                "poe_power": "good"
+              },
+              "B": {
+                "status": "ok",
+                "system_power": "good",
+                "pid": "PWR-C2-1600WAC-I",
+                "serial_number": "DCA2713701T",
+                "watts": 1600,
+                "poe_power": "good"
+              },
+              "C": {
+                "status": "ok",
+                "system_power": "good",
+                "pid": "PWR-C2-1600WAC-I",
+                "serial_number": "DCA2713705U",
+                "watts": 1600,
+                "poe_power": "good"
+              }
+            }
+          },
+          "3": {
+            "sensors": {
+              "PS1 Vout": {
+                "state": "good",
+                "reading": -22258,
+                "unit": "mV"
+              },
+              "PS1 Vin": {
+                "state": "good",
+                "reading": 200000,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS1 CURin": {
+                "state": "good",
+                "reading": 688,
+                "unit": "mA"
+              },
+              "PS1 Curout": {
+                "state": "good",
+                "reading": 1938,
+                "unit": "mA"
+              },
+              "PS1 POWin": {
+                "state": "good",
+                "reading": 126500,
+                "unit": "mW"
+              },
+              "PS1 POWout": {
+                "state": "good",
+                "reading": 111000,
+                "unit": "mW"
+              },
+              "PS1 FAN": {
+                "state": "good",
+                "reading": -876,
+                "unit": "rpm"
+              },
+              "PS2 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS2 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS2 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 CURout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "PS3 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS3 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS3 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS3 CURout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS3 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS3 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS3 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "SYSTEM INLET": {
+                "state": "green",
+                "reading": 31,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 56
+              },
+              "SYSTEM OUTLET": {
+                "state": "green",
+                "reading": 39,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              },
+              "SYSTEM HOTSPOT": {
+                "state": "green",
+                "reading": 63,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              }
+            },
+            "fans": {
+              "1": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "2": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "3": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              }
+            },
+            "power_supplies": {
+              "A": {
+                "status": "ok",
+                "system_power": "good",
+                "pid": "PWR-C2-850WAC-I",
+                "serial_number": "MEG27160038",
+                "watts": 850,
+                "poe_power": "good"
+              },
+              "B": {
+                "status": "not present"
+              },
+              "C": {
+                "status": "not present"
+              }
+            }
+          },
+          "4": {
+            "sensors": {
+              "PS1 Vout": {
+                "state": "good",
+                "reading": 56002,
+                "unit": "mV"
+              },
+              "PS1 Vin": {
+                "state": "good",
+                "reading": 200250,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS1 CURin": {
+                "state": "good",
+                "reading": 604,
+                "unit": "mA"
+              },
+              "PS1 Curout": {
+                "state": "good",
+                "reading": 1781,
+                "unit": "mA"
+              },
+              "PS1 POWin": {
+                "state": "good",
+                "reading": 116500,
+                "unit": "mW"
+              },
+              "PS1 POWout": {
+                "state": "good",
+                "reading": 99000,
+                "unit": "mW"
+              },
+              "PS1 FAN": {
+                "state": "good",
+                "reading": 5848,
+                "unit": "rpm"
+              },
+              "PS2 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS2 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS2 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 CURout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "PS3 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS3 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS3 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS3 CURout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS3 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS3 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS3 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "SYSTEM INLET": {
+                "state": "green",
+                "reading": 30,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 56
+              },
+              "SYSTEM OUTLET": {
+                "state": "green",
+                "reading": 37,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              },
+              "SYSTEM HOTSPOT": {
+                "state": "green",
+                "reading": 61,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              }
+            },
+            "fans": {
+              "1": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "2": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              },
+              "3": {
+                "speed": 0,
+                "airflow": "front to back",
+                "state": "not present or faulty"
+              }
+            },
+            "power_supplies": {
+              "A": {
+                "status": "ok",
+                "system_power": "good",
+                "pid": "PWR-C2-1600WAC-I",
+                "serial_number": "DCA2713701G",
+                "watts": 1600,
+                "poe_power": "good"
+              },
+              "B": {
+                "status": "not present"
+              },
+              "C": {
+                "status": "not present"
+              }
+            }
+          }
+        },
+        "load": {
+          "five_seconds_percent": 1,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 1,
+          "five_minutes_percent": 1
+        },
+        "time_source": "NTP",
+        "time": "01:21:21.121 UTC Sat Jun 15 2024"
       }
     }
   ]
