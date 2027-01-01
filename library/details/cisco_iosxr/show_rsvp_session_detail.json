@@ -372,6 +372,95 @@
           }
         }
       }
+    },
+    {
+      "name": "Ingress RSVP session with traffic specifications and no recorded routes",
+      "input": "Fri Jan  1 17:14:27.274 UTC\nSESSION: IPv4-LSP Addr: 10.255.0.3, TunID: 1, ExtID: 10.255.0.1\n PSBs: 1, RSBs: 1, Requests: 0\n LSPId: 2\n Tunnel Name: huginn-xr1_t1\n  RSVP Path Info:\n   InLabel: No intf, No label\n   Incoming Address: Unknown\n   Explicit Route:\n     Strict, 10.13.0.3/32\n     Strict, 10.255.0.3/32\n   Record Route: None\n   Tspec: avg rate=1M, burst=1K, peak rate=1M\n  RSVP Resv Info:\n   OutLabel: GigabitEthernet0/0/0/1, 3\n   FRR OutLabel: No intf, No label\n   Record Route: None\n   Fspec: avg rate=1M, burst=1K, peak rate=1M\n",
+      "expected": {
+        "IPv4-LSP": {
+          "10.255.0.3": {
+            "1": {
+              "10.255.0.1": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 0,
+                "lsps": {
+                  "2": {
+                    "tunnel_name": "huginn-xr1_t1",
+                    "path": {
+                      "explicit_route": [
+                        "Strict, 10.13.0.3/32",
+                        "Strict, 10.255.0.3/32"
+                      ],
+                      "tspec": {
+                        "average_rate": "1M",
+                        "burst": "1K",
+                        "peak_rate": "1M"
+                      }
+                    },
+                    "reservation": {
+                      "out_label": {
+                        "interface": "GigabitEthernet0/0/0/1",
+                        "label": 3
+                      },
+                      "fspec": {
+                        "average_rate": "1M",
+                        "burst": "1K",
+                        "peak_rate": "1M"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Egress RSVP session with an incoming label and no recorded routes",
+      "input": "Fri Jan  1 17:15:04.783 UTC\nSESSION: IPv4-LSP Addr: 10.255.0.3, TunID: 1, ExtID: 10.255.0.1\n PSBs: 1, RSBs: 1, Requests: 1\n LSPId: 2\n Tunnel Name: huginn-xr1_t1\n  RSVP Path Info:\n   InLabel: GigabitEthernet0/0/0/1, 3\n   Incoming Address: 10.13.0.3\n   Explicit Route:\n     Strict, 10.13.0.3/32\n     Strict, 10.255.0.3/32\n   Record Route: None\n   Tspec: avg rate=1M, burst=1K, peak rate=1M\n  RSVP Resv Info:\n   OutLabel: No intf, No label\n   FRR OutLabel: No intf, No label\n   Record Route: None\n   Fspec: avg rate=1M, burst=1K, peak rate=1M\n",
+      "expected": {
+        "IPv4-LSP": {
+          "10.255.0.3": {
+            "1": {
+              "10.255.0.1": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "lsps": {
+                  "2": {
+                    "tunnel_name": "huginn-xr1_t1",
+                    "path": {
+                      "in_label": {
+                        "interface": "GigabitEthernet0/0/0/1",
+                        "label": 3
+                      },
+                      "incoming_address": "10.13.0.3",
+                      "explicit_route": [
+                        "Strict, 10.13.0.3/32",
+                        "Strict, 10.255.0.3/32"
+                      ],
+                      "tspec": {
+                        "average_rate": "1M",
+                        "burst": "1K",
+                        "peak_rate": "1M"
+                      }
+                    },
+                    "reservation": {
+                      "fspec": {
+                        "average_rate": "1M",
+                        "burst": "1K",
+                        "peak_rate": "1M"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

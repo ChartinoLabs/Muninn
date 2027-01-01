@@ -120,6 +120,135 @@
                     },
                     "required": false,
                     "description": null
+                  },
+                  "sids": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "SID index along the path.",
+                      "value": {
+                        "name": "Sid",
+                        "fields": {
+                          "label": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                "str"
+                              ]
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "sid_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "segment_list": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "weight": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_error": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "path_last_error": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "srv6": {
+                    "type": {
+                      "name": "Srv6Info",
+                      "fields": {
+                        "locator": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "binding_sid_requested": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "binding_sid_behavior": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          },
+          "lsps": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "LSP index in brackets under the tunnel name.",
+              "value": {
+                "name": "Lsp",
+                "fields": {
+                  "lsp_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "policy_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "status": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "local_label": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "binding_sid": {
+                    "type": {
+                      "type": "union",
+                      "options": [
+                        "int",
+                        "str"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
                   }
                 }
               }
@@ -210,6 +339,143 @@
             },
             "binding_sid": 26628,
             "forward_class": "Not Configured",
+            "steering_labeled_services_disabled": "no",
+            "steering_bgp_disabled": "no",
+            "ipv6_caps_enable": "yes",
+            "invalidation_drop_enabled": "no",
+            "max_install_standby_candidate_paths": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Active PCE path and inactive IPv6 policies with MPLS and SRv6 BSIDs",
+      "input": "Fri Jan  1 17:14:26.578 UTC\n\nSR-TE policy database\n---------------------\n\nColor: 10, End-point: 2001:db8:ff::3\n  Name: srte_c_10_ep_2001:db8:ff::3\n  Status:\n    Admin: up  Operational: down for 00:23:55 (since Jan  1 16:50:30.991)\n  Candidate-paths:\n    Preference: 200 (configuration) (inactive)\n      Name: CAP-V6\n      Requested BSID: 24100\n      Constraints:\n        Protection Type: protected-preferred\n        Maximum SID Depth: 10 \n      Explicit: segment-list CAP-SL (inactive)\n      Last error: Associated segment list with policy path has 0 segments\n        Weight: 1, Metric Type: TE\n    Preference: 100 (configuration) (inactive)\n      Name: CAP-V6\n      Requested BSID: 24100\n      Constraints:\n        Protection Type: protected-preferred\n        Maximum SID Depth: 10 \n      Dynamic (inactive)\n      Last error: No path found\n        Metric Type: TE,   Path Accumulated Metric: 0 \n  Attributes:\n    Forward Class: 0\n    Steering labeled-services disabled: no\n    Steering BGP disabled: no\n    IPv6 caps enable: yes\n    Invalidation drop enabled: no\n    Max Install Standby Candidate Paths: 0\n\nColor: 20, End-point: 10.255.0.3\n  Name: srte_c_20_ep_10.255.0.3\n  Status:\n    Admin: up  Operational: up for 00:19:18 (since Jan  1 16:55:08.204)\n  Candidate-paths:\n    Preference: 100 (configuration) (active)\n      Name: CAP-PCE\n      Requested BSID: dynamic\n      PCC info:\n        Symbolic name: cfg_CAP-PCE_discr_100\n        PLSP-ID: 1\n      Constraints:\n        Protection Type: protected-preferred\n        Maximum SID Depth: 10 \n      Dynamic (pce 10.255.0.2) (valid)\n        Metric Type: TE,   Path Accumulated Metric: 10 \n          SID[0]: 16003 [Prefix-SID, 10.255.0.3]\n  Attributes:\n    Binding SID: 24020\n    Forward Class: Not Configured\n    Steering labeled-services disabled: no\n    Steering BGP disabled: no\n    IPv6 caps enable: yes\n    Invalidation drop enabled: no\n    Max Install Standby Candidate Paths: 0\n\nColor: 30, End-point: 2001:db8:ff::3\n  Name: srte_c_30_ep_2001:db8:ff::3\n  Status:\n    Admin: up  Operational: down for 00:16:44 (since Jan  1 16:57:42.053)\n  Candidate-paths:\n    Preference: 100 (configuration) (inactive)\n      Name: CAP-SRV6\n      Last error: SRv6 SIDs failed verification\n      Requested BSID: dynamic\n      Constraints:\n        Protection Type: protected-preferred\n        Maximum SID Depth: 13 \n      Dynamic (inactive)\n      Last error: No path found\n        Metric Type: TE,   Path Accumulated Metric: 0 \n      SRv6 Information:\n        Locator: LOC1\n        Binding SID requested: Dynamic\n        Binding SID behavior: uB6 (Insert.Red)\n  Attributes:\n    Forward Class: 0\n    Steering labeled-services disabled: no\n    Steering BGP disabled: no\n    IPv6 caps enable: yes\n    Invalidation drop enabled: no\n    Max Install Standby Candidate Paths: 0\n",
+      "expected": {
+        "10": {
+          "2001:db8:ff::3": {
+            "name": "srte_c_10_ep_2001:db8:ff::3",
+            "admin_state": "up",
+            "operational_state": "down",
+            "duration": "00:23:55",
+            "since": "Jan  1 16:50:30.991",
+            "candidates": {
+              "200": {
+                "origin": "configuration",
+                "flags": [
+                  "inactive"
+                ],
+                "name": "CAP-V6",
+                "requested_bsid": "24100",
+                "protection_type": "protected-preferred",
+                "maximum_sid_depth": 10,
+                "path_type": "Explicit",
+                "segment_list": "CAP-SL",
+                "validity": "inactive",
+                "path_last_error": "Associated segment list with policy path has 0 segments",
+                "weight": 1,
+                "metric_type": "TE"
+              },
+              "100": {
+                "origin": "configuration",
+                "flags": [
+                  "inactive"
+                ],
+                "name": "CAP-V6",
+                "requested_bsid": "24100",
+                "protection_type": "protected-preferred",
+                "maximum_sid_depth": 10,
+                "path_type": "Dynamic",
+                "validity": "inactive",
+                "path_last_error": "No path found",
+                "metric_type": "TE",
+                "accumulated_metric": 0
+              }
+            },
+            "forward_class": "0",
+            "steering_labeled_services_disabled": "no",
+            "steering_bgp_disabled": "no",
+            "ipv6_caps_enable": "yes",
+            "invalidation_drop_enabled": "no",
+            "max_install_standby_candidate_paths": 0
+          }
+        },
+        "20": {
+          "10.255.0.3": {
+            "name": "srte_c_20_ep_10.255.0.3",
+            "admin_state": "up",
+            "operational_state": "up",
+            "duration": "00:19:18",
+            "since": "Jan  1 16:55:08.204",
+            "candidates": {
+              "100": {
+                "origin": "configuration",
+                "flags": [
+                  "active"
+                ],
+                "name": "CAP-PCE",
+                "requested_bsid": "dynamic",
+                "symbolic_name": "cfg_CAP-PCE_discr_100",
+                "plsp_id": 1,
+                "protection_type": "protected-preferred",
+                "maximum_sid_depth": 10,
+                "path_type": "Dynamic",
+                "pce": "10.255.0.2",
+                "validity": "valid",
+                "metric_type": "TE",
+                "accumulated_metric": 10,
+                "sids": {
+                  "0": {
+                    "label": 16003,
+                    "sid_type": "Prefix-SID",
+                    "address": "10.255.0.3"
+                  }
+                },
+                "segments": [
+                  "16003 [Prefix-SID, 10.255.0.3]"
+                ]
+              }
+            },
+            "binding_sid": 24020,
+            "forward_class": "Not Configured",
+            "steering_labeled_services_disabled": "no",
+            "steering_bgp_disabled": "no",
+            "ipv6_caps_enable": "yes",
+            "invalidation_drop_enabled": "no",
+            "max_install_standby_candidate_paths": 0
+          }
+        },
+        "30": {
+          "2001:db8:ff::3": {
+            "name": "srte_c_30_ep_2001:db8:ff::3",
+            "admin_state": "up",
+            "operational_state": "down",
+            "duration": "00:16:44",
+            "since": "Jan  1 16:57:42.053",
+            "candidates": {
+              "100": {
+                "origin": "configuration",
+                "flags": [
+                  "inactive"
+                ],
+                "name": "CAP-SRV6",
+                "last_error": "SRv6 SIDs failed verification",
+                "requested_bsid": "dynamic",
+                "protection_type": "protected-preferred",
+                "maximum_sid_depth": 13,
+                "path_type": "Dynamic",
+                "validity": "inactive",
+                "path_last_error": "No path found",
+                "metric_type": "TE",
+                "accumulated_metric": 0,
+                "srv6": {
+                  "locator": "LOC1",
+                  "binding_sid_requested": "Dynamic",
+                  "binding_sid_behavior": "uB6 (Insert.Red)"
+                }
+              }
+            },
+            "forward_class": "0",
             "steering_labeled_services_disabled": "no",
             "steering_bgp_disabled": "no",
             "ipv6_caps_enable": "yes",

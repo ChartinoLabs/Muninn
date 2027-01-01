@@ -62,6 +62,11 @@
               "required": false,
               "description": null
             },
+            "maximum_sid_depth": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
             "plsp_id": {
               "type": "int",
               "required": false,
@@ -77,10 +82,85 @@
               "required": false,
               "description": null
             },
+            "color": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "interface_name": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "preference": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "requested_bandwidth_kbps": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "applied_bandwidth_kbps": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "protection_type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "prefix_sid_algorithm": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "prefix_sid_algorithm_set": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lsp_role": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "state_sync_pce": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "subdelegated_to": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "pcc": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
             "reported_path": {
               "type": {
                 "name": "Path",
                 "fields": {
+                  "pce": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "computed_time": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "computed_age": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
                   "metric_type": {
                     "type": "str",
                     "required": true,
@@ -122,6 +202,93 @@
                         }
                       }
                     },
+                    "required": false,
+                    "description": null
+                  },
+                  "node_sids": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "SID index along the path.",
+                      "value": {
+                        "name": "NodeSegment",
+                        "fields": {
+                          "sid_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "label": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "reverse_path": {
+              "type": {
+                "name": "Computation",
+                "fields": {
+                  "pce": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "computed_time": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "computed_age": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "sr_policy_association_group": {
+              "type": {
+                "name": "Association",
+                "fields": {
+                  "color": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "endpoint": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "policy_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "preference": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "cp_name": {
+                    "type": "str",
                     "required": false,
                     "description": null
                   }
@@ -380,6 +547,83 @@
               "setup_type": "Segment Routing",
               "source": "192.168.0.1",
               "tunnel_id": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Node SIDs, reverse computation, and SR policy association",
+      "input": "Fri Jan  1 17:13:50.544 UTC\n\nPCE's tunnel database: \n----------------------\nPCC 10.255.0.1: \n\nTunnel Name: cfg_CAP-PCE_discr_100\nColor: 20\nInterface Name: srte_c_20_ep_10.255.0.3\n LSPs:\n  LSP[0]:\n   source 10.255.0.1, destination 10.255.0.3, tunnel ID 2, LSP ID 2\n   State: Admin up, Operation active\n   Setup type: Segment Routing\n   Binding SID: 24020\n   Maximum SID Depth: 10\n   Preference: 100\n   Bandwidth: requested 0 kbps, applied 0 kbps\n   Protection type: protected-preferred\n   Prefix-SID algorithm: 0 (set: 0)\n   PCEP information: \n     PLSP-ID 0x1, flags: D:1 S:0 R:0 A:1 O:2 C:0\n   LSP Role: Single LSP\n   State-sync PCE: None\n   PCC: 10.255.0.1\n   LSP is subdelegated to: None\n   Reported path: \n     Metric type: TE, Accumulated Metric 10\n      SID[0]: Node, Label 16003, Address 10.255.0.3\n   Computed path: (Local PCE) \n     Computed Time: Fri Jan 01 17:08:20 UTC 2027 (00:05:30 ago)\n     Metric type: TE, Accumulated Metric 10\n      SID[0]: Node, Label 16003, Address 10.255.0.3\n   Reverse path: (Local PCE) \n     None\n     Computed Time: Fri Jan 01 17:08:20 UTC 2027 (00:05:30 ago)\n   Recorded path: \n     None\n   Disjoint Group Information: \n     None\n   SR Policy Association Group:\n     Color: 20, Endpoint: 10.255.0.3\n     Policy Name: srte_c_20_ep_10.255.0.3\n     Preference: 100\n     CP Name: CAP-PCE\n  \n",
+      "expected": {
+        "10.255.0.1": {
+          "cfg_CAP-PCE_discr_100": {
+            "0": {
+              "source": "10.255.0.1",
+              "destination": "10.255.0.3",
+              "tunnel_id": 2,
+              "lsp_id": 2,
+              "admin_state": "up",
+              "operational_state": "active",
+              "setup_type": "Segment Routing",
+              "binding_sid": 24020,
+              "maximum_sid_depth": 10,
+              "preference": 100,
+              "requested_bandwidth_kbps": 0,
+              "applied_bandwidth_kbps": 0,
+              "protection_type": "protected-preferred",
+              "prefix_sid_algorithm": 0,
+              "prefix_sid_algorithm_set": 0,
+              "plsp_id": 1,
+              "flags": {
+                "D": 1,
+                "S": 0,
+                "R": 0,
+                "A": 1,
+                "O": 2,
+                "C": 0
+              },
+              "lsp_role": "Single LSP",
+              "pcc": "10.255.0.1",
+              "reported_path": {
+                "metric_type": "TE",
+                "accumulated_metric": 10,
+                "node_sids": {
+                  "0": {
+                    "sid_type": "Node",
+                    "address": "10.255.0.3",
+                    "label": 16003
+                  }
+                }
+              },
+              "computed_path": {
+                "metric_type": "TE",
+                "pce": "Local PCE",
+                "computed_time": "Fri Jan 01 17:08:20 UTC 2027",
+                "computed_age": "00:05:30",
+                "accumulated_metric": 10,
+                "node_sids": {
+                  "0": {
+                    "sid_type": "Node",
+                    "address": "10.255.0.3",
+                    "label": 16003
+                  }
+                }
+              },
+              "reverse_path": {
+                "pce": "Local PCE",
+                "computed_time": "Fri Jan 01 17:08:20 UTC 2027",
+                "computed_age": "00:05:30"
+              },
+              "sr_policy_association_group": {
+                "color": 20,
+                "endpoint": "10.255.0.3",
+                "policy_name": "srte_c_20_ep_10.255.0.3",
+                "preference": 100,
+                "cp_name": "CAP-PCE"
+              },
+              "color": 20,
+              "interface_name": "srte_c_20_ep_10.255.0.3"
             }
           }
         }

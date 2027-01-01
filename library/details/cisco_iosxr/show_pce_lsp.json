@@ -61,6 +61,11 @@
               },
               "required": false,
               "description": null
+            },
+            "maximum_sid_depth": {
+              "type": "int",
+              "required": false,
+              "description": null
             }
           }
         }
@@ -83,6 +88,27 @@
               "operational_state": "up",
               "setup_type": "Segment Routing",
               "binding_sid": 24013
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Active SR policy with maximum SID depth",
+      "input": "Fri Jan  1 17:13:50.388 UTC\n\nPCE's tunnel database: \n----------------------\nPCC 10.255.0.1: \n\nTunnel Name: cfg_CAP-PCE_discr_100\n LSPs:\n  LSP[0]:\n   source 10.255.0.1, destination 10.255.0.3, tunnel ID 2, LSP ID 2\n   State: Admin up, Operation active\n   Setup type: Segment Routing\n   Binding SID: 24020\n   Maximum SID Depth: 10\n",
+      "expected": {
+        "10.255.0.1": {
+          "cfg_CAP-PCE_discr_100": {
+            "0": {
+              "source": "10.255.0.1",
+              "destination": "10.255.0.3",
+              "tunnel_id": 2,
+              "lsp_id": 2,
+              "admin_state": "up",
+              "operational_state": "active",
+              "setup_type": "Segment Routing",
+              "binding_sid": 24020,
+              "maximum_sid_depth": 10
             }
           }
         }
