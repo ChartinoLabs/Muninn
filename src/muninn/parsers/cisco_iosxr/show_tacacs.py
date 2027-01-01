@@ -9,6 +9,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
+from ._cli_lines import check_new, fields, placeholder
+
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_tacacs import TacacsWithNulls
 
@@ -31,6 +33,15 @@ class Server(TypedDict, total=False):
     status: str
     single_connect: bool | str
     family: str
+    idle_timeout: int
+    on_hold: bool
+    connection_attempted: str
+    connection_timeout: int
+    connection_failure: int
+    connection_disconnect: int
+    receive_error: int
+    receive_timeout: int
+    send_timeout: int
 
 
 class Tacacs(TypedDict):
@@ -43,6 +54,29 @@ class Tacacs(TypedDict):
 _HEADER = re.compile(
     r"Server:\s+(\S+)(?: vrf=(\S+)(?: \[([^\]]+)\])?)?(?:\s+(opens=.*))?"
 )
+
+
+_CONNECTION_FIELDS = (
+    r"idle-timeout=(?P<n_idle_timeout>\S+)",
+    r"connection-attempted=(?P<connection_attempted>.+)",
+    r"connection-timeout=(?P<n_connection_timeout>\S+)",
+    r"connection-failure=(?P<n_connection_failure>\S+)",
+    r"connection-disconnect=(?P<n_connection_disconnect>\S+)",
+    r"receive-error=(?P<n_receive_error>\S+)",
+    r"receive-timeout=(?P<n_receive_timeout>\S+)",
+    r"send-timeout=(?P<n_send_timeout>\S+)",
+)
+
+
+def _connection(line: str, server: Server) -> None:
+    stats, sep, hold = line.partition("on-hold=")
+    if stats and not fields(server, stats.rstrip(), _CONNECTION_FIELDS):
+        return
+    if sep and not placeholder(hold):
+        check_new(server, "on_hold", line)
+        if hold not in {"true", "false"}:
+            raise ValueError(line)
+        server["on_hold"] = hold == "true"
 
 
 def _read_stats(line: str, server: Server) -> None:
@@ -61,6 +95,8 @@ def _read_stats(line: str, server: Server) -> None:
             )
     elif line.startswith(("opens=", "packets in=", "status=")):
         raise ValueError(f"Invalid TACACS statistics: {line}")
+    else:
+        _connection(line, server)
 
 
 @register(OS.CISCO_IOSXR, "show tacacs")

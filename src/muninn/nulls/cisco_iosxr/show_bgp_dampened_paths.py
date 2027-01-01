@@ -18,7 +18,7 @@ class PathWithNulls(TypedDict):
 
 
 class ResultWithNulls(TypedDict):
-    """BGP process status and paths by network and peer."""
+    """BGP process status and dampened paths by network and peer."""
 
     router_id: str | None
     local_as: str | None
@@ -36,4 +36,39 @@ class ResultWithNulls(TypedDict):
     networks: dict[
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
         dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], PathWithNulls],
+    ]
+
+
+class FlapPathWithNulls(TypedDict):
+    """A path with flap statistics, possibly without an active reuse timer."""
+
+    status: str
+    flaps: int | None
+    duration: str | None
+    reuse: str | None
+    as_path: str
+    origin: str
+
+
+class FlapResultWithNulls(TypedDict):
+    """BGP process status and flap statistics by network and peer."""
+
+    router_id: str | None
+    local_as: str | None
+    generic_scan_interval_seconds: int | None
+    non_stop_routing: str | None
+    table_state: str | None
+    table_id: str | None
+    rd_version: int | None
+    table_version: int | None
+    initial_sync_version: int | None
+    initial_sync_status: str | None
+    sync_group_versions: str | None
+    dampening: str | None
+    scan_interval_seconds: int | None
+    networks: dict[
+        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's IP address.")], FlapPathWithNulls
+        ],
     ]

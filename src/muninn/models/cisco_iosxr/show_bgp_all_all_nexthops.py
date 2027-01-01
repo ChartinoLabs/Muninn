@@ -22,7 +22,7 @@ class ProcessingModel(MuninnModel):
     time_spent_seconds: float | None = None
 
 
-class HopModel(MuninnModel):
+class HopRowModel(MuninnModel):
     """Next hop table row."""
 
     status: list[str] | None = None
@@ -31,6 +31,33 @@ class HopModel(MuninnModel):
     last_rib_event: str | None = None
     event_type: str | None = None
     reference_count: str
+
+
+class HopModel(MuninnModel):
+    """Plain row and any colored rows for the same address and table."""
+
+    status: list[str] | None = None
+    metric: int | None = None
+    notifications: str | None = None
+    last_rib_event: str | None = None
+    event_type: str | None = None
+    reference_count: str
+    colors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Next-hop color following the C: marker.")],
+            HopRowModel,
+        ]
+        | None
+    ) = None
+
+
+class ColoredOnlyModel(MuninnModel):
+    """A table with no plain row, so there is no plain reference count."""
+
+    colors: dict[
+        Annotated[str, SchemaDoc(text="Next-hop color following the C: marker.")],
+        HopRowModel,
+    ]
 
 
 class FamilyModel(MuninnModel):
@@ -71,7 +98,7 @@ class FamilyModel(MuninnModel):
                         text="Routing table ID in hexadecimal, or `null` when the row does not print one."
                     ),
                 ],
-                HopModel,
+                ColoredOnlyModel | HopModel,
             ],
         ]
         | None

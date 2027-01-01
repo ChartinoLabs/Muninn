@@ -8,6 +8,7 @@ from typing import Annotated, Self
 from muninn.models import MuninnModel
 from muninn.parsers.cisco_iosxr.show_bgp_dampened_paths import (
     ShowBgpDampenedPathsParser,
+    ShowBgpFlapStatisticsParser,
 )
 from muninn.schema import SchemaDoc
 
@@ -22,7 +23,7 @@ class PathModel(MuninnModel):
 
 
 class ShowBgpDampenedPathsModel(MuninnModel):
-    """BGP process status and paths by network and peer."""
+    """BGP process status and dampened paths by network and peer."""
 
     router_id: str | None = None
     local_as: str | None = None
@@ -46,3 +47,41 @@ class ShowBgpDampenedPathsModel(MuninnModel):
     def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowBgpDampenedPathsParser``."""
         return cls.model_validate(ShowBgpDampenedPathsParser.parse(output))
+
+
+class FlapPathModel(MuninnModel):
+    """A path with flap statistics, possibly without an active reuse timer."""
+
+    status: str
+    flaps: int | None = None
+    duration: str | None = None
+    reuse: str | None = None
+    as_path: str
+    origin: str
+
+
+class ShowBgpFlapStatisticsModel(MuninnModel):
+    """BGP process status and flap statistics by network and peer."""
+
+    router_id: str | None = None
+    local_as: str | None = None
+    generic_scan_interval_seconds: int | None = None
+    non_stop_routing: str | None = None
+    table_state: str | None = None
+    table_id: str | None = None
+    rd_version: int | None = None
+    table_version: int | None = None
+    initial_sync_version: int | None = None
+    initial_sync_status: str | None = None
+    sync_group_versions: str | None = None
+    dampening: str | None = None
+    scan_interval_seconds: int | None = None
+    networks: dict[
+        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+        dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], FlapPathModel],
+    ]
+
+    @classmethod
+    def parse(cls, output: str) -> Self:
+        """Parse CLI output with ``ShowBgpFlapStatisticsParser``."""
+        return cls.model_validate(ShowBgpFlapStatisticsParser.parse(output))

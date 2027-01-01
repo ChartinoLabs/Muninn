@@ -19,6 +19,8 @@ from muninn.schema import (
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._cli_lines import aligned_cells, placeholder
+
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_protocols import ProtocolsWithNulls
 
@@ -29,6 +31,14 @@ Protocol = Annotated[str, SchemaDoc("Routing protocol name.")]
 AsNumber = Annotated[str, SchemaDoc("BGP autonomous system number.")]
 
 
+class SourceDetails(TypedDict, total=False):
+    """Individual columns of the extended BGP source table."""
+
+    state_last_update_received: str
+    nsr_state: str
+    gr_enabled: bool
+
+
 class Family(TypedDict, total=False):
     """BGP address family."""
 
@@ -36,6 +46,7 @@ class Family(TypedDict, total=False):
     internal_distance: int
     local_distance: int
     sourced_networks: list[str]
+    source_details: dict[NeighborAddress, SourceDetails]
     routing_information_sources: dict[
         NeighborAddress,
         Annotated[
@@ -99,6 +110,54 @@ class Protocols(RoutingTable, total=False):
     vrfs: dict[VrfName, RoutingTable]
 
 
+_SOURCES = "Routing Information Sources:"
+_EXTENDED = "Neighbor State/Last update received NSR-State GR-Enabled"
+
+
+def _source_columns(header: str, line: str, values: str) -> tuple[str, str, str]:
+    state_at, nsr_at, gr_at = (
+        header.index(name) for name in ("State/", "NSR-State", "GR-Enabled")
+    )
+    # GR values are indented under their heading. A long NSR state can
+    # extend past the first letter of the heading.
+    if match := re.search(r"\S+$", line):
+        gr_at = max(gr_at, match.start())
+    neighbor, state, nsr, gr = aligned_cells(line, state_at, nsr_at, gr_at)
+    if neighbor == line.split()[0] and "  " not in state and "  " not in nsr:
+        return state, nsr, gr
+    # Wrapped addresses and compact rows can shift all three columns.
+    columns = values.rsplit(maxsplit=2)
+    if len(columns) == 3:
+        return columns[0], columns[1], columns[2]
+    return values, "", ""
+
+
+def _source(family: Family, line: str, header: str) -> None:
+    neighbor, *values = line.split(maxsplit=1)
+    try:
+        ip_address(neighbor.partition("%")[0])
+    except ValueError:
+        return
+    sources = family["routing_information_sources"]
+    if not values or neighbor in sources:
+        raise ValueError(f"Invalid or duplicate BGP source: {line}")
+    # Preserve the complete string returned by the original parser.
+    sources[neighbor] = values[0]
+    if header == _SOURCES:
+        return
+    state, nsr, gr = _source_columns(header, line, values[0])
+    details: SourceDetails = {}
+    if state and not placeholder(state):
+        details["state_last_update_received"] = state
+    if nsr and not placeholder(nsr):
+        details["nsr_state"] = nsr
+    if gr and not placeholder(gr):
+        if gr not in {"Yes", "No"}:
+            raise ValueError(line)
+        details["gr_enabled"] = gr == "Yes"
+    family.setdefault("source_details", {})[neighbor] = details
+
+
 def _family(line: str, family: Family, section: str) -> None:
     if line.startswith("Distance: "):
         m = re.fullmatch(r"Distance: external (\d+) internal (\d+) local (\d+)", line)
@@ -117,23 +176,17 @@ def _family(line: str, family: Family, section: str) -> None:
                 raise
             return
         family["sourced_networks"].append(line)
-    elif section == "Routing Information Sources:":
-        neighbor, *values = line.split(maxsplit=1)
-        try:
-            ip_address(neighbor.partition("%")[0])
-        except ValueError:
-            return
-        sources = family["routing_information_sources"]
-        if not values or neighbor in sources:
-            raise ValueError(f"Invalid or duplicate BGP source: {line}")
-        sources[neighbor] = values[0]
+    elif section == _SOURCES or " ".join(section.split()) == _EXTENDED:
+        _source(family, line, section)
 
 
 def _family_line(line: str, family: Family, section: str) -> str:
     if line == "Sourced Networks:":
         family.setdefault("sourced_networks", [])
-    elif line == "Routing Information Sources:":
+    elif line == _SOURCES:
         family.setdefault("routing_information_sources", {})
+    elif section == _SOURCES and " ".join(line.split()) == _EXTENDED:
+        return line
     elif not line.endswith(":") or "::" in line:
         _family(line, family, section)
         return section

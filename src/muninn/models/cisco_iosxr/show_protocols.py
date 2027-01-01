@@ -10,6 +10,14 @@ from muninn.parsers.cisco_iosxr.show_protocols import ShowProtocolsParser
 from muninn.schema import SchemaDoc
 
 
+class SourceDetailsModel(MuninnModel):
+    """Individual columns of the extended BGP source table."""
+
+    state_last_update_received: str | None = None
+    nsr_state: str | None = None
+    gr_enabled: bool | None = None
+
+
 class FamilyModel(MuninnModel):
     """BGP address family."""
 
@@ -17,6 +25,12 @@ class FamilyModel(MuninnModel):
     internal_distance: int | None = None
     local_distance: int | None = None
     sourced_networks: list[str] | None = None
+    source_details: (
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's IP address.")], SourceDetailsModel
+        ]
+        | None
+    ) = None
     routing_information_sources: (
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")],

@@ -17,6 +17,11 @@ class NexthopModel(MuninnModel):
     version: str | None = None
     flags: str | None = None
     handle: str | None = None
+    tree_nexthop_handle: str | None = None
+    nexthop_sync_slot: int | None = None
+    orr_afi_bits: str | None = None
+    encapsulations: list[str] | None = None
+    linked_nexthop_count: int | None = None
     firsthop_interface_handle: str | None = None
     gateway_table_id: str | None = None
     gateway_flags: str | None = None

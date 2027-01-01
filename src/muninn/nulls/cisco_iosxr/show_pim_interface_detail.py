@@ -16,6 +16,7 @@ class DetailWithNulls(TypedDict):
     hello_interval: int | None
     dr_priority: int | None
     primary_address: str | None
+    address: str | None
     flags: list[str] | None
     bfd_state: str | None
     bfd_interval_ms: int | None

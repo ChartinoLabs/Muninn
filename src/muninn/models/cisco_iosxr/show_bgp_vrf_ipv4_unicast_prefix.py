@@ -13,6 +13,20 @@ from muninn.parsers.cisco_iosxr.show_bgp_vrf_ipv4_unicast_prefix import (
 from muninn.schema import SchemaDoc
 
 
+class DampeningModel(MuninnModel):
+    """Suppression reason and per-path dampening statistics."""
+
+    suppression_reason: str | None = None
+    penalty: int | None = None
+    flaps: int | None = None
+    duration: str | None = None
+    reuse: str | None = None
+    half_life: str | None = None
+    suppress_value: int | None = None
+    reuse_value: int | None = None
+    maximum_suppress_time: str | None = None
+
+
 class SidModel(MuninnModel):
     """SRv6 information for one SID."""
 
@@ -34,6 +48,7 @@ class AdditionalHopModel(MuninnModel):
 class BgpPrefixPathModel(MuninnModel):
     """Schema for one path to the prefix."""
 
+    advertised_address_family: str | None = None
     advertised_update_groups: list[str] | None = None
     advertised_groups: (
         dict[
@@ -82,6 +97,7 @@ class BgpPrefixPathModel(MuninnModel):
     source_afi: str | None = None
     source_vrf: str | None = None
     source_rd: str | None = None
+    dampening: DampeningModel | None = None
     connector_type: int | None = None
     connector_value: str | None = None
     sids: (
@@ -103,6 +119,7 @@ class BgpPrefixPathModel(MuninnModel):
 class ShowBgpVrfIpv4UnicastPrefixModel(MuninnModel):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
+    advertised_address_family: str | None = None
     advertised_update_groups: list[str] | None = None
     advertised_groups: (
         dict[
@@ -170,6 +187,7 @@ class DetailSidModel(MuninnModel):
 class DetailPathModel(MuninnModel):
     """Path with comparison and SRv6 detail fields."""
 
+    advertised_address_family: str | None = None
     advertised_update_groups: list[str] | None = None
     advertised_groups: (
         dict[
@@ -218,7 +236,6 @@ class DetailPathModel(MuninnModel):
     source_afi: str | None = None
     source_vrf: str | None = None
     source_rd: str | None = None
-    advertised_address_family: str | None = None
     sids: (
         dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], DetailSidModel]
         | None
@@ -235,6 +252,7 @@ class DetailPathModel(MuninnModel):
 class ShowBgpPrefixDetailModel(MuninnModel):
     """Routing table entry with path comparisons or VRF prefix details."""
 
+    advertised_address_family: str | None = None
     advertised_update_groups: list[str] | None = None
     advertised_groups: (
         dict[
@@ -263,7 +281,6 @@ class ShowBgpPrefixDetailModel(MuninnModel):
     last_modified: str | None = None
     paths_available: int | None = None
     best_path: int | None = None
-    advertised_address_family: str | None = None
     flags: str | None = None
     srv6_vpn_sid: str | None = None
     paths: (

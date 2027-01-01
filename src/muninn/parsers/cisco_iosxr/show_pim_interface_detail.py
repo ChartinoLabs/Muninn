@@ -9,6 +9,7 @@ from muninn.registry import register
 from muninn.schema import InterfaceName, VrfName
 from muninn.tags import ParserTag
 
+from ._cli_lines import aligned_cells, placeholder
 from ._multicast import XR_INTERFACE, blocks, interface, labels, present, unfold
 
 if TYPE_CHECKING:
@@ -23,6 +24,7 @@ class Detail(TypedDict):
     hello_interval: NotRequired[int]
     dr_priority: NotRequired[int]
     primary_address: NotRequired[str]
+    address: NotRequired[str]
     flags: NotRequired[list[str]]
     bfd_state: NotRequired[str]
     bfd_interval_ms: NotRequired[int]
@@ -71,6 +73,8 @@ def _settings(entry: Detail, fields: dict[str, str]) -> None:
 def _addresses(entry: Detail, fields: dict[str, str]) -> None:
     if "Primary Address" in fields:
         entry["primary_address"] = fields["Primary Address"]
+    if "Address" in fields:
+        entry["address"] = fields["Address"]
     if "Flags" in fields:
         entry["flags"] = fields["Flags"].split()
     if "DR" in fields:
@@ -81,16 +85,26 @@ def _addresses(entry: Detail, fields: dict[str, str]) -> None:
         entry["neighbor_filter"] = fields["Neighbor Filter"]
 
 
-def _detail(match: re.Match[str], lines: list[str]) -> Detail:
+def _timers(match: re.Match[str], starts: list[int]) -> tuple[str, str, str]:
+    if not match[5] and starts:
+        # A blank Nbr or Hello cell can look like a missing DR priority.
+        name, state, count, hello, priority = aligned_cells(match[0], *starts)
+        if name == match[1] and state == match[2]:
+            return count, hello, priority
+    return match[3], match[4], match[5] or ""
+
+
+def _detail(match: re.Match[str], lines: list[str], starts: list[int]) -> Detail:
     entry: Detail = {}
     if present(match[2]):
         entry["pim_status"] = match[2]
-    if present(match[3]):
-        entry["neighbor_count"] = int(match[3])
-    if present(match[4]):
-        entry["hello_interval"] = int(match[4])
-    if present(match[5]):
-        entry["dr_priority"] = int(match[5])
+    count, hello, priority = _timers(match, starts)
+    if present(count) and not placeholder(count):
+        entry["neighbor_count"] = int(count)
+    if present(hello) and not placeholder(hello):
+        entry["hello_interval"] = int(hello)
+    if present(priority) and not placeholder(priority):
+        entry["dr_priority"] = int(priority)
     fields = labels(lines)
     _settings(entry, fields)
     _addresses(entry, fields)
@@ -113,16 +127,25 @@ class ShowPimInterfaceDetailParser(BaseParser[Result, "ResultWithNulls"]):
     def parse(cls, output: str) -> Result:
         """Extract pim interface detail data."""
         vrfs: dict[str, dict[str, Detail]] = {}
-        prefix = rf"{XR_INTERFACE}(?:\s|$)"
-        row = rf"({XR_INTERFACE})\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)"
+        name_pattern = rf"(?:{XR_INTERFACE}|srv6-\S+)"
+        prefix = rf"{name_pattern}(?:\s|$)"
+        row = rf"({name_pattern})\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(\S+))?"
+        output = re.sub(
+            rf"(?m)^([ \t]*{name_pattern})[ \t]*\r?\n[ \t]+", r"\1 ", output
+        )
         rows = unfold(output, r"^Flags\s*:", r"[A-Z][\w-]*(?:\s+[A-Z][\w-]*)*")
         for header, lines in blocks(
             rows, r"PIM interfaces in VRF (.+)", "PIM interfaces in VRF"
         ):
             entries = vrfs.setdefault(header[1], {})
+            starts = []
+            for line in lines:
+                if line.split() == ["Interface", "PIM", "Nbr", "Hello", "DR"]:
+                    starts = [line.index(label) for label in line.split()[1:]]
+                    break
             for match, details in blocks(lines, row, prefix, allow_empty=True):
                 name = interface(match[1])
                 if name in entries:
                     raise ValueError("Repeated PIM interface")
-                entries[name] = _detail(match, details)
+                entries[name] = _detail(match, details, starts)
         return {"vrfs": vrfs}

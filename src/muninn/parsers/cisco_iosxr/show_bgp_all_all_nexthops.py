@@ -9,6 +9,7 @@ from muninn.registry import register
 from muninn.schema import AddressFamily, SchemaDoc
 from muninn.tags import ParserTag
 
+from ._cli_lines import placeholder
 from ._routing_fields import read_fields
 
 if TYPE_CHECKING:
@@ -20,6 +21,7 @@ ProcessingSection = Annotated[
         "Processing statistic, either `total`, `maximum` or `last_notification`."
     ),
 ]
+Color = Annotated[str, SchemaDoc("Next-hop color following the C: marker.")]
 NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
 TableId = Annotated[
     str,
@@ -38,7 +40,7 @@ class Processing(TypedDict, total=False):
     time_spent_seconds: float
 
 
-class Hop(TypedDict):
+class HopRow(TypedDict):
     """Next hop table row."""
 
     status: NotRequired[list[str]]
@@ -47,6 +49,18 @@ class Hop(TypedDict):
     last_rib_event: NotRequired[str]
     event_type: NotRequired[str]
     reference_count: str
+
+
+class Hop(HopRow):
+    """Plain row and any colored rows for the same address and table."""
+
+    colors: NotRequired[dict[Color, HopRow]]
+
+
+class ColoredOnly(TypedDict):
+    """A table with no plain row, so there is no plain reference count."""
+
+    colors: dict[Color, HopRow]
 
 
 class Family(TypedDict):
@@ -66,7 +80,7 @@ class Family(TypedDict):
     epe_label_version: NotRequired[int]
     epe_downloaded_version: NotRequired[int]
     epe_standby_version: NotRequired[int]
-    nexthops: NotRequired[dict[NextHopAddress, dict[TableId, Hop]]]
+    nexthops: NotRequired[dict[NextHopAddress, dict[TableId, Hop | ColoredOnly]]]
 
 
 class Result(TypedDict):
@@ -108,7 +122,9 @@ def _headers(family: Family, lines: list[str]) -> None:
         elif line in _SECTIONS:
             stats = family.setdefault("processing", {}).setdefault(_SECTIONS[line], {})
         elif stats is not None and line.startswith("Time Spent: "):
-            stats["time_spent_seconds"] = float(line[12:].removesuffix(" secs"))
+            seconds = line.partition(":")[2].strip().removesuffix(" secs")
+            if not placeholder(seconds):
+                stats["time_spent_seconds"] = float(seconds)
         elif stats is not None and line.startswith("Received: "):
             stats["received"] = line[10:]
         elif stats is not None and line.startswith("Bestpaths Deleted: "):
@@ -135,11 +151,27 @@ def _headers(family: Family, lines: list[str]) -> None:
             )
 
 
-def _add_hop(family: Family, address: str, table: str, hop: Hop) -> None:
+def _add_hop(
+    family: Family, address: str, table: str, color: str | None, row: HopRow
+) -> None:
     tables = family.setdefault("nexthops", {}).setdefault(address, {})
-    if table in tables:
-        raise ValueError(f"Repeated next hop: {address}")
-    tables[table] = hop
+    if color is not None:
+        for pair in (row["reference_count"], row.get("notifications")):
+            if pair and not re.fullmatch(r"\d+/\d+", pair):
+                raise ValueError(f"Invalid pair for {address} C:{color}: {pair}")
+        entry = tables.setdefault(table, ColoredOnly(colors={}))
+        colors = entry.setdefault("colors", {})
+        if color in colors:
+            raise ValueError(f"Repeated next hop: {address} C:{color} {table}")
+        colors[color] = row
+    else:
+        existing = tables.get(table)
+        if existing is not None and "reference_count" in existing:
+            raise ValueError(f"Repeated next hop: {address} {table}")
+        hop = Hop(**row)
+        if existing:
+            hop["colors"] = existing["colors"]
+        tables[table] = hop
 
 
 def _take_flags(flags: list[str], line: str) -> str:
@@ -153,42 +185,54 @@ def _take_flags(flags: list[str], line: str) -> str:
     return line[groups.end() :]
 
 
+_ROW_START = re.compile(
+    r"^(?!\d+:\d+:\d+\.\d+:?\s)([\da-fA-F]*[.:][\da-fA-F.:]+)"
+    r"(?:\s+C:(\d+))?(?:\s+|$)"
+)
+
+
+def _columns(flags: list[str], line: str) -> tuple[str, HopRow] | None:
+    if not flags and re.fullmatch(r"\d+/\d+", line):
+        return "null", HopRow(reference_count=line)
+    values = _take_flags(flags, line)
+    if not flags or not values:
+        return None
+    columns = values.split()
+    if not (columns[0].isdecimal() or (len(columns) == 6 and placeholder(columns[0]))):
+        return None
+    if len(columns) != 6 or not re.fullmatch(r"\([^)]+\)", columns[4]):
+        raise ValueError(line)
+    metric, table, notifications, last, event, refs = columns
+    row = HopRow(status=flags, reference_count=refs)
+    if not placeholder(metric):
+        row["metric"] = int(metric)
+    if not placeholder(notifications):
+        row["notifications"] = notifications
+    if not placeholder(last):
+        row["last_rib_event"] = last
+    if not placeholder(event[1:-1]):
+        row["event_type"] = event[1:-1]
+    return table, row
+
+
 def _rows(family: Family, lines: list[str]) -> None:
     pending = None
     flags: list[str] = []
     for line in lines:
-        if re.match(
-            r"^(?!\d+:\d+:\d+\.\d+:?\s)[\da-fA-F]*[.:][\da-fA-F.:]+(?:\s|$)", line
-        ):
+        if match := _ROW_START.match(line):
             if pending:
-                raise ValueError(line)
-            pending, _, line = line.expandtabs().partition(" ")
-            line = line.strip()
-        if not pending:
-            continue
-        if not flags and re.fullmatch(r"\d+/\d+", line):
-            # A row such as 0.0.0.0 can print only its reference count.
-            _add_hop(family, pending, "null", Hop(reference_count=line))
-            pending = None
-            continue
-        line = _take_flags(flags, line)
-        if flags and re.match(r"\d+\s", line):
-            metric, table, notifications, last, event, refs = line.split()
-            if not re.fullmatch(r"\([^)]+\)", event):
-                raise ValueError(line)
-            hop = Hop(
-                status=flags,
-                metric=int(metric),
-                notifications=notifications,
-                last_rib_event=last,
-                event_type=event.strip("()"),
-                reference_count=refs,
-            )
-            _add_hop(family, pending, table, hop)
+                raise ValueError(f"Incomplete next hop row: {pending.string}")
+            pending = match
+            line = line[match.end() :]
+            if line.startswith("C:"):
+                raise ValueError(match.string)
+        if pending and (columns := _columns(flags, line)):
+            table, row = columns
+            _add_hop(family, pending[1], table, pending[2], row)
             pending = None
             flags = []
     if pending:
-        raise ValueError("Incomplete next hop row")
+        raise ValueError(f"Incomplete next hop row: {pending.string}")
 
 
 class BgpNexthopsMixin:
@@ -203,14 +247,13 @@ class BgpNexthopsMixin:
         """Parse the command output."""
         result = Result(address_families={})
         blocks = re.split(r"(?m)^[ \t]*Address Family: ", output)[1:]
-        if not blocks and cls.command_family:
+        single_family = not blocks and cls.command_family is not None
+        if single_family:
             blocks = [f"{cls.command_family}\n{output}"]
         for block in blocks:
             name, *lines = map(str.strip, block.splitlines())
             family = Family()
             _headers(family, lines)
-            if not name or name in result["address_families"]:
-                raise ValueError(name)
             if family.get("nexthop_count") == 0 or any(
                 line.startswith("Next Hop ") for line in lines
             ):
@@ -218,6 +261,13 @@ class BgpNexthopsMixin:
             if not family:
                 raise ValueError("Missing address family data")
             _rows(family, lines)
+            if single_family:
+                address = next(iter(family.get("nexthops", {})), "")
+                name = family.get(
+                    "gateway_address_family", "IPv6 Unicast" if ":" in address else name
+                )
+            if not name or name in result["address_families"]:
+                raise ValueError(name)
             result["address_families"][name] = family
         if not result["address_families"]:
             raise ValueError("Missing BGP address families")
@@ -231,10 +281,11 @@ class ShowBgpAllAllNexthopsParser(
     """Read show bgp all all nexthops."""
 
 
+@register(OS.CISCO_IOSXR, "show bgp ipv6 unicast nexthops")
 @register(OS.CISCO_IOSXR, "show bgp nexthops")
 class ShowBgpIpv4NexthopsParser(
     BgpNexthopsMixin, BaseParser[Result, "ResultWithNulls"]
 ):
-    """Read show bgp nexthops, which reports IPv4 unicast."""
+    """Read single-family IPv4 or IPv6 next hops."""
 
     command_family = "IPv4 Unicast"

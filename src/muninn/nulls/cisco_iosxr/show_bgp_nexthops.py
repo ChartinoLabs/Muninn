@@ -15,6 +15,11 @@ class NexthopWithNulls(TypedDict):
     version: str | None
     flags: str | None
     handle: str | None
+    tree_nexthop_handle: str | None
+    nexthop_sync_slot: int | None
+    orr_afi_bits: str | None
+    encapsulations: list[str] | None
+    linked_nexthop_count: int | None
     firsthop_interface_handle: str | None
     gateway_table_id: str | None
     gateway_flags: str | None

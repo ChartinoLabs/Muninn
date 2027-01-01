@@ -8,6 +8,20 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class DampeningWithNulls(TypedDict):
+    """Suppression reason and per-path dampening statistics."""
+
+    suppression_reason: str | None
+    penalty: int | None
+    flaps: int | None
+    duration: str | None
+    reuse: str | None
+    half_life: str | None
+    suppress_value: int | None
+    reuse_value: int | None
+    maximum_suppress_time: str | None
+
+
 class SidWithNulls(TypedDict):
     """SRv6 information for one SID."""
 
@@ -29,6 +43,7 @@ class AdditionalHopWithNulls(TypedDict):
 class BgpPrefixPathWithNulls(TypedDict):
     """Schema for one path to the prefix."""
 
+    advertised_address_family: str | None
     advertised_update_groups: list[str] | None
     advertised_groups: (
         dict[
@@ -77,6 +92,7 @@ class BgpPrefixPathWithNulls(TypedDict):
     source_afi: str | None
     source_vrf: str | None
     source_rd: str | None
+    dampening: DampeningWithNulls | None
     connector_type: int | None
     connector_value: str | None
     sids: (
@@ -98,6 +114,7 @@ class BgpPrefixPathWithNulls(TypedDict):
 class ShowBgpVrfIpv4UnicastPrefixResultWithNulls(TypedDict):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
+    advertised_address_family: str | None
     advertised_update_groups: list[str] | None
     advertised_groups: (
         dict[
@@ -160,6 +177,7 @@ class DetailSidWithNulls(TypedDict):
 class DetailPathWithNulls(TypedDict):
     """Path with comparison and SRv6 detail fields."""
 
+    advertised_address_family: str | None
     advertised_update_groups: list[str] | None
     advertised_groups: (
         dict[
@@ -208,7 +226,6 @@ class DetailPathWithNulls(TypedDict):
     source_afi: str | None
     source_vrf: str | None
     source_rd: str | None
-    advertised_address_family: str | None
     sids: (
         dict[
             Annotated[str, SchemaDoc(text="SRv6 segment identifier.")],
@@ -228,6 +245,7 @@ class DetailPathWithNulls(TypedDict):
 class DetailResultWithNulls(TypedDict):
     """Routing table entry with path comparisons or VRF prefix details."""
 
+    advertised_address_family: str | None
     advertised_update_groups: list[str] | None
     advertised_groups: (
         dict[
@@ -256,7 +274,6 @@ class DetailResultWithNulls(TypedDict):
     last_modified: str | None
     paths_available: int | None
     best_path: int | None
-    advertised_address_family: str | None
     flags: str | None
     srv6_vpn_sid: str | None
     paths: (

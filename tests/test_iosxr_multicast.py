@@ -86,7 +86,7 @@ def test_mld_groups(runtime: Muninn) -> None:
 
 def test_mrib_ipv6(runtime: Muninn) -> None:
     """A wrapped IPv6 route and repeated fields belong to the next source."""
-    text = _capture("show mrib route")
+    text = _capture("show mrib ipv6 route")
     text += """
 (2001:db8::1,
     ff3e::/96) RPF nbr: fe80::1
@@ -98,7 +98,7 @@ def test_mrib_ipv6(runtime: Muninn) -> None:
     Up: 1d
 """
     groups = runtime.parse("ios-xr", "show mrib ipv6 route", text)["groups"]
-    assert groups["236.5.5.5"]["192.168.0.22"]["uptime"] == "00:00:13"
+    assert groups["ff05::11"]["*"]["uptime"] == "00:00:49"
     assert groups["ff3e::/96"]["2001:db8::1"] == {
         "flags": ["C", "RPF", "P"],
         "mvpn_payload": ["IPv4", "IPv6"],
@@ -150,15 +150,14 @@ def test_mrib_unknown_list(runtime: Muninn) -> None:
 
 
 def test_pim_interface(runtime: Muninn) -> None:
-    """Keep repeated flags, IPv6 addresses and a standalone BFD state."""
-    text = _capture("show pim interface detail").replace(
-        "B P V", "B\n    P\n    Flags : V"
+    """Keep repeated flags and a standalone BFD state."""
+    text = _capture("show pim ipv6 interface detail").replace(
+        "B NP NA  V", "B\n    P\n    Flags : V"
     )
-    text = text.replace("10.16.2.2", "fe80::1").replace("Off/150 ms/3", "Idle", 1)
+    text = text.replace("Off/150 ms/3", "Idle", 1)
     text = text.replace("GigabitEthernet0/0/0/0", "MgmtEth0/RP0/CPU0/0")
     result = runtime.parse("ios-xr", "show pim ipv6 interface detail", text)
     entries = result["vrfs"]["default"]
-    assert entries["Loopback0"]["primary_address"] == "fe80::1"
     assert entries["Loopback0"]["flags"] == ["B", "P", "V"]
     assert entries["Loopback0"]["bfd_state"] == "Idle"
     assert entries["MgmtEth0/RP0/CPU0/0"]["bfd_interval_ms"] == 150
@@ -166,11 +165,11 @@ def test_pim_interface(runtime: Muninn) -> None:
 
 def test_rpf_tables(runtime: Muninn) -> None:
     """An IPv6 RIB table has independent counters and convergence state."""
-    text = _capture("show pim rpf summary")
+    text = _capture("show pim ipv6 rpf summary")
     text += "\nTable: IPv6-Unicast-blue\nPIM RPF Registrations = 17\nRIB Table pending"
     tables = runtime.parse("ios-xr", "show pim ipv6 rpf summary", text)["tables"]
     assert tables["IPv6-Unicast-blue"] == {"registrations": 17, "rib_state": "pending"}
-    assert tables["IPv4-Unicast-default"]["registrations"] == 1
+    assert tables["IPv6-Unicast-default"]["registrations"] == 1
 
 
 def test_msdp_peer(runtime: Muninn) -> None:

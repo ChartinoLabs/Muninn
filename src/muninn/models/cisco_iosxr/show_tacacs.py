@@ -23,6 +23,15 @@ class ServerModel(MuninnModel):
     status: str | None = None
     single_connect: bool | str | None = None
     family: str | None = None
+    idle_timeout: int | None = None
+    on_hold: bool | None = None
+    connection_attempted: str | None = None
+    connection_timeout: int | None = None
+    connection_failure: int | None = None
+    connection_disconnect: int | None = None
+    receive_error: int | None = None
+    receive_timeout: int | None = None
+    send_timeout: int | None = None
 
 
 class ShowTacacsModel(MuninnModel):

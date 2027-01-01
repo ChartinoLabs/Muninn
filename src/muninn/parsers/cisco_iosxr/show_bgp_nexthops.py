@@ -9,6 +9,7 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
+from ._cli_lines import fields, placeholder
 from ._routing_fields import read_fields
 
 if TYPE_CHECKING:
@@ -24,6 +25,11 @@ class Nexthop(TypedDict, total=False):
     version: str
     flags: str
     handle: str
+    tree_nexthop_handle: str
+    nexthop_sync_slot: int
+    orr_afi_bits: str
+    encapsulations: list[str]
+    linked_nexthop_count: int
     firsthop_interface_handle: str
     gateway_table_id: str
     gateway_flags: str
@@ -88,7 +94,25 @@ _FIELDS = {
 }
 
 
-_LISTS = {"Status", "Active Tables", "Metrices", "Reference Counts"}
+_DETAILS = {
+    "Tree Nexthop Handle": r"(?P<tree_nexthop_handle>\S+)",
+    "Nexthop sync slot": r"(?P<n_nexthop_sync_slot>\S+)",
+    "ORR afi bits": r"(?P<orr_afi_bits>\S+)",
+    "Linked Nexthop Count": r"(?P<n_linked_nexthop_count>\S+)",
+}
+_LISTS = {"Status", "Active Tables", "Metrices", "Reference Counts", "Encapsulations"}
+
+
+def _detail(hop: Nexthop, label: str, value: str, line: str) -> None:
+    value = value.strip()
+    if label == "Encapsulations":
+        if placeholder(value):
+            return
+        if not re.fullmatch(r"(?:\[[^]]*\]\s*)+", value):
+            raise ValueError(line)
+        hop.setdefault("encapsulations", []).extend(re.findall(r"\[([^]]+)\]", value))
+    elif not fields(hop, value, (_DETAILS[label],)):
+        raise ValueError(line)
 
 
 def _field(hop: Nexthop, line: str) -> None:
@@ -96,6 +120,8 @@ def _field(hop: Nexthop, line: str) -> None:
     if label == "Nexthop Flags":
         if value.strip().lower() not in {"", "none", "n/a", "-"}:
             hop["flags"] = (hop.get("flags", "") + " " + value.strip()).strip()
+    elif label in _DETAILS or label == "Encapsulations":
+        _detail(hop, label, value, line)
     elif label in _LISTS and value.strip():
         values = re.findall(r"\[([^]]+)\]", value)
         if not values:
@@ -125,6 +151,11 @@ def _field(hop: Nexthop, line: str) -> None:
         )
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp ipv6 unicast nexthops (?P<ip_address>[\da-f]*:[\da-f.:]+)",
+    doc_template="show bgp ipv6 unicast nexthops <ip-address>",
+)
 @register(
     OS.CISCO_IOSXR,
     r"show bgp(?: vrf (?P<vrf>\S+))? nexthops (?P<ip_address>[\da-f.:]+)",

@@ -49,6 +49,7 @@ class AdditionalHop(TypedDict):
 class _PathAttributes(TypedDict):
     """Schema for one path to the prefix."""
 
+    advertised_address_family: NotRequired[str]
     advertised_update_groups: NotRequired[list[str]]
     advertised_groups: NotRequired[dict[GroupType, list[str]]]
     advertised_peers: NotRequired[dict[PeerType, list[str]]]
@@ -82,9 +83,24 @@ class _PathAttributes(TypedDict):
     source_rd: NotRequired[str]
 
 
+class Dampening(TypedDict, total=False):
+    """Suppression reason and per-path dampening statistics."""
+
+    suppression_reason: str
+    penalty: int
+    flaps: int
+    duration: str
+    reuse: str
+    half_life: str
+    suppress_value: int
+    reuse_value: int
+    maximum_suppress_time: str
+
+
 class BgpPrefixPath(_PathAttributes):
     """Schema for one path to the prefix."""
 
+    dampening: NotRequired[Dampening]
     connector_type: NotRequired[int]
     connector_value: NotRequired[str]
     sids: NotRequired[dict[SegmentId, Sid]]
@@ -96,6 +112,7 @@ class BgpPrefixPath(_PathAttributes):
 class _PrefixAttributes(TypedDict):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
+    advertised_address_family: NotRequired[str]
     advertised_update_groups: NotRequired[list[str]]
     advertised_groups: NotRequired[dict[GroupType, list[str]]]
     advertised_peers: NotRequired[dict[PeerType, list[str]]]
@@ -187,6 +204,36 @@ def _next_hop(path: BgpPrefixPath, match: re.Match[str]) -> None:
         extra[peer] = hop
 
 
+_DAMPENING = (
+    r"Dampinfo: penalty (?P<n_penalty>\S+), flapped (?P<n_flaps>\S+) times in "
+    r"(?P<duration>\S+), reuse in (?P<reuse>\S+)",
+    r"half life (?P<half_life>\S+), suppress value (?P<n_suppress_value>\S+), "
+    r"reuse value (?P<n_reuse_value>\S+)",
+    r"Maximum suppress time (?P<maximum_suppress_time>\S+)",
+)
+
+
+def _dampening(path: BgpPrefixPath, line: str) -> None:
+    if line.startswith(("Dampinfo:", "half life ", "Maximum suppress time ")):
+        info = path.get("dampening", Dampening())
+        if not fields(info, line, _DAMPENING):
+            raise ValueError(line)
+        if info:
+            path["dampening"] = info
+
+
+def _as_path(path: BgpPrefixPath, line: str) -> bool:
+    suppression = re.fullmatch(r"(.+), \((suppressed [^)]+)\)", line)
+    if not (match := _AS_PATH_RE.fullmatch(suppression[1] if suppression else line)):
+        return False
+    path["as_path"] = (path.get("as_path", "") + " " + match["as_path"]).strip()
+    if suppression:
+        path.setdefault("dampening", {})["suppression_reason"] = suppression[2]
+    if match["rr"]:
+        path["received_from_rr_client"] = True
+    return True
+
+
 def _path_line(path: BgpPrefixPath, line: str) -> None:
     """Record one line of a path's detail."""
     if line == "Not advertised to any peer":
@@ -203,12 +250,11 @@ def _path_line(path: BgpPrefixPath, line: str) -> None:
         path["source_afi"] = match["afi"]
         path["source_vrf"] = match["vrf"]
         path["source_rd"] = match["rd"]
-    elif "next_hop" not in path and (match := _AS_PATH_RE.match(line)) is not None:
-        path["as_path"] = (path.get("as_path", "") + " " + match["as_path"]).strip()
-        if match["rr"]:
-            path["received_from_rr_client"] = True
+    elif "next_hop" not in path and _as_path(path, line):
+        return
     else:
         _path_value(path, line)
+        _dampening(path, line)
 
 
 def _path_value(path: _PathAttributes, line: str) -> None:
@@ -241,11 +287,14 @@ def _community(path: _PathAttributes, line: str) -> None:
 def _advertisement(
     target: _PathAttributes | _PrefixAttributes, line: str
 ) -> list[str] | None:
-    if re.fullmatch(
-        r"Advertised (?:IPv4 Unicast paths )?to update-groups "
+    if match := re.fullmatch(
+        r"Advertised (?:(IPv[46] Unicast) paths )?to update-groups "
         r"\(with more than one peer\):",
         line,
     ):
+        # Keep the released IPv4 update-group result unchanged.
+        if match[1] == "IPv6 Unicast":
+            target["advertised_address_family"] = match[1]
         return target.setdefault("advertised_update_groups", [])
     if match := re.fullmatch(r"Advertised to (.+) update-groups \(.+\):", line):
         return target.setdefault("advertised_groups", {}).setdefault(match[1], [])
@@ -465,7 +514,6 @@ class DetailSid(TypedDict):
 class DetailPath(_PathAttributes):
     """Path with comparison and SRv6 detail fields."""
 
-    advertised_address_family: NotRequired[str]
     sids: NotRequired[dict[SegmentId, DetailSid]]
     flags: NotRequired[str]
     import_flags: NotRequired[str]
@@ -479,7 +527,6 @@ class DetailPath(_PathAttributes):
 class DetailResult(_PrefixAttributes):
     """Routing table entry with path comparisons or VRF prefix details."""
 
-    advertised_address_family: NotRequired[str]
     flags: NotRequired[str]
     srv6_vpn_sid: NotRequired[str]
     paths: NotRequired[dict[BgpPathNumber, DetailPath]]

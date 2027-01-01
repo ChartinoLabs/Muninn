@@ -17,7 +17,7 @@ class ProcessingWithNulls(TypedDict):
     time_spent_seconds: float | None
 
 
-class HopWithNulls(TypedDict):
+class HopRowWithNulls(TypedDict):
     """Next hop table row."""
 
     status: list[str] | None
@@ -26,6 +26,33 @@ class HopWithNulls(TypedDict):
     last_rib_event: str | None
     event_type: str | None
     reference_count: str
+
+
+class HopWithNulls(TypedDict):
+    """Plain row and any colored rows for the same address and table."""
+
+    status: list[str] | None
+    metric: int | None
+    notifications: str | None
+    last_rib_event: str | None
+    event_type: str | None
+    reference_count: str
+    colors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Next-hop color following the C: marker.")],
+            HopRowWithNulls,
+        ]
+        | None
+    )
+
+
+class ColoredOnlyWithNulls(TypedDict):
+    """A table with no plain row, so there is no plain reference count."""
+
+    colors: dict[
+        Annotated[str, SchemaDoc(text="Next-hop color following the C: marker.")],
+        HopRowWithNulls,
+    ]
 
 
 class FamilyWithNulls(TypedDict):
@@ -66,7 +93,7 @@ class FamilyWithNulls(TypedDict):
                         text="Routing table ID in hexadecimal, or `null` when the row does not print one."
                     ),
                 ],
-                HopWithNulls,
+                ColoredOnlyWithNulls | HopWithNulls,
             ],
         ]
         | None
