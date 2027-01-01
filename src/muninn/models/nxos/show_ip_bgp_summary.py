@@ -39,6 +39,18 @@ class DampeningInfoModel(MuninnModel):
 class NeighborEntryModel(MuninnModel):
     """Schema for a single BGP neighbor."""
 
+    neighbor_type: Annotated[
+        str | None, SchemaDoc(text="T column in the EVPN route type table.")
+    ] = None
+    route_types: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="EVPN route type as printed, such as Type-12.")
+            ],
+            int,
+        ]
+        | None
+    ) = None
     version: int | None = None
     remote_as: str | None = None
     msg_rcvd: int | None = None
@@ -78,6 +90,7 @@ class VrfEntryModel(MuninnModel):
         Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         AddressFamilyEntryModel,
     ]
+    address_families_without_summary: list[str] | None = None
 
 
 class ShowIpBgpSummaryModel(MuninnModel):
