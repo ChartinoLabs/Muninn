@@ -1,11 +1,14 @@
 """Parser for 'show policy-map interface' command on IOS-XE."""
 
 import re
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._cli import NUMBER
+from muninn.parsers.iosxe._fields import add
+from muninn.parsers.iosxe._security import Lines
 from muninn.parsers.iosxe._switching_ports import SELECTED_PORT
 from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
@@ -29,8 +32,10 @@ ClassMapName = Annotated[str, SchemaDoc("Class map name.")]
 PolicyMapName = Annotated[str, SchemaDoc("Policy map name.")]
 
 
-class PoliceEntry(TypedDict):
-    """Schema for police configuration and statistics."""
+class PoliceConfig(TypedDict):
+    """Configured rates and bursts, also printed without statistics."""
+
+    rate_percent: NotRequired[int]
 
     rate_bps: NotRequired[int]
     burst_bytes: NotRequired[int]
@@ -40,6 +45,11 @@ class PoliceEntry(TypedDict):
     bc_bytes: NotRequired[int]
     pir_bps: NotRequired[int]
     be_bytes: NotRequired[int]
+
+
+class PoliceEntry(PoliceConfig):
+    """Policer configuration with the reported counters and actions."""
+
     conformed_packets: NotRequired[int]
     conformed_bytes: int
     conformed_action: str
@@ -107,6 +117,7 @@ class ClassMapEntry(TypedDict):
     drop_rate_bps: NotRequired[int]
     match: NotRequired[list[str]]
     police: NotRequired[PoliceEntry]
+    police_config: NotRequired[PoliceConfig]
     queueing: NotRequired[QueueingEntry]
     shape: NotRequired[ShapeEntry]
     qos_set: NotRequired[dict[QosField, dict[QosOperand, QosSetLeaf]]]
@@ -134,13 +145,13 @@ ShowPolicyMapInterfaceResult = dict[InterfaceName, InterfaceEntry]
 
 # -- Compiled regex patterns --
 
-_INTERFACE_RE = re.compile(r"^\s*(\S+\d\S*)\s*$")
+_INTERFACE_RE = re.compile(r"^\s*([A-Za-z]\S*\d[^\s#>]*)(?<!:)\s*$")
 
 _SERVICE_POLICY_RE = re.compile(r"^\s*Service-policy\s+(input|output):\s+(\S+)")
 
 _CHILD_SERVICE_POLICY_RE = re.compile(r"^\s*Service-policy\s*:\s+(\S+)")
 
-_CLASS_MAP_RE = re.compile(r"^\s*Class-map:\s+(\S+)\s+\((match-(?:any|all))\)")
+_CLASS_MAP_RE = re.compile(r"^\s*Class-map:\s+(\S+)\s+\(([^()]+)\)")
 
 _PACKETS_BYTES_RE = re.compile(r"^\s*(\d+)\s+packets(?:,\s*(\d+)\s+bytes)?")
 
@@ -151,30 +162,27 @@ _OFFERED_DROP_RATE_RE = re.compile(
 
 _MATCH_RE = re.compile(r"^\s*Match:\s+(.*\S)")
 
-_POLICE_RATE_RE = re.compile(r"^\s*rate\s+(\d+)\s+bps,\s+burst\s+(\d+)\s+bytes")
-
-_POLICE_PERCENT_RE = re.compile(rf"(cir|pir)\s+({NUMBER})\s*%")
-_POLICE_CIR_RE = re.compile(
-    r"^\s*cir\s+(\d+)\s+bps,\s+bc\s+(\d+)\s+bytes(?:,\s+be\s+(\d+)\s+bytes)?"
+_POLICE_RATES = (
+    rf"rate\s+(?P<rate_bps>{NUMBER})\s+bps,\s+burst\s+(?P<burst_bytes>{NUMBER})\s+bytes",
+    rf"rate\s+(?P<rate_percent>{NUMBER})\s*%",
+    rf"cir\s+(?P<cir_percent>{NUMBER})\s*%",
+    rf"pir\s+(?P<pir_percent>{NUMBER})\s*%",
+    rf"cir\s+(?P<cir_bps>{NUMBER})\s+bps,\s+bc\s+(?P<bc_bytes>{NUMBER})\s+bytes"
+    rf"(?:,\s+be\s+(?P<be_bytes>{NUMBER})\s+bytes)?",
+    rf"pir\s+(?P<pir_bps>{NUMBER})\s+bps,\s+be\s+(?P<be_bytes>{NUMBER})\s+bytes",
 )
-
-_POLICE_PIR_RE = re.compile(r"^\s*pir\s+(\d+)\s+bps,\s+be\s+(\d+)\s+bytes")
-
-_CONFORMED_RE = re.compile(
-    r"^\s*conformed\s+(?:(\d+)\s+packets,\s+)?(\d+)\s+bytes;\s+actions:"
+_POLICE_COUNTER = (
+    rf"(conformed|exceeded|violated)\s+(?:({NUMBER})\s+packets,\s+)?"
+    rf"({NUMBER})\s+bytes;\s+actions:"
 )
-
-_EXCEEDED_RE = re.compile(
-    r"^\s*exceeded\s+(?:(\d+)\s+packets,\s+)?(\d+)\s+bytes;\s+actions:"
+_POLICE_BPS = (
+    rf"conformed\s+(?P<conformed_bps>{NUMBER})\s+bps,"
+    rf"\s+exceeded\s+(?P<exceeded_bps>{NUMBER})\s+bps"
+    rf"(?:,\s+violated\s+(?P<violated_bps>{NUMBER})\s+bps)?"
 )
-
-_VIOLATED_RE = re.compile(
-    r"^\s*violated\s+(?:(\d+)\s+packets,\s+)?(\d+)\s+bytes;\s+actions:"
-)
-
-_CONFORMED_BPS_RE = re.compile(
-    r"^\s*conformed\s+(\d+)\s+bps,\s+exceeded\s+(\d+)\s+bps"
-    r"(?:,\s+violated\s+(\d+)\s+bps)?"
+_POLICE_DETAIL = re.compile(
+    r"(?:rate|cir|pir)\s+(?:(?i:not set)|\S+)\s*(?:%|bps,)|"
+    r"(?:conformed|exceeded|violated)\s+(?:(?i:not set)|\S+)\s+(?:packets,|bytes;|bps,)"
 )
 
 _ACTION_RE = re.compile(r"^\s*(transmit|drop|set-\S+.*)")
@@ -227,139 +235,71 @@ def _get_indent(line: str) -> int:
     return len(line) - len(line.lstrip())
 
 
-def _find_next_action(lines: list[str], idx: int) -> tuple[str | None, int]:
-    """Find the next police action line (transmit/drop/set-*).
+def _next_rate(lines: Lines) -> re.Match[str] | None:
+    for pattern in _POLICE_RATES:
+        if row := lines.take(pattern):
+            return row
+    return None
 
-    Returns the action string and updated index.
-    """
-    total = len(lines)
-    while idx < total:
-        action_line = lines[idx].strip()
-        action_m = _ACTION_RE.match(action_line)
-        if action_m:
-            return action_m.group(1), idx + 1
+
+def _police_rates(lines: Lines) -> dict[str, object]:
+    """Read rate configuration independently of the optional statistics."""
+    fields: dict[str, object] = {}
+    seen = set()
+    while row := _next_rate(lines):
+        for key, value in row.groupdict().items():
+            if value is None:
+                continue
+            if key in seen:
+                raise ValueError(f"Duplicate police rate: {row[0]}")
+            seen.add(key)
+            if value.isdecimal():
+                fields[key] = int(value)
+    return fields
+
+
+def _police_fields(lines: Lines) -> dict[str, object]:
+    """Read one indented block. Each action belongs to the preceding counter."""
+    fields = _police_rates(lines)
+    while row := lines.take(_POLICE_COUNTER):
+        outcome, packets, size = row.groups()
+        if size.isdecimal():
+            fields[f"{outcome}_bytes"] = int(size)
+        if packets and packets.isdecimal():
+            fields[f"{outcome}_packets"] = int(packets)
+        if not (action := lines.take(_ACTION_RE.pattern)):
+            raise ValueError(f"Missing police action after {row[0]}: {lines.next_line}")
+        add(fields, f"{outcome}_action", action[1], row[0])
+    if rate := lines.take(_POLICE_BPS):
+        fields.update(
+            {k: int(v) for k, v in rate.groupdict().items() if v and v.isdecimal()}
+        )
+    lines.finish()
+    return fields
+
+
+def _parse_police_block(entry: ClassMapEntry, lines: list[str], start: int) -> int:
+    """Bound the block before looking for counters or actions in another class."""
+    if "police" in entry or "police_config" in entry:
+        raise ValueError(f"Repeated policer: {lines[start]}")
+    indent = _get_indent(lines[start])
+    idx = start + 1
+    while idx < len(lines) and (
+        not lines[idx].strip() or _get_indent(lines[idx]) > indent
+    ):
         idx += 1
-    return None, idx
-
-
-def _parse_police_counters(
-    lines: list[str],
-    idx: int,
-    stripped: str,
-    police: dict[str, object],
-) -> tuple[bool, int]:
-    """Parse conformed/exceeded/violated counter lines.
-
-    Returns (matched, updated_idx).
-    """
-    conf_m = _CONFORMED_RE.match(stripped)
-    if conf_m:
-        if conf_m.group(1) is not None:
-            police["conformed_packets"] = int(conf_m.group(1))
-        police["conformed_bytes"] = int(conf_m.group(2))
-        action, idx = _find_next_action(lines, idx + 1)
-        if action is not None:
-            police["conformed_action"] = action
-        return True, idx
-
-    exc_m = _EXCEEDED_RE.match(stripped)
-    if exc_m:
-        if exc_m.group(1) is not None:
-            police["exceeded_packets"] = int(exc_m.group(1))
-        police["exceeded_bytes"] = int(exc_m.group(2))
-        action, idx = _find_next_action(lines, idx + 1)
-        if action is not None:
-            police["exceeded_action"] = action
-        return True, idx
-
-    viol_m = _VIOLATED_RE.match(stripped)
-    if viol_m:
-        if viol_m.group(1) is not None:
-            police["violated_packets"] = int(viol_m.group(1))
-        police["violated_bytes"] = int(viol_m.group(2))
-        action, idx = _find_next_action(lines, idx + 1)
-        if action is not None:
-            police["violated_action"] = action
-        return True, idx
-
-    return False, idx
-
-
-def _parse_police_rates(
-    stripped: str,
-    police: dict[str, object],
-) -> bool:
-    """Parse police rate/cir/pir configuration lines.
-
-    Returns True if a match was found.
-    """
-    rate_m = _POLICE_RATE_RE.match(stripped)
-    if rate_m:
-        police["rate_bps"] = int(rate_m.group(1))
-        police["burst_bytes"] = int(rate_m.group(2))
-        return True
-
-    if percent := _POLICE_PERCENT_RE.fullmatch(stripped):
-        if percent[2].isdecimal():
-            police[f"{percent[1]}_percent"] = int(percent[2])
-        return True
-
-    cir_m = _POLICE_CIR_RE.match(stripped)
-    if cir_m:
-        police["cir_bps"] = int(cir_m.group(1))
-        police["bc_bytes"] = int(cir_m.group(2))
-        if cir_m.group(3) is not None:
-            police["be_bytes"] = int(cir_m.group(3))
-        return True
-
-    pir_m = _POLICE_PIR_RE.match(stripped)
-    if pir_m:
-        police["pir_bps"] = int(pir_m.group(1))
-        police["be_bytes"] = int(pir_m.group(2))
-        return True
-
-    return False
-
-
-def _parse_police_block(lines: list[str], start: int) -> tuple[PoliceEntry | None, int]:
-    """Parse a police block starting after the 'police:' line.
-
-    Returns the PoliceEntry and the index of the last consumed line.
-    """
-    idx = start
-    total = len(lines)
-    police: dict[str, object] = {}
-
-    while idx < total:
-        stripped = lines[idx].strip()
-        if not stripped:
-            idx += 1
-            continue
-
-        if _parse_police_rates(stripped, police):
-            idx += 1
-            continue
-
-        matched, idx = _parse_police_counters(lines, idx, stripped, police)
-        if matched:
-            continue
-
-        bps_m = _CONFORMED_BPS_RE.match(stripped)
-        if bps_m:
-            police["conformed_bps"] = int(bps_m.group(1))
-            police["exceeded_bps"] = int(bps_m.group(2))
-            if bps_m.group(3) is not None:
-                police["violated_bps"] = int(bps_m.group(3))
-            idx += 1
-            break
-
-        # Unrecognized line ends the police block
-        break
-
-    if "conformed_bytes" not in police or "conformed_action" not in police:
-        return None, idx
-
-    return cast(PoliceEntry, police), idx
+    block = Lines("\n".join(lines[start + 1 : idx]))
+    fields = _police_fields(block)
+    if "conformed_bytes" in fields:
+        entry["police"] = cast(PoliceEntry, fields)
+    elif any(
+        key.startswith(("conformed_", "exceeded_", "violated_")) for key in fields
+    ):
+        raise ValueError(f"Missing conformed counters: {lines[start:idx]}")
+    elif fields:
+        # The released police section requires conformed_bytes and conformed_action.
+        entry["police_config"] = cast(PoliceConfig, fields)
+    return idx
 
 
 def _try_match_queue_stats(
@@ -561,42 +501,6 @@ def _parse_qos_set_block(class_entry: ClassMapEntry, lines: list[str], idx: int)
     return idx
 
 
-def _parse_child_policy(
-    class_entry: ClassMapEntry,
-    lines: list[str],
-    idx: int,
-    child_indent: int,
-) -> int:
-    """Parse child service-policy classes.
-
-    Returns updated index.
-    """
-    total = len(lines)
-    child_classes: dict[str, ClassMapEntry] = {}
-
-    while idx < total:
-        child_line = lines[idx]
-        child_stripped = child_line.strip()
-        if not child_stripped:
-            idx += 1
-            continue
-        child_line_indent = _get_indent(child_line)
-        if child_line_indent <= child_indent:
-            break
-        child_cm_m = _CLASS_MAP_RE.match(child_stripped)
-        if child_cm_m:
-            child_name = child_cm_m.group(1)
-            child_entry, idx = _parse_class_block(lines, idx, child_line_indent - 2)
-            child_classes[child_name] = child_entry
-        else:
-            idx += 1
-
-    if child_classes:
-        class_entry["child_classes"] = child_classes
-
-    return idx
-
-
 def _handle_stats_line(
     class_entry: ClassMapEntry,
     matches: list[str],
@@ -639,10 +543,7 @@ def _handle_policy_block(
     Returns (handled, updated_idx).
     """
     if stripped == "police:":
-        police_entry, new_idx = _parse_police_block(lines, idx + 1)
-        if police_entry is not None:
-            class_entry["police"] = police_entry
-        return True, new_idx
+        return True, _parse_police_block(class_entry, lines, idx)
 
     if stripped == "Queueing":
         return True, _parse_queueing(class_entry, lines, idx + 1)
@@ -748,10 +649,15 @@ def _dispatch_class_line(
 
     Returns updated index.
     """
-    child_sp_m = _CHILD_SERVICE_POLICY_RE.match(stripped)
+    child_sp_m = _CHILD_SERVICE_POLICY_RE.fullmatch(stripped)
     if child_sp_m:
+        if "child_policy" in class_entry:
+            raise ValueError(f"Repeated child policy: {stripped}")
         class_entry["child_policy"] = child_sp_m.group(1)
-        return _parse_child_policy(class_entry, lines, idx + 1, indent)
+        children, idx = _parse_service_policy(lines, idx + 1, indent)
+        if children:
+            class_entry["child_classes"] = children
+        return idx
 
     if _handle_stats_line(class_entry, matches, stripped):
         return idx + 1
@@ -797,10 +703,10 @@ def _parse_class_block(
             continue
 
         indent = _get_indent(line)
-        if indent <= class_indent:
+        if indent < class_indent:
             break
 
-        if _CLASS_MAP_RE.match(stripped) and indent == class_indent + 2:
+        if _CLASS_MAP_RE.match(stripped) and indent == class_indent:
             break
 
         idx = _dispatch_class_line(class_entry, matches, lines, idx, stripped, indent)
@@ -834,33 +740,64 @@ def _parse_service_policy(
         inner_indent = _get_indent(inner_line)
 
         if inner_indent <= sp_indent:
+            if re.fullmatch(r"\(\d+\)", inner_stripped):
+                idx += 1
+                continue
             break
 
         cm_m = _CLASS_MAP_RE.match(inner_stripped)
         if cm_m:
             class_name = cm_m.group(1)
-            class_entry, idx = _parse_class_block(lines, idx, inner_indent - 2)
-            classes[class_name] = class_entry
+            class_entry, idx = _parse_class_block(lines, idx, inner_indent)
+            add(classes, class_name, class_entry, inner_stripped)
         else:
             idx += 1
 
     return classes, idx
 
 
-def _save_interface(
-    result: ShowPolicyMapInterfaceResult,
-    interface: str | None,
-    policies: dict[str, ServicePolicyEntry],
-) -> None:
-    """Save accumulated policies for an interface into the result dict."""
-    if interface is not None and policies:
-        result[interface] = InterfaceEntry(service_policies=policies)
+# Only recognized lines can end an indented block or separate a counter
+# from its action. Keep the original indentation for nested service policies.
+_POLICY_ROWS = (
+    _INTERFACE_RE,
+    _SERVICE_POLICY_RE,
+    _CHILD_SERVICE_POLICY_RE,
+    _CLASS_MAP_RE,
+    _PACKETS_BYTES_RE,
+    _OFFERED_DROP_RATE_RE,
+    _MATCH_RE,
+    _POLICE_DETAIL,
+    re.compile(r"queue\s+limit\s+|Marker statistics:|\(\d+\)$"),
+    _QUEUE_LIMIT_BYTES_RE,
+    _QUEUE_DEPTH_RE,
+    _PKTS_OUTPUT_RE,
+    _BANDWIDTH_KBS_RE,
+    _BANDWIDTH_PCT_RE,
+    _BANDWIDTH_REMAINING_PCT_RE,
+    _BANDWIDTH_REMAINING_RATIO_RE,
+    _SHAPE_RE,
+    _TARGET_SHAPE_RE,
+    _QOS_SET_RE,
+    _PACKETS_MARKED_RE,
+    _PRIORITY_RE,
+    _PRIORITY_LEVEL_RE,
+)
 
 
-def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
-    """Build the full result dict from raw CLI output."""
-    result: ShowPolicyMapInterfaceResult = {}
-    lines = output.splitlines()
+def _policy_rows(output: str) -> Iterator[str]:
+    for line in output.splitlines():
+        text = line.strip()
+        if (
+            text in {"", "police:", "Queueing", "QoS Set"}
+            or _ACTION_RE.fullmatch(text)
+            or any(pattern.match(text) for pattern in _POLICY_ROWS)
+        ):
+            yield line
+
+
+def _interfaces(output: str) -> Iterator[tuple[str | None, InterfaceEntry]]:
+    """A directional report can start at its service policy without a port line."""
+    lines = list(_policy_rows(output))
     total = len(lines)
     idx = 0
 
@@ -883,12 +820,16 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
             policy = ServicePolicyEntry(direction=sp_m.group(1))
             if classes:
                 policy["classes"] = classes
-            current_policies[policy_name] = policy
+            add(current_policies, policy_name, policy, stripped)
             continue
 
         iface_m = _INTERFACE_RE.match(stripped)
         if iface_m:
-            _save_interface(result, current_interface, current_policies)
+            if current_policies:
+                yield (
+                    current_interface,
+                    InterfaceEntry(service_policies=current_policies),
+                )
             current_interface = canonical_interface_name(
                 iface_m.group(1), os=OS.CISCO_IOSXE
             )
@@ -898,8 +839,8 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
 
         idx += 1
 
-    _save_interface(result, current_interface, current_policies)
-    return result
+    if current_policies:
+        yield current_interface, InterfaceEntry(service_policies=current_policies)
 
 
 # Compact, unfiltered commands have a released result shape on each OS.
@@ -952,7 +893,12 @@ class ShowPolicyMapInterfaceParser(
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        result = _build_result(output)
+        result: ShowPolicyMapInterfaceResult = {}
+        for name, entry in _interfaces(output):
+            if name is None:
+                policy = next(iter(entry["service_policies"]))
+                raise ValueError(f"Missing interface before policy: {policy}")
+            add(result, name, entry, name)
 
         if not result:
             msg = "No policy-map interface data found in output"
@@ -973,7 +919,7 @@ class ShowOutputPolicyParser(BaseParser[InterfaceEntry, "InterfaceEntryWithNulls
     @classmethod
     def parse(cls, output: str) -> InterfaceEntry:
         """Reuse the interface grammar without repeating the interface argument."""
-        interfaces = _build_result(output)
+        interfaces = list(_interfaces(output))
         if len(interfaces) != 1:
             raise ValueError("Expected one interface with a service policy")
-        return next(iter(interfaces.values()))
+        return interfaces[0][1]

@@ -1,18 +1,34 @@
 """Parser for 'show ip interface' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
+from muninn.parsers.iosxe._columns import NUMBER, is_unset, output_lines
+from muninn.parsers.iosxe._routing import add, blocks
+from muninn.patterns import INTERFACE_ARGUMENT, IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
-from muninn.schema import InterfaceName
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_interface import ShowIpInterfaceResultWithNulls
+
+
+TopologyType = Annotated[str, SchemaDoc("Routing topology type, such as unicast.")]
+TopologyName = Annotated[str, SchemaDoc("Routing topology name.")]
+
+
+class VerifySource(TypedDict, total=False):
+    """Source verification mode, access list, and drop statistics."""
+
+    reachable_via: str
+    acl: str
+    verification_drops: int
+    suppressed_verification_drops: int
+    verification_drop_rate: int
 
 
 class InterfaceEntry(TypedDict):
@@ -21,6 +37,10 @@ class InterfaceEntry(TypedDict):
     status: str
     line_protocol: str
     vrf: NotRequired[str]
+    tunnel_vrf: NotRequired[str]
+    policy_route_map: NotRequired[str]
+    outgoing_inspection_rule: NotRequired[str]
+    inbound_ips_rule: NotRequired[str]
     ip_address: NotRequired[str]
     prefix_length: NotRequired[int]
     broadcast_address: NotRequired[str]
@@ -60,6 +80,28 @@ class InterfaceEntry(TypedDict):
     ipv4_wccp_redirect_inbound: NotRequired[bool]
     ipv4_wccp_redirect_exclude: NotRequired[bool]
     ip_clear_dont_fragment: NotRequired[bool]
+    ip_verify_source: NotRequired[VerifySource]
+    ip_turbo_vectors: NotRequired[list[str]]
+    ip_route_cache_flags: NotRequired[list[str]]
+    routing_topologies: NotRequired[dict[TopologyType, dict[TopologyName, str]]]
+    internet_protocol_processing: NotRequired[str]
+    address_negotiation: NotRequired[str]
+    secondary_addresses: NotRequired[list[str]]
+    peer_address: NotRequired[str]
+    unnumbered_interface: NotRequired[str]
+    dialer_interface: NotRequired[str]
+    proxy_arp_scope: NotRequired[str]
+    local_proxy_arp_mode: NotRequired[str]
+    nat_domain: NotRequired[str]
+    ip_fast_switching_same_interface: NotRequired[str]
+    ip_multicast_multilayer_switching: NotRequired[str]
+    ip_bridged_flow_creation: NotRequired[str]
+    ip_routed_flow_creation: NotRequired[str]
+    sampled_netflow: NotRequired[str]
+    post_encapsulation_features: NotRequired[list[str]]
+    wccp_redirect_outbound: NotRequired[str]
+    wccp_redirect_inbound: NotRequired[str]
+    wccp_redirect_exclude: NotRequired[str]
 
 
 class ShowIpInterfaceResult(TypedDict):
@@ -70,8 +112,8 @@ class ShowIpInterfaceResult(TypedDict):
 
 # "GigabitEthernet2 is up, line protocol is up"
 _HEADER_RE = re.compile(
-    r"^(?P<interface>\S+)\s+is\s+(?P<status>administratively down|up|down|deleted),"
-    r"\s+line\s+protocol\s+is\s+(?P<protocol>up|down)\s*$",
+    r"^(?P<interface>\S+)\s+is\s+(?P<status>[^,]+),"
+    r"\s+line\s+protocol\s+is\s+(?P<protocol>\S+)\s*$",
     re.IGNORECASE,
 )
 
@@ -89,7 +131,7 @@ _BROADCAST_ADDRESS_RE = re.compile(
 _ADDRESS_DETERMINED_BY_RE = re.compile(r"^\s*Address determined by (?P<source>.+?)\s*$")
 
 # "  MTU is 1500 bytes"
-_MTU_RE = re.compile(r"^\s*MTU is (?P<mtu>\d+) bytes\s*$")
+_MTU_RE = re.compile(rf"^\s*MTU is (?P<mtu>{NUMBER}) bytes\s*$")
 
 # "  Helper address is not set", "  Helper address is 10.0.0.1" (may repeat),
 # or "  Helper addresses are 10.0.0.1" followed by one address per line
@@ -101,7 +143,7 @@ _HELPER_ADDRESS_RE = re.compile(
 # continuation of the "Helper addresses are" or "Multicast reserved groups
 # joined" list on the preceding line
 _ADDRESS_CONTINUATION_RE = re.compile(
-    rf"^\s+(?P<addrs>{IPV4_ADDRESS}(?:\s+{IPV4_ADDRESS})*)\s*$"
+    rf"^(?P<addrs>{IPV4_ADDRESS}(?:\s+{IPV4_ADDRESS})*)\s*$"
 )
 
 # "  Directed broadcast forwarding is disabled"
@@ -111,7 +153,8 @@ _DIRECTED_BCAST_RE = re.compile(
 
 # "  Multicast reserved groups joined: 224.0.0.5 224.0.0.6"
 _MULTICAST_GROUPS_RE = re.compile(
-    r"^\s*Multicast reserved groups joined:\s*(?P<groups>.*)$"
+    r"^\s*Multicast reserved groups joined:\s*"
+    rf"(?P<groups>(?:{IPV4_ADDRESS}(?:\s+{IPV4_ADDRESS})*)?)$"
 )
 
 # '  VPN Routing/Forwarding "RED"'
@@ -268,13 +311,128 @@ _INPUT_FEATURES_RE = re.compile(r"^\s*Input features:\s*(?P<features>.+?)\s*$")
 _OUTPUT_FEATURES_RE = re.compile(r"^\s*Output features:\s*(?P<features>.+?)\s*$")
 
 
+_DETAILS = (
+    (r"Outgoing inspection rule is (\S+)", "outgoing_inspection_rule"),
+    (r"Inbound IPS rule is (\S+)", "inbound_ips_rule"),
+    (r'Tunnel VPN Routing/Forwarding "([^"]+)"', "tunnel_vrf"),
+    (r"Internet protocol processing (.+)", "internet_protocol_processing"),
+    (r"Internet address will be negotiated using (.+)", "address_negotiation"),
+    (rf"Peer address is ({IPV4_ADDRESS})", "peer_address"),
+    (
+        r"IP fast switching on the same interface is (\S+)",
+        "ip_fast_switching_same_interface",
+    ),
+    (
+        r"IP multicast multilayer switching is (\S+)",
+        "ip_multicast_multilayer_switching",
+    ),
+    (r"IP Bridged Flow creation is (\S+) in netflow table", "ip_bridged_flow_creation"),
+    (r"IP Routed Flow creation is (\S+) in netflow table", "ip_routed_flow_creation"),
+    (r"Sampled Netflow is (\S+)", "sampled_netflow"),
+    (r"WCCP Redirect outbound is (\S+)", "wccp_redirect_outbound"),
+    (r"WCCP Redirect inbound is (\S+)", "wccp_redirect_inbound"),
+    (r"WCCP Redirect exclude is (\S+)", "wccp_redirect_exclude"),
+)
+
+_VERIFY = re.compile(r"IP verify source reachable-via ([^\s,]+)(?:,\s+ACL (\S+))?")
+_COUNTER = (
+    rf"({NUMBER})\s+(verification drops|suppressed verification drops|"
+    r"verification drop-rate)"
+)
+
+
+def _verification(header: re.Match[str]) -> VerifySource:
+    entry = VerifySource()
+    if not is_unset(header[1]):
+        entry["reachable_via"] = header[1]
+    if header[2] and not is_unset(header[2]):
+        entry["acl"] = header[2]
+    return entry
+
+
+def _routing_details(entry: InterfaceEntry, line: str, counters: set[str]) -> bool:
+    if row := _VERIFY.fullmatch(line):
+        if "ip_verify_source" in entry:
+            raise ValueError(f"Duplicate source verification: {line}")
+        entry["ip_verify_source"] = _verification(row)
+    elif row := re.fullmatch(_COUNTER, line):
+        if "ip_verify_source" not in entry or row[2] in counters:
+            raise ValueError(f"Orphaned or duplicate verification counter: {line}")
+        counters.add(row[2])
+        if not is_unset(row[1]):
+            key = row[2].replace(" ", "_").replace("-", "_")
+            cast(dict, entry["ip_verify_source"])[key] = int(row[1])
+    elif line.startswith("IP verify source reachable-via ") or re.fullmatch(
+        r"\S+ (?:suppressed )?verification (?:drops|drop-rate)", line
+    ):
+        raise ValueError(f"Invalid source verification: {line}")
+    elif row := re.fullmatch(r"IP (.+) turbo vector", line):
+        entry.setdefault("ip_turbo_vectors", []).append(row[1])
+    elif row := re.fullmatch(r"IP route-cache flags are ([^,]+(?:,\s*[^,]+)*)", line):
+        if "ip_route_cache_flags" in entry:
+            raise ValueError(f"Repeated route-cache flags: {line}")
+        entry["ip_route_cache_flags"] = [
+            flag.strip() for flag in row[1].split(",") if not is_unset(flag.strip())
+        ]
+    else:
+        return False
+    return True
+
+
+def _topology(states: dict[str, str] | None, seen: set[str], line: str) -> None:
+    row = re.fullmatch(r'Topology "([^"]+)", operation state is (\S+)', line)
+    if not row or states is None or row[1] in seen:
+        raise ValueError(f"Invalid or duplicate topology: {line}")
+    seen.add(row[1])
+    if not is_unset(row[2]):
+        states[row[1]] = row[2]
+
+
+def _other_details(entry: InterfaceEntry, line: str) -> bool:
+    if row := re.fullmatch(rf"Secondary address ({IPV4_PREFIX})", line):
+        entry.setdefault("secondary_addresses", []).append(row[1])
+    elif row := re.fullmatch(r"Dialer interface is (\S+)", line):
+        entry["dialer_interface"] = canonical_interface_name(row[1], os=OS.CISCO_IOSXE)
+    elif row := re.fullmatch(
+        rf"Interface is unnumbered\. Using address of (\S+) \(({IPV4_ADDRESS})\)", line
+    ):
+        entry["unnumbered_interface"] = canonical_interface_name(
+            row[1], os=OS.CISCO_IOSXE
+        )
+        entry["ip_address"] = row[2]
+    elif row := re.fullmatch(
+        r"(Local )?Proxy ARP is (enabled|disabled) \((.+)\)", line
+    ):
+        if row[1]:
+            entry["local_proxy_arp"] = row[2] == "enabled"
+            entry["local_proxy_arp_mode"] = row[3]
+        else:
+            entry["proxy_arp"] = row[2] == "enabled"
+            entry["proxy_arp_scope"] = row[3]
+    elif row := re.fullmatch(
+        r"Network address translation is (enabled|disabled), interface in domain (\S+)",
+        line,
+    ):
+        entry["network_address_translation"] = row[1] == "enabled"
+        entry["nat_domain"] = row[2]
+    elif row := re.fullmatch(r"Policy routing is enabled, using route map (\S+)", line):
+        entry["policy_routing"] = True
+        if not is_unset(row[1]):
+            entry["policy_route_map"] = row[1]
+    elif row := re.fullmatch(r"Post encapsulation features: (.+)", line):
+        entry["post_encapsulation_features"] = [f.strip() for f in row[1].split(",")]
+    else:
+        return False
+    return True
+
+
+_SELECTED = rf"show ip interface (?P<interface>{INTERFACE_ARGUMENT})"
+
+
 @register(OS.CISCO_IOS, "show ip interface")
 @register(OS.CISCO_IOSXE, "show ip interface")
-@register(
-    OS.CISCO_IOSXE,
-    r"show ip interface (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*)",
-    doc_template="show ip interface <interface>",
-)
+@register(OS.CISCO_IOS, _SELECTED, doc_template="show ip interface <interface>")
+@register(OS.CISCO_IOSXE, _SELECTED, doc_template="show ip interface <interface>")
 class ShowIpInterfaceParser(
     BaseParser[ShowIpInterfaceResult, "ShowIpInterfaceResultWithNulls"]
 ):
@@ -313,7 +471,8 @@ class ShowIpInterfaceParser(
 
         m = _MTU_RE.match(line)
         if m:
-            entry["mtu"] = int(m.group("mtu"))
+            if not is_unset(m["mtu"]):
+                entry["mtu"] = int(m["mtu"])
             return True
 
         m = _HELPER_ADDRESS_RE.match(line)
@@ -371,19 +530,18 @@ class ShowIpInterfaceParser(
     @staticmethod
     def _apply_table_driven(entry: InterfaceEntry, line: str) -> bool:
         mutable = cast("dict[str, Any]", entry)
+        for pattern, key in _DETAILS:
+            if row := re.fullmatch(pattern, line):
+                if not is_unset(row[1]):
+                    mutable[key] = row[1]
+                return True
 
-        for pattern, key in _ACL_PATTERNS:
+        for pattern, key in (*_ACL_PATTERNS, *_ICMP_PATTERNS):
             m = pattern.match(line)
             if m:
                 value = m.group("value")
-                if value != "not set":
+                if value != "not set" or key.startswith("icmp_"):
                     mutable[key] = value
-                return True
-
-        for pattern, key in _ICMP_PATTERNS:
-            m = pattern.match(line)
-            if m:
-                mutable[key] = m.group("value")
                 return True
 
         for pattern, key in _BOOLEAN_PATTERNS:
@@ -404,60 +562,57 @@ class ShowIpInterfaceParser(
         return None
 
     @classmethod
-    def _apply_line(cls, entry: InterfaceEntry, line: str) -> None:
-        """Match a single line against all known patterns and update entry."""
-        if cls._apply_addressing(entry, line):
-            return
-        if cls._apply_scalars(entry, line):
-            return
-        if cls._apply_features(entry, line):
-            return
-        cls._apply_table_driven(entry, line)
+    def _apply_detail(cls, entry: InterfaceEntry, line: str) -> bool:
+        fields = cast(InterfaceEntry, {})
+        if not (
+            cls._apply_addressing(fields, line)
+            or cls._apply_scalars(fields, line)
+            or cls._apply_features(fields, line)
+            or cls._apply_table_driven(fields, line)
+            or _other_details(fields, line)
+        ):
+            return False
+        values = cast(dict, entry)
+        for key, value in fields.items():
+            if isinstance(value, list):
+                values.setdefault(key, []).extend(value)
+            else:
+                add(values, key, value, line)
+
+        return True
+
+    @classmethod
+    def _details(cls, entry: InterfaceEntry, rows: list[str]) -> None:
+        target = None
+        states: dict[str, str] | None = None
+        topologies: set[str] = set()
+        counters: set[str] = set()
+        for line in rows:
+            if target is not None and (row := _ADDRESS_CONTINUATION_RE.fullmatch(line)):
+                target.extend(row["addrs"].split())
+            elif row := re.fullmatch(r"Associated (\S+) routing topologies:", line):
+                states = {}
+                add(entry.setdefault("routing_topologies", {}), row[1], states, line)
+                topologies.clear()
+                target = None
+            elif line.startswith('Topology "'):
+                _topology(states, topologies, line)
+            elif _routing_details(entry, line, counters) or cls._apply_detail(
+                entry, line
+            ):
+                target = cls._continuation_target(entry, line)
+                states = None
 
     @classmethod
     def parse(cls, output: str) -> ShowIpInterfaceResult:
-        """Parse 'show ip interface' output.
-
-        Args:
-            output: Raw CLI output from the command.
-
-        Returns:
-            Parsed interface data keyed by canonical interface name.
-
-        Raises:
-            ValueError: If no interfaces found.
-        """
+        """Parse each interface independently, including wrapped address lists."""
         interfaces: dict[str, InterfaceEntry] = {}
-        current: InterfaceEntry | None = None
-        continuation: list[str] | None = None
-
-        for raw_line in output.splitlines():
-            header = _HEADER_RE.match(raw_line)
-            if header:
-                name = canonical_interface_name(
-                    header.group("interface"), os=OS.CISCO_IOSXE
-                )
-                current = cls._new_entry(
-                    header.group("status").lower(),
-                    header.group("protocol").lower(),
-                )
-                interfaces[name] = current
-                continuation = None
-                continue
-
-            if current is None:
-                continue
-
-            cont = _ADDRESS_CONTINUATION_RE.match(raw_line)
-            if cont and continuation is not None:
-                continuation.extend(cont.group("addrs").split())
-                continue
-
-            cls._apply_line(current, raw_line)
-            continuation = cls._continuation_target(current, raw_line)
-
-        if not interfaces:
-            msg = "No interfaces found in output"
-            raise ValueError(msg)
-
+        rows = [row.strip() for row in output_lines(output, r"ip interface(?: .+)?")]
+        while rows and not _HEADER_RE.fullmatch(rows[0]):
+            rows.pop(0)
+        for header, body in blocks(rows, _HEADER_RE):
+            name = canonical_interface_name(header["interface"], os=OS.CISCO_IOSXE)
+            entry = cls._new_entry(header["status"].lower(), header["protocol"].lower())
+            add(interfaces, name, entry, header[0])
+            cls._details(entry, body)
         return ShowIpInterfaceResult(interfaces=interfaces)

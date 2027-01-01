@@ -8,6 +8,78 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class PowerSupplyFanEntryWithNulls(TypedDict):
+    """Schema for a fan state within a power supply or fan tray."""
+
+    status: str
+
+
+class PowerSupplyEntryWithNulls(TypedDict):
+    """Schema for a power supply entry."""
+
+    status: str | None
+    type: str | None
+    voltage_volts: int | None
+    model: str | None
+    capacity_watts: int | None
+    fans: (
+        dict[
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
+            PowerSupplyFanEntryWithNulls,
+        ]
+        | None
+    )
+    pid: str | None
+    serial_number: str | None
+    system_power: str | None
+    poe_power: str | None
+    watts: int | None
+    watts_pair: Annotated[
+        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
+    ]
+
+
+class FanTrayEntryWithNulls(TypedDict):
+    """Schema for a single fan tray entry."""
+
+    status: str
+    fans: (
+        dict[
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
+            PowerSupplyFanEntryWithNulls,
+        ]
+        | None
+    )
+
+
+class CpuLoadWithNulls(TypedDict):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None
+    five_seconds_interrupt_percent: int | None
+    one_minute_percent: int | None
+    five_minutes_percent: int | None
+
+
+class FantrayWithNulls(TypedDict):
+    """Chassis fan tray readings."""
+
+    status: str | None
+    power_consumed_watts: int | None
+    airflow_direction: str | None
+    beacon_led: str | None
+    status_led: str | None
+
+
+class ThresholdEntryWithNulls(TypedDict):
+    """Threshold values for a sensor."""
+
+    minor: int | None
+    major: int | None
+    critical: int | None
+    shutdown: int | None
+
+
 class SensorEntryWithNulls(TypedDict):
     """Environmental monitor reading and optional operating range."""
 
@@ -16,6 +88,7 @@ class SensorEntryWithNulls(TypedDict):
     unit: str | None
     minimum: int | None
     maximum: int | None
+    thresholds: ThresholdEntryWithNulls | None
 
 
 class FanEntryWithNulls(TypedDict):
@@ -42,25 +115,28 @@ class TemperatureEntryWithNulls(TypedDict):
     red_threshold: int | None
 
 
-class PowerSupplyEntryWithNulls(TypedDict):
-    """Schema for a power supply entry."""
-
-    status: str | None
-    type: str | None
-    voltage_volts: int | None
-    pid: str | None
-    serial_number: str | None
-    system_power: str | None
-    poe_power: str | None
-    watts: int | None
-    watts_pair: Annotated[
-        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
-    ]
-
-
 class SwitchEntryWithNulls(TypedDict):
     """Schema for a single switch entry."""
 
+    power_supplies: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power supply slot letter or label such as PS1.")
+            ],
+            PowerSupplyEntryWithNulls,
+        ]
+        | None
+    )
+    absent_power_supplies: list[str] | None
+    fan_trays: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Fan tray or module label, such as `FT1` or `FM0`.")
+            ],
+            FanTrayEntryWithNulls,
+        ]
+        | None
+    )
     system_temperature_state: str | None
     sensors: (
         dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryWithNulls]
@@ -75,7 +151,13 @@ class SwitchEntryWithNulls(TypedDict):
     )
     system_temperature: TemperatureEntryWithNulls | None
     power_supply_temperature: (
-        dict[Annotated[str, SchemaDoc(text="Power supply slot letter.")], str] | None
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power supply slot letter or label such as PS1.")
+            ],
+            str,
+        ]
+        | None
     )
     rps_status: str | None
     temperature: TemperatureEntryWithNulls | None
@@ -83,13 +165,6 @@ class SwitchEntryWithNulls(TypedDict):
     asic_temperature: TemperatureEntryWithNulls | None
     outlet_temperature: TemperatureEntryWithNulls | None
     hotspot_temperature: TemperatureEntryWithNulls | None
-    power_supplies: (
-        dict[
-            Annotated[str, SchemaDoc(text="Power supply slot letter.")],
-            PowerSupplyEntryWithNulls,
-        ]
-        | None
-    )
 
 
 class AlarmContactWithNulls(TypedDict):
@@ -114,6 +189,37 @@ class SupervisorTemperatureEntryWithNulls(TypedDict):
 class ShowEnvironmentAllResultWithNulls(TypedDict):
     """Schema for 'show environment all' parsed output."""
 
+    power_supplies: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power supply slot letter or label such as PS1.")
+            ],
+            PowerSupplyEntryWithNulls,
+        ]
+        | None
+    )
+    absent_power_supplies: list[str] | None
+    fan_trays: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Fan tray or module label, such as `FT1` or `FM0`.")
+            ],
+            FanTrayEntryWithNulls,
+        ]
+        | None
+    )
+    load: CpuLoadWithNulls | None
+    time_source: str | None
+    time: str | None
+    critical_alarms: int | None
+    major_alarms: int | None
+    minor_alarms: int | None
+    configuration_mode: str | None
+    operating_state: str | None
+    active_power_supplies: int | None
+    available_power_supplies: int | None
+    fantray: FantrayWithNulls | None
+    system: str | None
     switches: (
         dict[
             Annotated[
@@ -134,10 +240,3 @@ class ShowEnvironmentAllResultWithNulls(TypedDict):
         | None
     )
     supervisor: SupervisorTemperatureEntryWithNulls | None
-    power_supplies: (
-        dict[
-            Annotated[str, SchemaDoc(text="Power supply slot letter.")],
-            PowerSupplyEntryWithNulls,
-        ]
-        | None
-    )

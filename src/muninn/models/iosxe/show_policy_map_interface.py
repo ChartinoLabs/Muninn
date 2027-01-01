@@ -16,8 +16,9 @@ from muninn.schema import SchemaDoc
 
 
 class PoliceEntryModel(MuninnModel):
-    """Schema for police configuration and statistics."""
+    """Policer configuration with the reported counters and actions."""
 
+    rate_percent: int | None = None
     rate_bps: int | None = None
     burst_bytes: int | None = None
     cir_percent: int | None = None
@@ -38,6 +39,20 @@ class PoliceEntryModel(MuninnModel):
     violated_bytes: int | None = None
     violated_action: str | None = None
     violated_bps: int | None = None
+
+
+class PoliceConfigModel(MuninnModel):
+    """Configured rates and bursts, also printed without statistics."""
+
+    rate_percent: int | None = None
+    rate_bps: int | None = None
+    burst_bytes: int | None = None
+    cir_percent: int | None = None
+    pir_percent: int | None = None
+    cir_bps: int | None = None
+    bc_bytes: int | None = None
+    pir_bps: int | None = None
+    be_bytes: int | None = None
 
 
 class QueueingEntryModel(MuninnModel):
@@ -93,6 +108,7 @@ class ClassMapEntryModel(MuninnModel):
     drop_rate_bps: int | None = None
     match: list[str] | None = None
     police: PoliceEntryModel | None = None
+    police_config: PoliceConfigModel | None = None
     queueing: QueueingEntryModel | None = None
     shape: ShapeEntryModel | None = None
     qos_set: (

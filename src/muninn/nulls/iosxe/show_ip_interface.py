@@ -8,12 +8,26 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class VerifySourceWithNulls(TypedDict):
+    """Source verification mode, access list, and drop statistics."""
+
+    reachable_via: str | None
+    acl: str | None
+    verification_drops: int | None
+    suppressed_verification_drops: int | None
+    verification_drop_rate: int | None
+
+
 class InterfaceEntryWithNulls(TypedDict):
     """Schema for a single interface entry from 'show ip interface'."""
 
     status: str
     line_protocol: str
     vrf: str | None
+    tunnel_vrf: str | None
+    policy_route_map: str | None
+    outgoing_inspection_rule: str | None
+    inbound_ips_rule: str | None
     ip_address: str | None
     prefix_length: int | None
     broadcast_address: str | None
@@ -53,6 +67,34 @@ class InterfaceEntryWithNulls(TypedDict):
     ipv4_wccp_redirect_inbound: bool | None
     ipv4_wccp_redirect_exclude: bool | None
     ip_clear_dont_fragment: bool | None
+    ip_verify_source: VerifySourceWithNulls | None
+    ip_turbo_vectors: list[str] | None
+    ip_route_cache_flags: list[str] | None
+    routing_topologies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing topology type, such as unicast.")],
+            dict[Annotated[str, SchemaDoc(text="Routing topology name.")], str],
+        ]
+        | None
+    )
+    internet_protocol_processing: str | None
+    address_negotiation: str | None
+    secondary_addresses: list[str] | None
+    peer_address: str | None
+    unnumbered_interface: str | None
+    dialer_interface: str | None
+    proxy_arp_scope: str | None
+    local_proxy_arp_mode: str | None
+    nat_domain: str | None
+    ip_fast_switching_same_interface: str | None
+    ip_multicast_multilayer_switching: str | None
+    ip_bridged_flow_creation: str | None
+    ip_routed_flow_creation: str | None
+    sampled_netflow: str | None
+    post_encapsulation_features: list[str] | None
+    wccp_redirect_outbound: str | None
+    wccp_redirect_inbound: str | None
+    wccp_redirect_exclude: str | None
 
 
 class ShowIpInterfaceResultWithNulls(TypedDict):

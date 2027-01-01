@@ -1,10 +1,14 @@
 """Parser for 'show environment status' command on IOS-XE."""
 
 import re
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import is_unset
+from muninn.parsers.iosxe._fields import add
+from muninn.parsers.iosxe._security import Lines
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
@@ -14,9 +18,7 @@ if TYPE_CHECKING:
         ShowEnvironmentStatusResultWithNulls,
     )
 
-FanIndex = Annotated[
-    str, SchemaDoc("Fan position in the list of fan states, starting at 0.")
-]
+FanIndex = Annotated[str, SchemaDoc("Fan number in the Fan States heading.")]
 SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
 TrayLabel = Annotated[
     str, SchemaDoc("Fan tray or module label, such as `FT1` or `FM0`.")
@@ -51,6 +53,7 @@ class SwitchEnvironment(TypedDict):
 
     power_supplies: NotRequired[dict[SupplyLabel, PowerSupplyEntry]]
     fan_trays: NotRequired[dict[TrayLabel, FanTrayEntry]]
+    absent_power_supplies: NotRequired[list[str]]
 
 
 class ShowEnvironmentStatusResult(TypedDict):
@@ -59,136 +62,118 @@ class ShowEnvironmentStatusResult(TypedDict):
     switches: dict[SwitchNumber, SwitchEnvironment]
 
 
-_SWITCH_HEADER = re.compile(r"^Switch:(?P<num>\d+)\s*$")
-
-_SEPARATOR = re.compile(r"^-{3,}")
-
-_POWER_HEADER = re.compile(r"^Power\s+Fan\s+States", re.IGNORECASE)
-
-_FAN_HEADER = re.compile(r"^Fan\s+Fan\s+States", re.IGNORECASE)
-
-# Power supply row:
-# PS1     C9K-PWR-1500WAC-R     ac    1500 W    active     good  n.a.
-# PS0     Not Present           N/A   N/A       N/A        N/A   N/A
-_PS_ROW = re.compile(
-    r"^(?P<name>PS\d+)\s+"
-    r"(?P<model>.+?)\s{2,}"
-    r"(?P<type>\S+)\s+"
-    r"(?P<capacity>\S+(?:\s+W)?)\s+"
-    r"(?P<status>\S[\w-]*)\s+"
-    r"(?P<fans>.+)$"
+STATUS_ROW = re.compile(
+    r"Switch:\d+$|(?:Power|Fan)\s+Fan States$|Supply\s+Model No\s+|Tray\s+Status\s+"
+    r"|(?:PS|F[TM])\d+\s+"
 )
 
-# Fan tray row:
-# FT1     active      good  good
-# FM0     ok          good  good  good  good
-_FAN_ROW = re.compile(r"^(?P<name>F[TM]\d+)\s+" r"(?P<status>\S+)\s+" r"(?P<fans>.+)$")
+
+_PS_ROW = (
+    r"(PS\d+)\s+(Not Present|\S+(?: \S+)*(?=\s{2,})|\S+)\s+"
+    r"(\S+)\s+(\S+?)(?:\s*W)?\s+(\S+)\s+(?P<fans>.+)"
+)
 
 
-def _normalize(value: str | None) -> str | None:
-    """Normalize sentinel values to None."""
-    if value is None:
-        return None
-    value = value.strip()
-    if not value or value.lower() in ("--", "n/a", "n.a.", "not present"):
-        return None
-    return value
+def _available(value: str) -> bool:
+    return not is_unset(value) and value.lower() != "n.a."
 
 
-def _parse_fan_states(raw: str) -> dict[str, PowerSupplyFanEntry] | None:
-    """Parse space-separated fan state values into a dict keyed by index."""
-    fans: dict[str, PowerSupplyFanEntry] = {}
-    for idx, token in enumerate(raw.split()):
-        normalized = _normalize(token)
-        if normalized:
-            fans[str(idx)] = PowerSupplyFanEntry(status=normalized)
-    return fans if fans else None
+def _columns(lines: Lines, heading: str) -> tuple[list[str], list[int]]:
+    header = lines.expect(heading + r"\s+(\d+(?:\s+\d+)*)")
+    numbers = header[1].split()
+    if len(set(numbers)) != len(numbers):
+        raise ValueError(f"Duplicate fan column: {header[0]}")
+    starts = [m.start() for m in re.finditer(r"Model No|\S+", header[0])]
+    return numbers, starts
 
 
-def _parse_ps_row(
-    match: re.Match[str],
-    power_supplies: dict[str, PowerSupplyEntry],
-) -> None:
-    """Extract a power supply row into the power_supplies dict."""
-    name = match.group("name")
-    model_raw = match.group("model").strip()
-    model = _normalize(model_raw)
-    status_raw = match.group("status").strip()
-
-    entry = PowerSupplyEntry(
-        model=model if model else model_raw,
-        status=status_raw,
-    )
-
-    type_val = _normalize(match.group("type"))
-    if type_val:
-        entry["type"] = type_val
-
-    capacity_raw = match.group("capacity").strip()
-    capacity_norm = _normalize(capacity_raw)
-    if capacity_norm:
-        # Extract numeric value from strings like "1500 W" or "1500"
-        cap_match = re.match(r"(\d+)", capacity_norm)
-        if cap_match:
-            entry["capacity_watts"] = int(cap_match.group(1))
-
-    fans = _parse_fan_states(match.group("fans"))
-    if fans:
-        entry["fans"] = fans
-
-    power_supplies[name] = entry
+def _table_rows(
+    lines: Lines, label: str, pattern: str, starts: list[int]
+) -> Iterator[re.Match[str]]:
+    """Use the printed column positions for blank cells, including the last fan."""
+    while re.match(label, lines.next_line):
+        line = lines.rows.popleft()
+        text = line
+        if len(line) > starts[1] and all(
+            not line[i - 1 : i].strip() for i in starts[1:]
+        ):
+            cells = [
+                line[i:j].strip()
+                for i, j in zip(starts, [*starts[1:], len(line)], strict=True)
+            ]
+            if not all(cells):
+                text = "  ".join(cell or "--" for cell in cells)
+        row = re.fullmatch(pattern, text)
+        if not row:
+            raise ValueError(f"Invalid environment row: {line}")
+        yield row
 
 
-def _parse_fan_row(
-    match: re.Match[str],
-    fan_trays: dict[str, FanTrayEntry],
-) -> None:
-    """Extract a fan tray row into the fan_trays dict."""
-    name = match.group("name")
-    entry = FanTrayEntry(status=match.group("status").strip())
-
-    fans = _parse_fan_states(match.group("fans"))
-    if fans:
-        entry["fans"] = fans
-
-    fan_trays[name] = entry
+def _fans(numbers: list[str], row: re.Match[str]) -> dict[str, PowerSupplyFanEntry]:
+    states = row["fans"].split()
+    if len(states) != len(numbers):
+        raise ValueError(f"Invalid fan states: {row[0]}")
+    return {
+        number: PowerSupplyFanEntry(status=state)
+        for number, state in zip(numbers, states, strict=True)
+        if _available(state)
+    }
 
 
-def _is_skip_line(line: str) -> bool:
-    """Return True if line is a table header, separator, or noise."""
-    if _SEPARATOR.match(line):
-        return True
-    if line.startswith("Supply") or line.startswith("Tray"):
-        return True
-    return bool("show environment" in line.lower() and "#" in line[:50])
+def _supplies(lines: Lines, switch: SwitchEnvironment) -> None:
+    numbers, starts = _columns(lines, r"Supply\s+Model No\s+Type\s+Capacity\s+Status")
+    supplies = switch.setdefault("power_supplies", {})
+    seen = set()
+    for row in _table_rows(lines, r"PS\d+\b", _PS_ROW, starts):
+        if row[1] in seen:
+            raise ValueError(f"Repeated power supply: {row[0]}")
+        seen.add(row[1])
+        fans = _fans(numbers, row)
+        if row[2] == "Not Present" and not _available(row[5]):
+            if fans or _available(row[3]) or _available(row[4]):
+                raise ValueError(f"Unexpected data for absent supply: {row[0]}")
+            switch.setdefault("absent_power_supplies", []).append(row[1])
+            continue
+        if not _available(row[2]) or not _available(row[5]):
+            raise ValueError(f"Missing supply model or status: {row[0]}")
+        supply = PowerSupplyEntry(model=row[2], status=row[5])
+        if _available(row[3]):
+            supply["type"] = row[3]
+        if _available(row[4]):
+            if not row[4].isdecimal():
+                raise ValueError(f"Invalid power capacity: {row[0]}")
+            supply["capacity_watts"] = int(row[4])
+        if fans:
+            supply["fans"] = fans
+        supplies[row[1]] = supply
 
 
-def _ensure_switch(
-    switches: dict[str, SwitchEnvironment], key: str
-) -> SwitchEnvironment:
-    """Ensure a switch entry exists and return it."""
-    if key not in switches:
-        switches[key] = SwitchEnvironment()
-    return switches[key]
-
-
-def _detect_section(line: str) -> str | None:
-    """Detect if a line is a section header. Returns section name or None."""
-    if _POWER_HEADER.match(line):
-        return "power"
-    if _FAN_HEADER.match(line):
-        return "fan"
-    return None
-
-
-def _process_data_line(line: str, section: str, switch_env: SwitchEnvironment) -> None:
-    """Process a data line within the current section."""
-    if section == "power":
-        if m := _PS_ROW.match(line):
-            _parse_ps_row(m, switch_env.setdefault("power_supplies", {}))
-    elif section == "fan":
-        if m := _FAN_ROW.match(line):
-            _parse_fan_row(m, switch_env.setdefault("fan_trays", {}))
+def read_status(lines: Lines) -> SwitchEnvironment:
+    """Read one set of supply and tray tables shared with show environment all."""
+    switch = SwitchEnvironment()
+    if lines.take(r"Power\s+Fan States"):
+        _supplies(lines, switch)
+    if lines.take(r"Fan\s+Fan States"):
+        numbers, starts = _columns(lines, r"Tray\s+Status")
+        trays = switch.setdefault("fan_trays", {})
+        seen = set()
+        pattern = r"(F[TM]\d+)\s+(\S+)\s+(?P<fans>.+)"
+        for row in _table_rows(lines, r"F[TM]\d+\b", pattern, starts):
+            if row[1] in seen:
+                raise ValueError(f"Repeated fan tray: {row[0]}")
+            seen.add(row[1])
+            fans = _fans(numbers, row)
+            if not _available(row[2]):
+                if fans:
+                    raise ValueError(f"Missing tray status: {row[0]}")
+                continue
+            tray = FanTrayEntry(status=row[2])
+            if fans:
+                tray["fans"] = fans
+            trays[row[1]] = tray
+    if not switch:
+        raise ValueError(f"Expected environment status table: {lines.next_line}")
+    return switch
 
 
 @register(OS.CISCO_IOSXE, "show environment status")
@@ -231,38 +216,14 @@ class ShowEnvironmentStatusParser(
         Raises:
             ValueError: If no environment data is found.
         """
+        rows = [line.strip() for line in output.splitlines()]
+        lines = Lines.from_rows([line for line in rows if STATUS_ROW.match(line)])
         switches: dict[str, SwitchEnvironment] = {}
-        current_switch = "1"
-        section = "unknown"
-        saw_content = False
-
-        for line in output.splitlines():
-            line = line.strip()
-            if not line or _is_skip_line(line):
-                continue
-
-            if m := _SWITCH_HEADER.match(line):
-                current_switch = m.group("num")
-                _ensure_switch(switches, current_switch)
-                continue
-
-            saw_content = True
-            detected = _detect_section(line)
-            if detected:
-                section = detected
-                switch_env = _ensure_switch(switches, current_switch)
-                if section == "power":
-                    switch_env.setdefault("power_supplies", {})
-                else:
-                    switch_env.setdefault("fan_trays", {})
-                continue
-
-            if section != "unknown":
-                switch_env = _ensure_switch(switches, current_switch)
-                _process_data_line(line, section, switch_env)
-
-        if not saw_content:
-            msg = "No environment status data found in output"
-            raise ValueError(msg)
-
+        if not lines.next_line.startswith("Switch:"):
+            switches["1"] = read_status(lines)
+        while header := lines.take(r"Switch:(\d+)"):
+            add(switches, header[1], read_status(lines), header[0])
+        lines.finish()
+        if not switches:
+            raise ValueError("Missing environment status")
         return ShowEnvironmentStatusResult(switches=switches)

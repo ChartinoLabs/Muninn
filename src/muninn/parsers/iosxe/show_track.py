@@ -1,12 +1,13 @@
 """Parser for 'show track' command on IOS-XE."""
 
 import re
+from ipaddress import IPv6Interface
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._routing import NUMBER, add, blocks, interface, lines, present
-from muninn.patterns import INTERFACE_NAME_RE
+from muninn.patterns import INTERFACE_NAME, INTERFACE_NAME_RE, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -77,31 +78,25 @@ class ShowTrackResult(TypedDict):
 
 _TRACK_HEADER = re.compile(r"^Track\s+(?P<track_id>\d+)\s*$")
 
-_INTERFACE_LINE = re.compile(r"^Interface\s+(?P<name>\S+)\s+(?P<parameter>.+)$")
+_INTERFACE_LINE = re.compile(
+    rf"^Interface\s+(?P<name>{INTERFACE_NAME})\s+(?P<parameter>.+)$"
+)
 
 _IP_ROUTE_LINE = re.compile(
-    r"^IP\s+route\s+(?P<address>[\d.]+)\s+(?P<mask>[\d.]+)\s+(?P<parameter>.+)$"
+    rf"IP\s+route\s+(?P<address>{IPV4_ADDRESS})\s+(?P<mask>{IPV4_ADDRESS})\s+(?P<parameter>.+)"
 )
 
 _IPV6_ROUTE_LINE = re.compile(
-    r"IPv6 route (?P<address>[\da-fA-F:]+/\d+) (?P<parameter>.+)"
+    r"IPv6\s+route\s+(?P<address>[\da-fA-F:]+/\d+)\s+(?P<parameter>.+)"
 )
 
 _IP_SLA_LINE = re.compile(r"^IP\s+SLA\s+(?P<sla_id>\d+)\s+(?P<parameter>.+)$")
 
 _STATE_LINE = re.compile(
-    r"^(?P<parameter>[\w ]+?)\s+is\s+(?P<state>Up|Down)"
-    r"(?:\s+\((?P<state_description>[^)]+)\)"
-    r"(?:,\s*delayed\s+(?P<delayed_state>Up|Down)"
-    r"\s+\((?P<secs_remaining>\d+)\s+sec\s+remaining\)"
-    r"(?:\s+\((?P<connection_state>\w+)\))?)?)?"
-)
-
-_ROUTE_STATE_LINE = re.compile(
-    r"^(?P<parameter>[\w ]+?)\s+is\s+(?P<state>[^,(]+?)"
+    r"^(?P<parameter>[\w ]+?)\s+is\s+(?P<state>[^,()]+?)"
     r"(?:\s+\((?P<state_description>[^)]+)\)"
     r"(?:,\s*delayed\s+(?P<delayed_state>\S+)"
-    r"\s+\((?P<secs_remaining>\d+)\s+sec\s+remaining\)"
+    rf"\s+\((?P<secs_remaining>{NUMBER})\s+sec\s+remaining\)"
     r"(?:\s+\((?P<connection_state>\w+)\))?)?)?"
 )
 
@@ -125,7 +120,7 @@ _THRESHOLD_LINE = re.compile(
 )
 
 _TRACKED_BY_ENTRY = re.compile(
-    r"^(?P<name>[A-Za-z]{3,4})\s+(?P<interface>\S+)\s+(?P<group_id>\d+)$"
+    rf"^(?P<name>\S+)\s+(?P<interface>{INTERFACE_NAME})\s+(?P<group_id>\d+)$"
 )
 
 _RETURN_CODE_LINE = re.compile(r"^Latest\s+operation\s+return\s+code:\s+(?P<code>\w+)$")
@@ -147,7 +142,17 @@ def _parse_type_line(line: str, entry: TrackEntry) -> bool:
         entry["parameter"] = match.group("parameter")
         return True
 
-    match = _IP_ROUTE_LINE.match(line)
+    if match := _IPV6_ROUTE_LINE.fullmatch(line):
+        try:
+            IPv6Interface(match["address"])
+        except ValueError as error:
+            raise ValueError(f"Invalid IPv6 route: {line}") from error
+        entry["track_type"] = "IPv6 route"
+        entry["address"] = match["address"]
+        entry["parameter"] = match["parameter"]
+        return True
+
+    match = _IP_ROUTE_LINE.fullmatch(line)
     if match:
         entry["track_type"] = "IP route"
         entry["address"] = match.group("address")
@@ -167,8 +172,15 @@ def _parse_type_line(line: str, entry: TrackEntry) -> bool:
 
 def _parse_state_line(line: str, entry: TrackEntry, *, route: bool = False) -> bool:
     """Parse a state line. Returns True if the line matched."""
-    match = _ROUTE_STATE_LINE.fullmatch(line) if route else _STATE_LINE.match(line)
+    match = _STATE_LINE.fullmatch(line)
     if not match:
+        return False
+    if not route and match["parameter"].lower() not in {
+        "line protocol",
+        "reachability",
+        "metric threshold",
+        "state",
+    }:
         return False
 
     if present(match["state"]):
@@ -181,7 +193,7 @@ def _parse_state_line(line: str, entry: TrackEntry, *, route: bool = False) -> b
 
     if match.group("delayed_state"):
         delayed: DelayedInfo = {"delayed_state": match.group("delayed_state")}
-        if match.group("secs_remaining"):
+        if present(match["secs_remaining"]):
             delayed["secs_remaining"] = int(match.group("secs_remaining"))
         if match.group("connection_state"):
             delayed["connection_state"] = match.group("connection_state")
@@ -193,16 +205,18 @@ def _parse_state_line(line: str, entry: TrackEntry, *, route: bool = False) -> b
 def _first_hop(match: re.Match[str], entry: TrackEntry, *, route: bool) -> None:
     if route and INTERFACE_NAME_RE.fullmatch(match["state"]):
         entry["first_hop_interface"] = interface(match["state"])
-    elif not route or match["state"] == "unknown" or present(match["state"]):
+    elif match["state"].lower() == "unknown" or present(match["state"]):
         # "unknown" is an explicit resolution state in show track.
         entry["first_hop_interface_state"] = match["state"]
-    if match.group("prev_interface"):
+    if match["prev_interface"] and present(match["prev_interface"]):
         entry["prev_first_hop_interface"] = canonical_interface_name(
             match.group("prev_interface"), os=OS.CISCO_IOSXE
         )
 
 
-def _threshold(match: re.Match[str], entry: TrackEntry) -> None:
+def _threshold(match: re.Match[str], entry: TrackEntry, *, route: bool) -> None:
+    if not route and not (match["down"].isdecimal() and match["up"].isdecimal()):
+        return
     if present(match["down"]):
         entry["threshold_down"] = int(match["down"])
     if present(match["up"]):
@@ -215,7 +229,9 @@ def _parse_detail_line(line: str, entry: TrackEntry, *, route: bool = False) -> 
     Returns True if the line matched a known detail pattern.
     """
     match = _CHANGE_LINE.match(line)
-    if match and (route or match["change_count"].isdecimal()):
+    if match:
+        if not route and not match["change_count"].isdecimal():
+            return True
         if present(match["change_count"]):
             entry["change_count"] = int(match["change_count"])
         if not route or present(match["last_change"]):
@@ -228,16 +244,12 @@ def _parse_detail_line(line: str, entry: TrackEntry, *, route: bool = False) -> 
         entry["delay_down_secs"] = int(match.group("delay_down"))
         return True
 
-    if (match := _FIRST_HOP_LINE.match(line)) and (
-        route or re.fullmatch(r"\w+", match["state"])
-    ):
+    if match := _FIRST_HOP_LINE.match(line):
         _first_hop(match, entry, route=route)
         return True
 
-    if (match := _THRESHOLD_LINE.match(line)) and (
-        route or (match["down"].isdecimal() and match["up"].isdecimal())
-    ):
-        _threshold(match, entry)
+    if match := _THRESHOLD_LINE.match(line):
+        _threshold(match, entry, route=route)
         return True
 
     match = _RETURN_CODE_LINE.match(line)
@@ -258,6 +270,8 @@ def _parse_tracked_by_line(
 ) -> bool:
     """Parse a tracked-by entry line. Returns True if matched."""
     if match := re.fullmatch(r"Route Map (\S+)", line):
+        if match[1] in entry.get("tracked_by_route_maps", []):
+            raise ValueError(f"Duplicate route map: {line}")
         if route or present(match[1]):
             entry.setdefault("tracked_by_route_maps", []).append(match[1])
         return True
@@ -277,14 +291,13 @@ def _parse_tracked_by_line(
     tracked_by = entry.setdefault("tracked_by", {})
     by_group = tracked_by.setdefault(name, {})
     by_intf = by_group.setdefault(str(group_id), {})
-    if route:
-        add(by_intf, interface, tracked_entry, line)
-    else:
-        by_intf[interface] = tracked_entry
+    add(by_intf, interface, tracked_entry, line)
     return True
 
 
-def _route_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool:
+def _parse_entry_line(
+    line: str, entry: TrackEntry, in_tracked_by: bool, *, route: bool = True
+) -> bool:
     """Dispatch a single line to the appropriate entry-level parser.
 
     Returns the updated ``in_tracked_by`` flag.
@@ -292,22 +305,21 @@ def _route_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool
     if line == "Tracked by:":
         return True
 
-    if in_tracked_by and _parse_tracked_by_line(line, entry, route=True):
+    if in_tracked_by and _parse_tracked_by_line(line, entry, route=route):
         return True
 
     fields = TrackEntry()
     if match := _VRF_LINE.fullmatch(line):
-        fields["vrf"] = match[1]
-    elif match := _IPV6_ROUTE_LINE.fullmatch(line):
-        fields["track_type"] = "IPv6 route"
-        fields["address"] = match["address"]
-        fields["parameter"] = match["parameter"]
+        if route or present(match[1]):
+            fields["vrf"] = match[1]
     elif not (
         _parse_type_line(line, fields)
-        or _parse_detail_line(line, fields, route=True)
-        or _parse_state_line(line, fields, route=True)
+        or _parse_detail_line(line, fields, route=route)
+        or _parse_state_line(line, fields, route=route)
     ):
-        raise ValueError(f"Invalid track detail: {line}")
+        if route or re.match(r"IPv6\s+route\s+\S*:", line):
+            raise ValueError(f"Invalid track detail: {line}")
+        return in_tracked_by
     if fields.keys() & entry.keys():
         raise ValueError(f"Duplicate track detail: {line}")
     entry.update(fields)
@@ -320,7 +332,7 @@ def _route_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool
     doc_template="show track <address-family> route",
 )
 class ShowTrackRouteParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls"]):
-    """Validate route-only reports without tightening unfiltered show track."""
+    """Validate route-only reports and distinguish interface names from states."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.TRACKING})
 
@@ -332,7 +344,7 @@ class ShowTrackRouteParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls
             entry = TrackEntry()
             tracked_by = False
             for row in rows:
-                tracked_by = _route_entry_line(row, entry, tracked_by)
+                tracked_by = _parse_entry_line(row, entry, tracked_by)
             if entry.get("track_type") not in {"IP route", "IPv6 route"}:
                 raise ValueError(f"Missing route under {header[0]}: {rows}")
             add(tracks, header[1], entry, header[0])
@@ -368,7 +380,7 @@ def _dynamic_details(entry: TrackEntry, rows: list[str]) -> None:
         if field in seen:
             raise ValueError(f"Duplicate dynamic track detail: {line}")
         seen.add(field)
-        _route_entry_line(detail, entry, in_tracked_by=False)
+        _parse_entry_line(detail, entry, in_tracked_by=False)
 
 
 @register(OS.CISCO_IOSXE, "show track dynamic")
@@ -392,33 +404,6 @@ class ShowTrackDynamicParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNul
             _dynamic_details(entry, rows)
             add(tracks, header[1], entry, header[0])
         return {"tracks": tracks}
-
-
-def _parse_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool:
-    """Dispatch a single line to the appropriate entry-level parser.
-
-    Returns the updated ``in_tracked_by`` flag.
-    """
-    if line == "Tracked by:":
-        return True
-
-    if in_tracked_by:
-        if _parse_tracked_by_line(line, entry):
-            return True
-        # Fall through — line doesn't belong to tracked-by section
-
-    if (match := _VRF_LINE.fullmatch(line)) and present(match[1]):
-        entry["vrf"] = match[1]
-        return False
-
-    if _parse_type_line(line, entry):
-        return False
-
-    if _parse_state_line(line, entry):
-        return False
-
-    _parse_detail_line(line, entry)
-    return False
 
 
 @register(
@@ -456,24 +441,23 @@ class ShowTrackParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls"]):
         current_entry: TrackEntry | None = None
         in_tracked_by = False
 
-        for line in output.splitlines():
-            line = line.strip()
-            if not line:
-                continue
+        for raw in output.splitlines():
+            line = raw.strip()
 
             # Check for new track header
             match = _TRACK_HEADER.match(line)
             if match:
                 track_id = match.group("track_id")
                 current_entry = TrackEntry()
-                tracks[track_id] = current_entry
+                add(tracks, track_id, current_entry, line)
                 in_tracked_by = False
                 continue
 
             if current_entry is None:
                 continue
-
-            in_tracked_by = _parse_entry_line(line, current_entry, in_tracked_by)
+            in_tracked_by = _parse_entry_line(
+                line, current_entry, in_tracked_by, route=False
+            )
 
         if not tracks:
             msg = "No track entries found in output"
