@@ -689,6 +689,14 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Connected routes omit the gateway and ECMP paths can share an interface.
         "cisco_iosxr/show_ip_route/001_ospf_ecmp_connected/expected.json",
         "cisco_iosxr/show_ip_route/002_mixed_protocols_ecmp/expected.json",
+        # One active node can have several process group rows, and no field in
+        # a row is unique.
+        "cisco_iosxr/show_redundancy_summary/001_basic/expected.json",
+        "cisco_iosxr/show_redundancy_summary/003_no_role_letters_not_configured/expected.json",
+        "cisco_iosxr/show_redundancy_summary/005_ready_without_roles/expected.json",
+        "cisco_iosxr/show_redundancy_summary/006_bare_na/expected.json",
+        "cisco_iosxr/show_redundancy_summary/007_no_standby/expected.json",
+        "cisco_iosxr/show_redundancy_summary/008_two_proc_group_rows/expected.json",
         # Syslog timestamps repeat and message order matters.
         "cisco_iosxr/show_logging/001_basic/expected.json",
         # Events can share a timestamp; printed latest first.
