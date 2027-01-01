@@ -14,21 +14,34 @@ class VrrpBriefEntryModel(MuninnModel):
     """Schema for a single VRRP brief entry."""
 
     group: int
-    priority: int
-    time: int
-    owner: bool
-    preempt: bool
+    priority: int | None = None
+    time: int | None = None
+    owner: bool | None = None
+    preempt: bool | None = None
     state: str
-    master_address: str
-    group_address: str
+    master_address: str | None = None
+    master_router_is_local: bool | None = None
+    group_address: str | None = None
     address_family: str | None = None
+
+
+class VrrpGroupContainerModel(MuninnModel):
+    """VRRP address families sharing a group number."""
+
+    address_families: dict[
+        Annotated[
+            str,
+            SchemaDoc(text="Address family or `IPv4` when the group heading omits it."),
+        ],
+        VrrpBriefEntryModel,
+    ]
 
 
 class VrrpInterfaceEntryModel(MuninnModel):
     """Schema for VRRP groups under a single interface."""
 
     groups: dict[
-        Annotated[str, SchemaDoc(text="VRRP group number.")], VrrpBriefEntryModel
+        Annotated[str, SchemaDoc(text="VRRP group number.")], VrrpGroupContainerModel
     ]
 
 

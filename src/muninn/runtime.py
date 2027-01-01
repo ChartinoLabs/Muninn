@@ -365,6 +365,19 @@ _NO_EIGRP_NEIGHBORS = (
 )
 _NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
 
+_EMPTY_VRRP_BRIEF = (
+    r"(?:(?:[\w.-]+[#>]\s*)?show vrrp (?:brief(?: all)?|interface [^\n]+ brief)\s+)?"
+    r"Interface\s+Grp\s+"
+    r"(?:A-F\s+Pri\s+Time\s+Own\s+Pre\s+State\s+Master addr/Group addr"
+    r"|Pri\s+Time\s+Own\s+Pre\s+State\s+Master addr\s+Group addr)"
+    r"(?:\s+[\w.-]+[#>])?"
+)
+_EMPTY_L2TRANSPORT_VC = (
+    r"(?:(?:[\w.-]+[#>]\s*)?show mpls l2transport vc\s+)?"
+    r"Local intf\s+Local circuit\s+Dest address\s+VC ID\s+Status(?:\s+-+){5}"
+    r"(?:\s+[\w.-]+[#>])?"
+)
+
 _NOTHING_TO_REPORT = {
     OS.ONEACCESS_ONEOS: re.compile(
         r"(?:[^\s#>]*[#>]\s*show (?:isdn active|transceiver equipment)\s+)?"
@@ -439,6 +452,7 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"Interface\s+IP-Address\s+VRF\s+Protocol"
+        rf"|{_EMPTY_VRRP_BRIEF}|{_EMPTY_L2TRANSPORT_VC}"
         r"|no spanning tree info available for \S+"
         r"|(?:(?:\S+[#>]\s*)?show alignment\s+)?No alignment data recorded\s+"
         r"No spurious memory references have been recorded\.?(?:\s+\S+[#>])?"
@@ -484,6 +498,7 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
+        rf"|{_EMPTY_VRRP_BRIEF}|{_EMPTY_L2TRANSPORT_VC}"
         r"|(?:(?:[\w.-]+[#>]\s*)?show platform hardware qfp active feature "
         r"alg statistics sip l7data callid [^\s|]+\s+)?"
         r"Cannot find any l7data match this callid(?:\s+[\w.-]+[#>])?"
@@ -602,8 +617,6 @@ _NOTHING_TO_REPORT = {
         r"|no MPLS apps enabled or MPLS not enabled on any interfaces"
         r"|MAC Address\s+EVI\s+BD\s+ESI\s+Ether Tag\s+Next Hop\(s\)(?:\s+-+){6}"
         r"|IP Address\s+EVI\s+BD\s+MAC Address\s+Next Hop\(s\)(?:\s+-+){5}"
-        r"|Interface\s+Grp\s+A-F\s+Pri\s+Time\s+Own\s+Pre\s+State\s+"
-        r"Master addr/Group addr"
         r"|Interface\s+Minimum\s+Reload"
         r"|Record Name\s+Endpoint\s+EndPoint Type\s+Threshold\(ms\)\s+Multiplier\s+"
         r"Interval\(s\)\s+Tracker-Type"

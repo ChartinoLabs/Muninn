@@ -1,40 +1,49 @@
 """Parser for 'show vrrp brief' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_ARGUMENT
+from muninn.patterns import INTERFACE_ARGUMENT, INTERFACE_NAME
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._columns import MISSING, NUMBER, is_unset
+from ._fields import add, sparse_row
+from .show_vrrp import VrrpFamily, VrrpGroup
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_vrrp_brief import ShowVrrpBriefResultWithNulls
-
-VrrpGroup = Annotated[str, SchemaDoc("VRRP group number.")]
 
 
 class VrrpBriefEntry(TypedDict):
     """Schema for a single VRRP brief entry."""
 
     group: int
-    priority: int
-    time: int
-    owner: bool
-    preempt: bool
+    priority: NotRequired[int]
+    time: NotRequired[int]
+    owner: NotRequired[bool]
+    preempt: NotRequired[bool]
     state: str
-    master_address: str
-    group_address: str
+    master_address: NotRequired[str]
+    master_router_is_local: NotRequired[bool]
+    group_address: NotRequired[str]
     address_family: NotRequired[str]
+
+
+class VrrpGroupContainer(TypedDict):
+    """VRRP address families sharing a group number."""
+
+    address_families: dict[VrrpFamily, VrrpBriefEntry]
 
 
 class VrrpInterfaceEntry(TypedDict):
     """Schema for VRRP groups under a single interface."""
 
-    groups: dict[VrrpGroup, VrrpBriefEntry]
+    groups: dict[VrrpGroup, VrrpGroupContainer]
 
 
 class ShowVrrpBriefResult(TypedDict):
@@ -43,63 +52,27 @@ class ShowVrrpBriefResult(TypedDict):
     interfaces: dict[InterfaceName, VrrpInterfaceEntry]
 
 
-def _parse_owner(value: str) -> bool:
-    """Convert owner field to boolean."""
-    return value.upper() == "Y"
-
-
-def _parse_preempt(value: str) -> bool:
-    """Convert preempt field to boolean."""
-    return value.upper() == "Y"
-
-
-def _strip_local_suffix(address: str) -> str:
-    """Remove '(local)' suffix from master addresses."""
-    if address.endswith("(local)"):
-        return address[: -len("(local)")]
-    return address
-
-
-# VRRPv3 format (IOS-XE 16.x+):
-# Interface   Grp  A-F Pri  Time Own Pre State   Master addr/Group addr
-# Vl10          1 IPv4 150     0  N   Y  MASTER  10.1.0.1(local) 10.1.0.3
-_VRRPV3_HEADER_PATTERN = re.compile(r"^\s*Interface\s+Grp\s+A-F\s+Pri", re.IGNORECASE)
-
-_VRRPV3_ROW_PATTERN = re.compile(
-    r"^\s*(?P<interface>\S+)\s+"
-    r"(?P<group>\d+)\s+"
-    r"(?P<af>IPv[46])\s+"
-    r"(?P<priority>\d+)\s+"
-    r"(?P<time>\d+)\s+"
-    r"(?P<owner>[YN])\s+"
-    r"(?P<preempt>[YN])\s+"
-    r"(?P<state>\S+)\s+"
-    r"(?P<master>\S+)\s+"
-    r"(?P<group_addr>\S+)\s*$",
+# Only the newer layout prints an A-F column. Older rows can leave Own blank.
+_ROW_PATTERN = re.compile(
+    r"^\s*(?P<interface>\S+)\s+(?P<group>\d+)\s+"
+    r"(?:(?P<af>IPv[46])\s+)?"
+    rf"(?P<priority>{NUMBER})\s+(?P<time>{NUMBER})\s+"
+    rf"(?:(?P<owner>[YN]|{MISSING})\s+)?(?P<preempt>[YN]|{MISSING})\s+"
+    r"(?P<state>\S+)(?P<gap>\s+)(?P<master>\S+)(?:\s+(?P<group_addr>\S+))?\s*$",
     re.IGNORECASE,
 )
-
-# VRRPv2 format (classic IOS / older IOS-XE):
-# Interface   Grp Pri Time  Own Pre State   Master addr     Group addr
-# Gi3.420      10  100 3609       Y  Master  10.13.120.1     10.13.120.254
-_VRRPV2_ROW_PATTERN = re.compile(
-    r"^\s*(?P<interface>\S+)\s+"
-    r"(?P<group>\d+)\s+"
-    r"(?P<priority>\d+)\s+"
-    r"(?P<time>\d+)\s+"
-    r"(?P<owner>[YN]?)\s+"
-    r"(?P<preempt>[YN])\s+"
-    r"(?P<state>\S+)\s+"
-    r"(?P<master>\S+)\s+"
-    r"(?P<group_addr>\S+)\s*$",
-    re.IGNORECASE,
+_ROW_START = re.compile(
+    rf"^\s*{INTERFACE_NAME}\s+(?:\S+\s+IPv[46]\s+|\d+\s+\S+\s+\S+\s+\S+\s+)"
 )
-
-_HEADER_PATTERN = re.compile(r"^\s*Interface\s+Grp", re.IGNORECASE)
+_WRAPPED_INTERFACE = re.compile(
+    rf"(?m)^([ \t]*{INTERFACE_NAME})[ \t]*\r?\n(?=[ \t]*\d+\s)"
+)
 
 
 @register(
-    OS.CISCO_IOSXE, rf"show vrrp interface (?P<interface>{INTERFACE_ARGUMENT}) brief"
+    OS.CISCO_IOSXE,
+    rf"show vrrp interface (?P<interface>{INTERFACE_ARGUMENT}) brief",
+    doc_template="show vrrp interface <interface> brief",
 )
 @register(OS.CISCO_IOSXE, "show vrrp brief")
 @register(OS.CISCO_IOS, "show vrrp brief")
@@ -121,85 +94,70 @@ class ShowVrrpBriefParser(
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})
 
     @classmethod
-    def _get_row_pattern(cls, output: str) -> tuple[re.Pattern[str], bool]:
-        """Select the row pattern for the detected VRRP format."""
-        is_v3 = _VRRPV3_HEADER_PATTERN.search(output) is not None
-        row_pattern = _VRRPV3_ROW_PATTERN if is_v3 else _VRRPV2_ROW_PATTERN
-        return row_pattern, is_v3
-
-    @classmethod
-    def _build_entry(
-        cls,
-        match: re.Match[str],
-        *,
-        is_v3: bool,
-    ) -> tuple[str, str, VrrpBriefEntry]:
-        """Build a normalized interface/group entry from a row match."""
-        interface = canonical_interface_name(
-            match.group("interface"), os=OS.CISCO_IOSXE
-        )
-        group = match.group("group")
-        owner = match.group("owner")
-
-        entry = VrrpBriefEntry(
-            group=int(group),
-            priority=int(match.group("priority")),
-            time=int(match.group("time")),
-            owner=_parse_owner(owner) if owner else False,
-            preempt=_parse_preempt(match.group("preempt")),
-            state=match.group("state").lower(),
-            master_address=_strip_local_suffix(match.group("master")),
-            group_address=match.group("group_addr"),
-        )
-
-        if is_v3:
-            entry["address_family"] = match.group("af")
-
-        return interface, group, entry
-
-    @classmethod
-    def _store_entry(
-        cls,
-        interfaces: dict[str, VrrpInterfaceEntry],
-        interface: str,
-        group: str,
-        entry: VrrpBriefEntry,
-    ) -> None:
-        """Store a VRRP group entry under its interface key."""
-        interface_entry = interfaces.setdefault(
-            interface, VrrpInterfaceEntry(groups={})
-        )
-        interface_entry["groups"][group] = entry
-
-    @classmethod
     def parse(cls, output: str) -> ShowVrrpBriefResult:
-        """Parse 'show vrrp brief' output.
-
-        Args:
-            output: Raw CLI output from 'show vrrp brief' command.
-
-        Returns:
-            Parsed VRRP brief data keyed by interface then group.
-
-        Raises:
-            ValueError: If no VRRP entries found in output.
-        """
-        row_pattern, is_v3 = cls._get_row_pattern(output)
-
+        """Index each brief row by interface, group, and address family."""
         interfaces: dict[str, VrrpInterfaceEntry] = {}
-        for line in output.splitlines():
-            if not line.strip() or _HEADER_PATTERN.match(line):
+        for line in _WRAPPED_INTERFACE.sub(r"\1 ", output).splitlines():
+            # Pri, Time, Own and Pre occupy 4, 6, 4 and 4 columns after A-F.
+            row = line
+            if family := re.match(r"^\s*\S+\s+\d+\s+IPv[46]\b", line, re.I):
+                end = family.end()
+                row = sparse_row(line, (end, end + 4, end + 10, end + 14, end + 18))
+            match = _ROW_PATTERN.match(row)
+            if not match or (match["af"] and not match["owner"]):
+                if _ROW_START.match(line):
+                    raise ValueError(f"Invalid VRRP row: {line}")
                 continue
 
-            match = row_pattern.match(line)
-            if not match:
-                continue
-
-            interface, group, entry = cls._build_entry(match, is_v3=is_v3)
-            cls._store_entry(interfaces, interface, group, entry)
+            name = canonical_interface_name(match["interface"], os=OS.CISCO_IOSXE)
+            groups = interfaces.setdefault(name, VrrpInterfaceEntry(groups={}))[
+                "groups"
+            ]
+            group = groups.setdefault(
+                match["group"], VrrpGroupContainer(address_families={})
+            )
+            entry = _build_entry(match)
+            add(
+                group["address_families"],
+                entry.get("address_family", "IPv4"),
+                entry,
+                line,
+            )
 
         if not interfaces:
-            msg = "No VRRP entries found in output"
-            raise ValueError(msg)
-
+            raise ValueError("No VRRP entries found in output")
         return ShowVrrpBriefResult(interfaces=interfaces)
+
+
+def _build_entry(match: re.Match[str]) -> VrrpBriefEntry:
+    """Keep the printed family only on rows with an A-F column."""
+    entry = VrrpBriefEntry(group=int(match["group"]), state=match["state"].lower())
+    if match["priority"].isdecimal():
+        entry["priority"] = int(match["priority"])
+    if match["time"].isdecimal():
+        entry["time"] = int(match["time"])
+    if af := match["af"]:
+        entry["address_family"] = af
+    if owner := match["owner"]:
+        if not is_unset(owner):
+            entry["owner"] = owner.upper() == "Y"
+    elif not match["af"]:
+        entry["owner"] = False
+    if not is_unset(match["preempt"]):
+        entry["preempt"] = match["preempt"].upper() == "Y"
+    _addresses(entry, match)
+    return entry
+
+
+def _addresses(entry: VrrpBriefEntry, match: re.Match[str]) -> None:
+    """Keep a lone address in its printed column."""
+    master, group = match["master"], match["group_addr"]
+    # An empty master column leaves the group address well past the state.
+    if not group and len(match["gap"]) > 8:
+        master, group = "", master
+    if not is_unset(master):
+        entry["master_address"] = master.removesuffix("(local)")
+        if master.endswith("(local)"):
+            entry["master_router_is_local"] = True
+    if group and not is_unset(group):
+        entry["group_address"] = group

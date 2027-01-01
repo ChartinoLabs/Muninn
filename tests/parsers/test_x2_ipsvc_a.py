@@ -19,7 +19,7 @@ def _capture(command: str) -> str:
     [
         ("show ip http server secure status", "TLSv1.2", "TLSv1.2\nbroken row"),
         ("show ip http server all", "rsa-aes-cbc-sha2", "rsa-aes-cbc-sha2\nbroken"),
-        ("show dmvpn ipv6", "N - NATed", "broken\nN - NATed"),
+        ("show dmvpn ipv6", "# Ent: 1", "# Ent: broken"),
         ("show ip nhrp self", "show ip nhrp self", "show ip nhrp self\nbroken"),
         ("show ip bgp all neighbors 10.1.1.1 routes", "192.168.121.0", "broken"),
         (

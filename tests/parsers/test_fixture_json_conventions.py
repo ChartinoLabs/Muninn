@@ -540,6 +540,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_dmvpn/001_basic/expected.json",
         "iosxe/show_dmvpn/002_multiple_interfaces/expected.json",
         "iosxe/show_dmvpn/003_hub_with_ipv6_nbma/expected.json",
+        "iosxe/show_dmvpn/004_dual_stack_hub/expected.json",
+        "iosxe/show_dmvpn/005_dual_stack_spoke/expected.json",
         # BGP paths can share next hops, even within one address family and RD.
         "iosxe/show_ip_bgp/001_basic/expected.json",
         "iosxe/show_ip_bgp/002_multipath_and_continuations/expected.json",

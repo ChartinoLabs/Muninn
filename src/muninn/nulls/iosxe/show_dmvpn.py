@@ -19,6 +19,34 @@ class DmvpnPeerEntryWithNulls(TypedDict):
     entry_count: int | None
 
 
+class TargetWithNulls(TypedDict):
+    """Tunnel and cache information for one IPv6 target."""
+
+    peer_tunnel_address: str | None
+    entry_count: int | None
+    state: str | None
+    uptime: str | None
+    attribute: str | None
+
+
+class PeerWithNulls(TypedDict):
+    """Numbered peer and its target networks."""
+
+    peer_number: int
+    targets: dict[
+        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+        TargetWithNulls,
+    ]
+
+
+class TunnelWithNulls(TypedDict):
+    """NBMA peers on the tunnel."""
+
+    type: str
+    total_nbma_peers: int | None
+    peers: dict[Annotated[str, SchemaDoc(text="Peer NBMA address.")], PeerWithNulls]
+
+
 class DmvpnInterfaceEntryWithNulls(TypedDict):
     """Schema for a DMVPN tunnel interface."""
 
@@ -32,6 +60,7 @@ class DmvpnInterfaceEntryWithNulls(TypedDict):
         | None
     )
     address_family: str | None
+    IPv6: TunnelWithNulls | None
 
 
 class ShowDmvpnResultWithNulls(TypedDict):

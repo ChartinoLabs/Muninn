@@ -1,0 +1,63 @@
+Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete
+	N - NATed, L - Local, X - No Socket
+	T1 - Route Installed, T2 - Nexthop-override, B - BGP
+	C - CTS Capable, I2 - Temporary
+	# Ent --> Number of NHRP entries with same NBMA peer
+	NHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting
+	UpDn Time --> Up or Down Time for a Tunnel
+==========================================================================
+
+Interface Tunnel0 is up/up, Addr. is 172.16.0.2, VRF "global" 
+   Tunnel Src./Dest. addr: 10.20.0.2/Multipoint, Tunnel VRF "global"
+   Protocol/Transport: "multi-GRE/IP", Protect "CAP-DMVPN" 
+   Interface State Control: Disabled
+   nhrp event-publisher : Disabled
+
+IPv4 NHS:
+172.16.0.1  RE  NBMA Address: 10.20.0.1 priority = 0 cluster = 0
+Type:Spoke, Total NBMA Peers (v4/v6): 1
+
+# Ent  Peer NBMA Addr Peer Tunnel Add State  UpDn Tm Attrb    Target Network
+----- --------------- --------------- ----- -------- ----- -----------------
+    1 10.20.0.1            172.16.0.1    UP 00:03:24     S      172.16.0.1/32
+
+Interface Tunnel0 is up/up, Addr. is 2001:DB8:172::2, VRF "global" 
+   Tunnel Src./Dest. addr: 10.20.0.2/Multipoint, Tunnel VRF "global"
+   Protocol/Transport: "multi-GRE/IP", Protect "CAP-DMVPN" 
+   Interface State Control: Disabled
+   nhrp event-publisher : Disabled
+
+IPv6 NHS:
+2001:DB8:172::1  RE  NBMA Address: 10.20.0.1 priority = 0 cluster = 0
+Type:Spoke, Total NBMA Peers (v4/v6): 1
+    1.Peer NBMA Address: 10.20.0.1
+	Tunnel IPv6 Address: 2001:DB8:172::1
+	IPv6 Target Network: 2001:DB8:172::1/128
+	# Ent: 2, Status: UP, UpDn Time: 00:03:24, Cache Attrib: S
+    2.Peer NBMA Address: 10.20.0.1
+	Tunnel IPv6 Address: FE80::172:1
+	IPv6 Target Network: FE80::172:1/128
+	# Ent: 0, Status: NHRP, UpDn Time: never, Cache Attrib: S
+
+
+Crypto Session Details: 
+--------------------------------------------------------------------------------
+
+Interface: Tunnel0
+Session: [0x7123E4A5CF38]
+  Session ID: 0  
+  IKEv1 SA: local 10.20.0.2/500 remote 10.20.0.1/500 Active 
+          Capabilities:(none) connid:1001 lifetime:23:56:34
+  Crypto Session Status: UP-ACTIVE     
+  fvrf: (none),	Phase1_id: 10.20.0.1
+  IPSEC FLOW: permit 47   host 10.20.0.2 host 10.20.0.1 
+        Active SAs: 2, origin: crypto map
+        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) 0/3395
+        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) 0/3395
+   Outbound SPI : 0xEB4B1B83, transform : esp-256-aes esp-sha256-hmac 
+    Socket State: Open
+
+Interface: Tunnel0
+Shared session: [0x7123E4A5CF38] printed earlier
+
+Pending DMVPN Sessions:
