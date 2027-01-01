@@ -10,6 +10,7 @@ from muninn.schema import InterfaceName, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._cli_lines import placeholder
 from ._routing_fields import read_fields
 
 if TYPE_CHECKING:
@@ -37,6 +38,7 @@ class Path(TypedDict):
     flags: str
     interface: NotRequired[str]
     path_type: NotRequired[str]
+    backup_index: NotRequired[int]
     weight: NotRequired[int]
     traffic_class: NotRequired[int]
     nhid: str
@@ -48,6 +50,7 @@ class Path(TypedDict):
     srv6_behavior: NotRequired[str]
     sid_list: NotRequired[list[str]]
     remote_adjacency: NotRequired[bool]
+    receive_adjacency: NotRequired[bool]
     local_label: NotRequired[int | str]
     labels_imposed: NotRequired[list[str]]
 
@@ -89,12 +92,16 @@ class Result(TypedDict):
     version: int
     action: NotRequired[str]
     internal: str
+    attached_internal: NotRequired[str]
+    receive_adjacency: NotRequired[bool]
     updated: NotRequired[str]
     remote_adjacency: NotRequired[str]
     prefix_length: NotRequired[int]
     traffic_index: NotRequired[int]
     precedence: NotRequired[str]
     priority: NotRequired[int]
+    context_label: NotRequired[int]
+    accounting: NotRequired[str]
     gateway_array: NotRequired[str]
     reference_count: NotRequired[int]
     flags: NotRequired[str]
@@ -120,10 +127,12 @@ class Result(TypedDict):
 
 _FIELDS = {
     "Updated ": r"(?P<updated>.+)",
+    "Extensions: context-label:": r"(?P<context_label>\d+)",
+    "Accounting:": r"(?P<accounting>.+)",
     "Prefix Len ": (
-        r"(?P<prefix_length>\d+), traffic index "
+        r"(?P<prefix_length>\d+)(?:, traffic index "
         r"(?P<traffic_index>\d+), precedence (?P<precedence>\S+), priority "
-        r"(?P<priority>\d+)"
+        r"(?P<priority>\d+))?"
     ),
     "gateway array (": (
         r"(?P<gateway_array>[^)]+)\) reference count "
@@ -146,6 +155,7 @@ _FIELDS = {
     ),
 }
 _NUMERIC = {
+    "context_label",
     "prefix_length",
     "traffic_index",
     "priority",
@@ -173,6 +183,8 @@ def _path(header: str, line: str) -> tuple[str, Path] | None:
         nhid=index[2],
         pointers=index[3].split(),
     )
+    if backup := re.search(r"\sbkup-idx\s+(\d+)\s", line):
+        path["backup_index"] = int(backup[1])
     if via[2]:
         path["interface"] = canonical_interface_name(via[2], os=OS.CISCO_IOSXR)
     if m := re.fullmatch(r"weight (\d+), class (\d+)(?:, (.+))?", via[4]):
@@ -191,6 +203,9 @@ def _detail(path: Path, line: str) -> None:
         path["unresolved"] = True
     elif line == "remote adjacency":
         path["remote_adjacency"] = True
+    elif line == "receive adjacency":
+        path["receive_adjacency"] = True
+        path["via"] = canonical_interface_name(path["via"], os=OS.CISCO_IOSXR)
     elif m := re.fullmatch(r"next hop VRF - '(.+)', table - (\S+)", line):
         path.update(next_hop_vrf=m[1], next_hop_table=m[2])
     elif m := re.fullmatch(r"next hop (\S+)(?: via (\S+))?", line):
@@ -316,7 +331,9 @@ def _metadata(result: Result, lines: list[str]) -> None:
             paths[m[1]] = LevelPath(via=m[2], path_type=m[3])
         elif line.split() == ["Hash", "OK", "Interface", "Address"]:
             result.setdefault("hashes", {})
-        elif "hashes" in result and line and not re.fullmatch(r"\S+#", line):
+        elif "hashes" in result and re.match(
+            r"\d+(?:\s|$)|(?:[^\s:]+\s+)?[YN]\s+\S+\s+\S+$", line
+        ):
             _hash_row(result, line)
         else:
             read_fields(result, line, _FIELDS, _NUMERIC)
@@ -348,6 +365,43 @@ def _paths(result: Result, lines: list[str]) -> None:
         raise ValueError("No usable CEF paths")
 
 
+def _header(lines: list[str]) -> tuple[Result, list[str]]:
+    """Receive prefixes interrupt the header with a separate attached entry."""
+    for i, line in enumerate(lines):
+        if not (m := re.fullmatch(r"([\da-fA-F.:]+/\d+), version (\d+), (.+)", line)):
+            continue
+        details = lines[i + 1 :]
+        if m[3] == "attached, receive":
+            result = _receive(m[1], int(m[2]), details)
+            if result:
+                return result, details
+        elif inline := re.fullmatch(r"(?:(.+), )?internal (.+)", m[3]):
+            result = Result(prefix=m[1], version=int(m[2]), internal=inline[2])
+            if inline[1]:
+                result["action"] = inline[1]
+            return result, details
+    raise ValueError("Missing CEF prefix")
+
+
+def _receive(prefix: str, version: int, lines: list[str]) -> Result | None:
+    attached = None
+    for line in lines:
+        if line.startswith("internal "):
+            attached = line.removeprefix("internal ")
+        elif m := re.fullmatch(r", receive adjacency, internal (.+)", line):
+            result = Result(
+                prefix=prefix,
+                version=version,
+                action="attached, receive",
+                internal=m[1],
+                receive_adjacency=True,
+            )
+            if attached:
+                result["attached_internal"] = attached
+            return result
+    return None
+
+
 @register(
     OS.CISCO_IOSXR,
     (
@@ -364,15 +418,9 @@ class ShowCefPrefixDetailParser(BaseParser[Result, "ResultWithNulls"]):
     @classmethod
     def parse(cls, output: str) -> Result:
         """Parse the command output."""
-        lines = _lines(output)
-        for i, line in enumerate(lines):
-            if m := re.fullmatch(
-                r"([\da-fA-F.:]+/\d+), version (\d+), (?:(.+), )?internal (.+)", line
-            ):
-                result = Result(prefix=m[1], version=int(m[2]), internal=m[4])
-                if m[3]:
-                    result["action"] = m[3]
-                _metadata(result, lines[i + 1 :])
-                _paths(result, lines[i + 1 :])
-                return result
-        raise ValueError("Missing CEF prefix")
+        result, lines = _header(_lines(output))
+        _metadata(result, lines)
+        if "accounting" in result and placeholder(result["accounting"]):
+            del result["accounting"]
+        _paths(result, lines)
+        return result

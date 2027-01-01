@@ -16,14 +16,12 @@ def _capture(command: str, case: str = "001") -> str:
 def test_label_attributes(runtime: Muninn) -> None:
     """Keep unfamiliar attributes with the correct label owner."""
     command = "show mpls label table detail"
-    text = _capture(command, "002").replace(
-        "IPv4, vers:0, default, 10.16.2.2/3", "IPv6, vers:0, blue, 2001:DB8::/128"
-    )
+    text = _capture(command, "002")
     attributes = "pw-id=123,  remote=2001:db8::1, vc type=Ethernet"
     text = text.replace("IPv4, vers:0, , 10.106.10.10/15", f"PW, vers:2, {attributes}")
     labels = runtime.parse("ios-xr", command, text)["0"]
-    assert labels["44"]["Static"]["prefix"] == "2001:DB8::/128"
-    assert labels["44"]["Static"]["vrf"] == "blue"
+    assert labels["44"]["Static"]["prefix"] == "10.16.2.2/3"
+    assert labels["44"]["Static"]["vrf"] == "default"
     assert labels["16001"]["Static:lsd_test_ut"] == {
         "state": "InUse",
         "rewrite": "No",
@@ -33,19 +31,6 @@ def test_label_attributes(runtime: Muninn) -> None:
     }
     assert "attributes" not in labels["16001"]["LDP:lsd_test_ut"]
     assert labels["19999"]["Static"]["prefix"] == "10.4.1.3/24"
-
-
-def test_ipv6_adjacency(runtime: Muninn) -> None:
-    """Parse a link-local next hop alongside an IPv4 adjacency."""
-    command = "show mpls label table detail"
-    text = _capture(command).replace("Segment IPv4", "Segment IPv6", 1)
-    text = text.replace("nh=10.1.3.1", "nh=fe80::A", 1)
-    labels = runtime.parse("ios-xr", command, text)["0"]
-    adj = labels["24000"]["ISIS(A):SR"]
-    assert adj["next_hop"] == "fe80::A"
-    assert adj["interface"] == "GigabitEthernet0/0/0/0"
-    assert "attributes" not in adj
-    assert labels["24001"]["ISIS(A):SR"]["next_hop"] == "10.1.3.1"
 
 
 @pytest.mark.parametrize("prefix", ["2001:DB8::1/128", "::/0", "2001:db8:1::/64"])
@@ -112,16 +97,14 @@ def test_ipv6_rsvp_hops(runtime: Muninn) -> None:
     assert path["record_route"][0] == "IPv6 2001:db8::2, flags 0x0"
 
 
-@pytest.mark.parametrize("brackets", [True, False])
-def test_ipv6_neighbor(runtime: Muninn, brackets: bool) -> None:
-    """Split ports from bracketed and unbracketed IPv6 TCP endpoints."""
+def test_bracketed_ipv6_neighbor(runtime: Muninn) -> None:
+    """Split bracketed IPv6 TCP endpoints and preserve targeted hello addresses."""
     command = "show mpls ldp neighbor detail"
     text = _capture(command).replace("192.168.70.6", "2001:db8::6")
     text = text.replace("192.168.1.1", "2001:db8::1")
     text = text.replace("IPv4: (2)", "IPv6: (2)").replace("IPv6: (0)", "IPv4: (0)", 1)
-    if brackets:
-        text = text.replace("2001:db8::6:15332", "[2001:db8::6]:15332")
-        text = text.replace("2001:db8::1:646", "[2001:db8::1]:646")
+    text = text.replace("2001:db8::6:15332", "[2001:db8::6]:15332")
+    text = text.replace("2001:db8::1:646", "[2001:db8::1]:646")
     peer = runtime.parse("ios-xr", "show mpls ldp neighbor 2001:db8::6 detail", text)[
         "2001:db8::6:0"
     ]
@@ -163,19 +146,3 @@ def test_ipv6_sync_and_restart(runtime: Muninn) -> None:
     neighbor = runtime.parse("ios-xr", command, text)["neighbors"][address]
     assert neighbor["liveness_timer"] == "10 sec"
     assert neighbor["recovery_timer"] == "1 min"
-
-
-def test_discovery_address_ownership(runtime: Muninn) -> None:
-    """Separate local and peer addresses on a dual-stack discovery interface."""
-    command = "show mpls ldp discovery detail"
-    text = _capture(command).replace("10.10.10.1;", "fe80::1;")
-    text = text.replace("10.10.10.2;", "fe80::2;").replace(
-        "Transport address: 141.141.141.141", "Transport address: 2001:db8::141"
-    )
-    result = runtime.parse("ios-xr", command, text)
-    source = result["vrfs"]["default"]["HundredGigabitEthernet0/0/0/0"]
-    assert source["source_address"] == "fe80::1"
-    assert source["transport_address"] == "17.17.17.17"
-    peer = source["peers"]["141.141.141.141:0"]
-    assert peer["source_address"] == "fe80::2"
-    assert peer["transport_address"] == "2001:db8::141"

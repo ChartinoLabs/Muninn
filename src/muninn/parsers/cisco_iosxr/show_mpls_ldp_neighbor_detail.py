@@ -12,7 +12,9 @@ from muninn.schema import AddressFamily, LdpPeerId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._cli_lines import placeholder
 from ._mpls import IP_ADDRESS, IPV6_ADDRESS
+from ._multicast import XR_INTERFACE
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_ldp_neighbor_detail import (
@@ -263,14 +265,16 @@ class _Block:
         elif self.sub is None:
             return
         elif section == _ADDRESSES:
-            addresses = self.entry.setdefault("bound_addresses", {})
-            addresses.setdefault(self.sub, []).extend(line.split())
+            addresses = [word for word in line.split() if not placeholder(word)]
+            if addresses and all(re.fullmatch(IP_ADDRESS, addr) for addr in addresses):
+                bound = self.entry.setdefault("bound_addresses", {})
+                bound.setdefault(self.sub, []).extend(addresses)
         else:
             self._feed_discovery_source(line)
 
     def _feed_discovery_source(self, line: str) -> None:
         match = _TARGETED_RE.match(line)
-        if not match and " " in line:
+        if not match and not re.fullmatch(XR_INTERFACE, line):
             return
         sources = self.entry.setdefault("discovery_sources", {})
         af_sources = sources.setdefault(self.sub, {})

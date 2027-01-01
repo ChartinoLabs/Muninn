@@ -47,6 +47,7 @@ class PathModel(MuninnModel):
     flags: str
     interface: str | None = None
     path_type: str | None = None
+    backup_index: int | None = None
     weight: int | None = None
     traffic_class: int | None = None
     nhid: str
@@ -66,6 +67,7 @@ class PathModel(MuninnModel):
     srv6_behavior: str | None = None
     sid_list: list[str] | None = None
     remote_adjacency: bool | None = None
+    receive_adjacency: bool | None = None
     local_label: int | str | None = None
     labels_imposed: list[str] | None = None
 
@@ -93,12 +95,16 @@ class ShowCefPrefixDetailModel(MuninnModel):
     version: int
     action: str | None = None
     internal: str
+    attached_internal: str | None = None
+    receive_adjacency: bool | None = None
     updated: str | None = None
     remote_adjacency: str | None = None
     prefix_length: int | None = None
     traffic_index: int | None = None
     precedence: str | None = None
     priority: int | None = None
+    context_label: int | None = None
+    accounting: str | None = None
     gateway_array: str | None = None
     reference_count: int | None = None
     flags: str | None = None

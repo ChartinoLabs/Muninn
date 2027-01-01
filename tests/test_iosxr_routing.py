@@ -438,37 +438,25 @@ def test_repeated_bgp_labels(runtime: Muninn) -> None:
 _CEF_COMMAND = "show cef vrf default ipv4 10.0.88.65/32 detail"
 
 
-def test_cef_fast_reroute(runtime: Muninn) -> None:
-    """Protected and TI-LFA paths keep their own attributes and forwarding details."""
-    text = _capture("show_cef_vrf_default_ipv4_10.0.88.65_32_detail")
-    block = text[text.index("   via ") : text.index("    Load distribution:")]
-    primary = (
-        block.replace("8 dependencies", "9 dependencies")
-        .replace("class 0 [flags 0x0]", "class 0, protected [flags 0x400]")
-        .replace("path-idx 0 NHID", "path-idx 0 bkup-idx 1 NHID")
-    )
-    backup = (
-        block.replace(
-            "weight 0, class 0 [flags 0x0]",
-            "weight 2, class 3, backup (TI-LFA) [flags 0xb00]",
-        )
-        .replace("path-idx 0 NHID 0x0", "path-idx 1 NHID 0x1")
-        .replace("24163", "24164")
-    )
-    paths = runtime.parse(
-        "ios-xr", _CEF_COMMAND, text.replace(block, primary + backup)
-    )["paths"]
-    assert set(paths) == {"0", "1"}
-    assert paths["0"]["path_type"] == "protected"
-    assert paths["0"]["flags"] == "0x400"
-    assert paths["0"]["nhid"] == "0x0"
-    assert paths["0"]["pointers"] == ["0x5ad9dd40", "0x0"]
-    assert paths["0"]["weight"] == paths["0"]["traffic_class"] == 0
-    assert paths["1"]["path_type"] == "backup (TI-LFA)"
-    assert paths["1"]["weight"] == 2
-    assert paths["1"]["traffic_class"] == 3
-    assert paths["1"]["flags"] == "0xb00"
-    assert paths["1"]["local_label"] == 24164
+@pytest.mark.parametrize(
+    ("address", "primary", "backup_type", "labels"),
+    [
+        ("10.255.0.3", "1", "backup", ["ImplNull", "24009"]),
+        ("10.255.0.2", "0", "backup (Local-LFA)", ["24011"]),
+    ],
+)
+def test_cef_fast_reroute(
+    runtime: Muninn, address: str, primary: str, backup_type: str, labels: list[str]
+) -> None:
+    """The backup index resolves in either order of the two paths."""
+    text = _capture(f"show_cef_{address}_32_detail")
+    paths = runtime.parse("ios-xr", f"show cef {address}/32 detail", text)["paths"]
+    protected = paths[primary]
+    assert protected["path_type"] == "protected"
+    backup = paths[str(protected["backup_index"])]
+    assert backup["path_type"] == backup_type
+    assert backup["labels_imposed"] == labels
+    assert "backup_index" not in backup
 
 
 @pytest.mark.parametrize(
