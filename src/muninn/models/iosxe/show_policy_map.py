@@ -52,6 +52,7 @@ class BandwidthEntryModel(MuninnModel):
     """Schema for a bandwidth allocation."""
 
     kbps: int | None = None
+    percent: int | None = None
     remaining_percent: int | None = None
     remaining_ratio: int | None = None
 
@@ -93,6 +94,7 @@ class ClassEntryModel(MuninnModel):
     shape: ShapeEntryModel | None = None
     priority: PriorityEntryModel | None = None
     bandwidth: BandwidthEntryModel | None = None
+    fair_queue: bool | None = None
     queue_limit: QueueLimitEntryModel | None = None
     wred: WredEntryModel | None = None
     service_policy: str | None = None

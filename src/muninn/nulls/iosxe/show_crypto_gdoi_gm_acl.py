@@ -29,6 +29,9 @@ class GroupAclWithNulls(TypedDict):
     )
     local_policy: str | None
     default_bypass: bool | None
+    default_bypass_policy: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], list[str]] | None
+    )
 
 
 class GroupAclResultWithNulls(TypedDict):

@@ -1,0 +1,23 @@
+  Policy Map CAP-PARENT
+    Class class-default
+      Average Rate Traffic Shaping
+      cir 50000000 (bps)   
+      service-policy CAP-CHILD
+
+  Policy Map CAP-CHILD
+    Class CAP-VOICE
+      priority 10 (%)
+    Class CAP-VIDEO
+      bandwidth 30 (%)
+    Class CAP-SCAVENGER
+     police cir 1000000 bc 31250
+       conform-action transmit 
+       exceed-action drop 
+    Class class-default
+      fair-queue
+
+  Policy Map CAP-IN-POLICE
+    Class class-default
+     police cir 100000000 bc 3125000
+       conform-action transmit 
+       exceed-action set-dscp-transmit cs1

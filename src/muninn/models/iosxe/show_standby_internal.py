@@ -49,6 +49,7 @@ class ShowStandbyInternalModel(MuninnModel):
     """Schema for 'show standby internal' parsed output."""
 
     hsrp_common_process_state: str
+    global_config: str | None = None
     msgq_size: int | None = None
     msgq_max_size: int | None = None
     hsrp_ipv4_process_state: str

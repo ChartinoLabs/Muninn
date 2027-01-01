@@ -50,6 +50,7 @@ class BandwidthEntryWithNulls(TypedDict):
     """Schema for a bandwidth allocation."""
 
     kbps: int | None
+    percent: int | None
     remaining_percent: int | None
     remaining_ratio: int | None
 
@@ -91,6 +92,7 @@ class ClassEntryWithNulls(TypedDict):
     shape: ShapeEntryWithNulls | None
     priority: PriorityEntryWithNulls | None
     bandwidth: BandwidthEntryWithNulls | None
+    fair_queue: bool | None
     queue_limit: QueueLimitEntryWithNulls | None
     wred: WredEntryWithNulls | None
     service_policy: str | None

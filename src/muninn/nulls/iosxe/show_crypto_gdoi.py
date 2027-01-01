@@ -8,6 +8,26 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class RekeyWithNulls(TypedDict):
+    """Timers within a rekey or retransmit section."""
+
+    remaining_lifetime_seconds: int | str | None
+    time_to_rekey_seconds: int | str | None
+    acknowledgement_cfg: str | None
+
+
+class ServerSaWithNulls(TypedDict):
+    """Profile, rekey settings, and configured ACL for a key server SA."""
+
+    ipsec_sa_rekey_lifetime_seconds: int | str | None
+    profile_name: str | None
+    replay_method: str | None
+    replay_window_size: int | None
+    tagging_method: str | None
+    sa_rekey: RekeyWithNulls | None
+    acl_configured: str | None
+
+
 class MemberWithNulls(TypedDict):
     """Registration endpoints, status, and counters for one group member."""
 
@@ -119,6 +139,25 @@ class RegistrationWithNulls(TypedDict):
 class GroupWithNulls(TypedDict):
     """Group configuration and downloaded policy sections."""
 
+    rekey_transport_type: str | None
+    re_auth_on_new_crl: str | None
+    group_members: int | None
+    ip_d3p_window: str | None
+    pfs: str | None
+    split_resiliency_factor: int | None
+    ckm_status: str | None
+    group_rekey_lifetime_seconds: int | str | None
+    group_rekey: RekeyWithNulls | None
+    rekey_retransmit_period_seconds: int | str | None
+    rekey_retransmit_attempts: int | None
+    group_retransmit: RekeyWithNulls | None
+    ipsec_sas: (
+        dict[
+            Annotated[str, SchemaDoc(text="IPsec SA number within the group.")],
+            ServerSaWithNulls,
+        ]
+        | None
+    )
     group_identity: str | None
     group_type: str | None
     ikev2_profile: str | None

@@ -106,12 +106,12 @@ def fields(
         row = lines.rows.popleft()
         for part in re.split(separator, row) if separator else [row]:
             match = _LABEL.fullmatch(part)
-            if not match or match[1] not in names or match[1] in seen:
+            if not match or match[1] not in names or names[match[1]] in seen:
                 raise ValueError(f"Invalid or duplicate GDOI field: {row}")
             key, value = match.groups()
-            seen.add(key)
+            seen.add(names[key])
             if key in timers:
-                value = value.removesuffix(" sec").rstrip()
+                value = re.sub(r" secs?$", "", value).rstrip()
                 if present(value):
                     result[names[key]] = timer(value, row)
                 continue
