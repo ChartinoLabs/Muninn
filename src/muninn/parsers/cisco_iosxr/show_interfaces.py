@@ -112,6 +112,7 @@ class InterfaceEntry(TypedDict):
     dampening_restart_penalty: NotRequired[int]
     bundle_member_count: NotRequired[int]
     bundle_members: NotRequired[dict[InterfaceName, BundleMember]]
+    data_rate_state: NotRequired[str]
     data_rate: NotRequired[InterfaceDataRate]
     counters: NotRequired[InterfaceCounters]
 
@@ -136,6 +137,13 @@ _UNKNOWN_SENTINEL = "Unknown"
 )
 @register(OS.CISCO_IOSXR, r"show interfaces tunnel-te (?P<tunnel>\d+) detail")
 @register(OS.CISCO_IOSXR, "show interfaces detail")
+@register(
+    OS.CISCO_IOSXR,
+    r"show interfaces (?P<interface>(?!.*[|])"
+    r"(?!(?:accounting|all|brief|description|detail|location|summary)\s)"
+    rf"{INTERFACE_ARGUMENT})",
+    doc_template="show interfaces <interface>",
+)
 @register(OS.CISCO_IOSXR, "show interfaces")
 class ShowInterfacesParser(
     BaseParser[ShowInterfacesResult, "ShowInterfacesResultWithNulls"]
@@ -257,6 +265,8 @@ class ShowInterfacesParser(
     _LAST_CLEARING = re.compile(
         r'^\s+Last clearing of "show interface" counters\s+(?P<clearing>.+?)\s*$'
     )
+
+    _DATA_RATE_STATE = re.compile(r"^\s+Input/output data rate is\s+(\S.*?)\.\s*$")
 
     # "30 second input rate 62000 bits/sec, 128 packets/sec"
     # "5 minute input rate 22000 bits/sec, 10 packets/sec"
@@ -416,6 +426,10 @@ class ShowInterfacesParser(
     ) -> None:
         """Parse a single detail line for the current interface."""
         if cls._parse_properties(line, entry):
+            return
+        if match := cls._DATA_RATE_STATE.match(line):
+            if match[1].lower() not in {"unknown", "-", "--", "n/a", "none", "not set"}:
+                entry["data_rate_state"] = match[1]
             return
         if cls._parse_data_rates(line, data_rate):
             return

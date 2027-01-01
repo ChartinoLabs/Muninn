@@ -11,11 +11,13 @@ from muninn.schema import SchemaDoc
 
 
 class LsaModel(MuninnModel):
-    """One fragment or link."""
+    """One advertisement for a fragment, link, or prefix."""
 
     age: int
     sequence_number: str
     link_count: int | None = None
+    router_count: int | None = None
+    destination_router_id: str | None = None
     bits: str | None = None
     interface: str | None = None
     reference_ls_type: str | None = None
@@ -23,7 +25,7 @@ class LsaModel(MuninnModel):
 
 
 class DatabaseModel(MuninnModel):
-    """Area tables by type, advertising router and fragment or link ID."""
+    """Area tables by LSA type and process-wide Type-5 external LSAs."""
 
     router_id: str
     areas: (
@@ -44,12 +46,27 @@ class DatabaseModel(MuninnModel):
                         Annotated[
                             str,
                             SchemaDoc(
-                                text="Fragment ID or link ID from the column after Seq#."
+                                text="Fragment ID, link ID, or prefix from the column after Seq#."
                             ),
                         ],
                         LsaModel,
                     ],
                 ],
+            ],
+        ]
+        | None
+    ) = None
+    external: (
+        dict[
+            Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
+            dict[
+                Annotated[
+                    str,
+                    SchemaDoc(
+                        text="Fragment ID, link ID, or prefix from the column after Seq#."
+                    ),
+                ],
+                LsaModel,
             ],
         ]
         | None
