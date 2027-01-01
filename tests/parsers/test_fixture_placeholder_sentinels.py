@@ -55,6 +55,16 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         # RouterOS prints "none" as the LTE authentication and SNMP security mode.
         "mikrotik_routeros/interface_lte_apn_print_terse/001_default/expected.json",
         "mikrotik_routeros/snmp_community_print_without-paging/001_default/expected.json",
+        # RouterOS uses "none" for the WDS bridge, noise immunity, and protection mode.
+        "mikrotik_routeros/interface_wireless_print_terse_without-paging/"
+        "001_radios/expected.json",
+        "mikrotik_routeros/interface_wireless_print_terse_without-paging/"
+        "002_virtual/expected.json",
+        # "none" selects open security, no TLS certificate, or no static encryption.
+        "mikrotik_routeros/interface_wireless_security-profiles_print_terse_without-paging/"
+        "001_profiles/expected.json",
+        "mikrotik_routeros/interface_wireless_security-profiles_print_terse_without-paging/"
+        "002_open/expected.json",
         # Junos prints None as the OSPF authentication or protection mode.
         "juniper_junos/show_ospf3_interface_extensive/001_loopback/expected.json",
         "juniper_junos/show_ospf3_interface_extensive/002_passive/expected.json",

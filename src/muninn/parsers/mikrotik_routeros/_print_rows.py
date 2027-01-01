@@ -18,13 +18,14 @@ _ECHO = re.compile(r"\d\d:\d\d:\d\d echo: .+")
 _PROMPT = r"(?:\[[^\]]+@[^\]]+\]\s*|[\w.-]*)[>#]"
 _COMMAND = re.compile(
     rf"{_PROMPT}\s*/?(?:ping(?:\s+.+)?|"
-    r"(?:interface|ip|ipv6|log|routing|snmp|system|tool|user)\s+.+)"
+    r"(?:interface|ip|ipv6|log|routing|snmp|system|tool|user)[\s/].+)"
 )
-# Protocol and NAT flags can be lowercase, as in "Db" and "S Cs".
-_NUMBER = re.compile(r"\s*\d+\s+(?P<flags>(?:[A-Z* ]|[a-z](?= ))*)(?=;;;|[a-z][\w-]*=)")
+_LABEL = r"[a-z][\w-]*"
 _ROUTE_FLAGS = re.compile(r"\s*(?P<flags>[A-Z]+[a-z]?)\s+(?=dst-address=)")
 _WRAPPED_NAME = re.compile(
-    r'(?:^|\s)(?:name|(?:in-|out-)?interface|interface-name|gateway|list|host-name|server)=[^"=]+$'
+    r"(?:^|\s)(?:name|(?:in-|out-|master-)?interface|interface-name|gateway|list|"
+    r"host-name|server|ssid|radio-name|security-profile|wds-default-bridge|"
+    r'supplicant-identity|mschapv2-username)=[^"=]+$'
 )
 _QUOTED_LISTS = {
     "interface",
@@ -43,9 +44,10 @@ _INTERFACES = {
     "vrf_interface",
     "interface_name",
     "update_source",
+    "master_interface",
+    "wds_default_bridge",
 }
 _ITEM = r'(?:"(?:\\.|[^"\\])*"|[^",]*?)'
-_PAIR = re.compile(rf"([a-z][\w-]*)=({_ITEM}(?:,{_ITEM})*?)(?=\s+[a-z][\w-]*=|$)")
 
 
 def interface_name(name: str) -> str:
@@ -67,12 +69,15 @@ def lines(output: str) -> Iterator[str]:
     return iter(rows)
 
 
-def pairs(line: str, *, lists: tuple[str, ...] = ("slaves",)) -> dict[str, str]:
+def pairs(
+    line: str, *, lists: tuple[str, ...] = ("slaves",), label: str = _LABEL
+) -> dict[str, str]:
     """Split at the next assignment, keeping unquoted spaces and base64 padding."""
+    pair = re.compile(rf"({label})=({_ITEM}(?:,{_ITEM})*?)(?=\s+{label}=|$)")
     values: dict[str, str] = {}
     pos = 0
     while pos < len(line):
-        match = _PAIR.match(line, pos)
+        match = pair.match(line, pos)
         if not match or match[1] in values:
             raise ValueError(f"Invalid or duplicate assignment: {line}")
         key, value = match.groups()
@@ -96,24 +101,23 @@ def _comment(first: str, remaining: Iterator[str], field: str) -> tuple[str, str
     raise ValueError(f"Missing row after comment: {first}")
 
 
-def _continues(row: str, line: str) -> bool:
+def _continues(row: str, line: str, label: str) -> bool:
     if not line[0].isspace() or re.match(r"\s*\d+\s", line) or _ROUTE_FLAGS.match(line):
         return False
     if not (
-        _ROUTE_FLAGS.match(row)
-        or re.match(r"\s*(?:\d+\s+[A-Za-z* ]*)?[a-z][\w-]*=", row)
+        _ROUTE_FLAGS.match(row) or re.match(rf"\s*(?:\d+\s+[A-Za-z* ]*)?{label}=", row)
     ):
         return False
-    if re.match(r"[a-z][\w-]*=", line.lstrip()) or row.count('"') % 2:
+    if re.match(rf"{label}=", line.lstrip()) or row.count('"') % 2:
         return True
-    return bool(_WRAPPED_NAME.search(row) and re.search(r"\s[a-z][\w-]*=", line))
+    return bool(_WRAPPED_NAME.search(row) and re.search(rf"\s{label}=", line))
 
 
-def _assignments(output: str) -> Iterator[str]:
+def _assignments(output: str, label: str) -> Iterator[str]:
     """Rejoin indented continuations, keeping comments and numbered rows separate."""
     row = ""
     for line in lines(output):
-        if _continues(row, line):
+        if _continues(row, line, label):
             row += " " + line.lstrip()
             continue
         if row:
@@ -124,14 +128,22 @@ def _assignments(output: str) -> Iterator[str]:
 
 
 def print_rows(
-    output: str, *, first_field: str = "name", lists: tuple[str, ...] = ("slaves",)
+    output: str,
+    *,
+    first_field: str = "name",
+    lists: tuple[str, ...] = ("slaves",),
+    slash_labels: bool = False,
 ) -> Iterator[Row]:
     """Read detail or terse assignments after a row position and optional flags."""
-    remaining = _assignments(output)
+    # Wireless rate labels include "a/g". In other menus a slash can be free text.
+    label = r"[a-z][\w/-]*" if slash_labels else _LABEL
+    # Protocol and NAT flags can be lowercase, as in "Db" and "S Cs".
+    number = re.compile(rf"\s*\d+\s+(?P<flags>(?:[A-Z* ]|[a-z](?= ))*)(?=;;;|{label}=)")
+    remaining = _assignments(output, label)
     for index, line in enumerate(remaining):
         if index == 0 and line.startswith("Flags:"):
             continue
-        match = _NUMBER.match(line)
+        match = number.match(line)
         if not match and first_field == "dst-address":
             # Dynamic routes can start directly with the protocol flags.
             match = _ROUTE_FLAGS.match(line)
@@ -142,7 +154,7 @@ def print_rows(
         if body.startswith(";;;"):
             comment, body = _comment(body, remaining, first_field)
             line = f"{line}\n{body}"
-        values = pairs(body, lists=lists)
+        values = pairs(body, lists=lists, label=label)
         if "flags" in values or (comment is not None and "comment" in values):
             raise ValueError(f"Duplicate field: {line}")
         if comment is not None:
@@ -182,7 +194,17 @@ def _reported(key: str, value: str) -> bool:
     """Names and free text can literally be 'none' or 'unknown'."""
     if value == '""' and (key == "slaves" or key in _QUOTED_LISTS):
         return False
-    if key in _INTERFACES or key in {"name", "comment", "message", "slaves"}:
+    if key in _INTERFACES or key in {
+        "name",
+        "comment",
+        "message",
+        "slaves",
+        "ssid",
+        "radio_name",
+        "security_profile",
+        "supplicant_identity",
+        "mschapv2_username",
+    }:
         return bool(value)
     if key in {"authentication", "security"} and value == "none":
         return True
@@ -193,15 +215,21 @@ def _reported(key: str, value: str) -> bool:
     return populated(value)
 
 
-def entry(schema: type[_T], values: dict[str, str], line: str) -> _T:
+def entry(
+    schema: type[_T],
+    values: dict[str, str],
+    line: str,
+    *,
+    none_settings: tuple[str, ...] = (),
+) -> _T:
     """Validate printed labels and convert scalar and comma-separated fields."""
     types, required = _fields(schema)
     result: dict[str, object] = {}
     for label, value in values.items():
-        key = label.replace("-", "_")
+        key = label.replace("-", "_").replace("/", "_")
         if key not in types or key in result:
             raise ValueError(f"Unexpected or duplicate {label}: {line}")
-        if _reported(key, value):
+        if _reported(key, value) or (value == "none" and key in none_settings):
             try:
                 result[key] = _value(key, value, types[key])
             except (KeyError, ValueError) as exc:
@@ -227,7 +255,11 @@ def add(entries: dict[str, _T], key: str, item: _T, line: str) -> None:
 
 
 def named_rows(
-    rows: Iterable[Row], schema: type[_T], *, interfaces: bool = False
+    rows: Iterable[Row],
+    schema: type[_T],
+    *,
+    interfaces: bool = False,
+    none_settings: tuple[str, ...] = (),
 ) -> dict[str, _T]:
     """Index rows by the name printed in the menu."""
     result: dict[str, _T] = {}
@@ -235,7 +267,8 @@ def named_rows(
         name = identifier(values, "name", line)
         if interfaces:
             name = interface_name(name)
-        add(result, name, entry(schema, values, line), line)
+        item = entry(schema, values, line, none_settings=none_settings)
+        add(result, name, item, line)
     if not result:
         raise ValueError("No named rows found")
     return result
