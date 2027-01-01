@@ -22,6 +22,7 @@ QueueMeasure = Annotated[
     str, SchemaDoc("Queue length measure, such as `high_watermark`.")
 ]
 ClassName = Annotated[str, SchemaDoc("Class map name.")]
+PolicyName = Annotated[str, SchemaDoc("Child policy name.")]
 Direction = Annotated[str, SchemaDoc("Policy direction, such as `input` or `output`.")]
 
 
@@ -40,8 +41,8 @@ class QueueLength(TypedDict):
     milliseconds: int
 
 
-class ClassStats(TypedDict, total=False):
-    """Policy class statistics."""
+class ChildClassStats(TypedDict, total=False):
+    """Statistics common to parent and child classes."""
 
     traffic: dict[CounterName, Traffic]
     wred_curves: dict[CurveNumber, dict[CounterName, Traffic]]
@@ -49,6 +50,12 @@ class ClassStats(TypedDict, total=False):
     details: str
     queue_id: int | str
     queue_lengths: dict[QueueMeasure, QueueLength]
+
+
+class ClassStats(ChildClassStats, total=False):
+    """Policy class statistics."""
+
+    child_policies: dict[PolicyName, dict[ClassName, ChildClassStats]]
 
 
 class Policy(TypedDict):
@@ -95,9 +102,9 @@ def _traffic(label: str, value: str) -> Traffic:
     if label.endswith("(packets/bytes)") or label == "Policed and dropped":
         if rate:
             raise ValueError(f"Unexpected rate for {label}")
-    else:
+    elif rate:
         (kbps,) = rate
-        if kbps not in {"-", "N/A"}:
+        if kbps not in {"-", "--", "N/A"}:
             traffic["rate_kbps"] = int(kbps)
     return traffic
 
@@ -107,7 +114,7 @@ def _check_counter(counters: Mapping[str, object], key: str, label: str) -> None
         raise ValueError(f"Duplicate policy counter: {label}")
 
 
-def _stat(line: str, stats: ClassStats, curve: str) -> None:
+def _stat(line: str, stats: ChildClassStats, curve: str) -> None:
     label, _, value = line.partition(":")
     label = " ".join(label.split())
     value = value.strip()
@@ -133,6 +140,18 @@ def _stat(line: str, stats: ClassStats, curve: str) -> None:
         counters[_TRAFFIC[label]] = _traffic(label, value)
     elif re.fullmatch(r"[A-Za-z][\w -]*", label):
         stats["details"] = "\n".join(filter(None, (stats.get("details"), line)))
+
+
+def _read_stat(line: str, stats: ChildClassStats, curve: str) -> str:
+    if line.startswith("WRED profile for WRED Curve "):
+        curve = line.removeprefix("WRED profile for WRED Curve ")
+        stats.setdefault("wred_curves", {}).setdefault(curve, {})
+    else:
+        try:
+            _stat(line, stats, curve)
+        except ValueError as exc:
+            raise ValueError(f"{exc}: {line}") from exc
+    return curve
 
 
 def _policy(interfaces: dict[str, dict[str, Policy]], match: re.Match[str]) -> Policy:
@@ -161,6 +180,27 @@ def _start_class(policy: Policy | None, name: str) -> ClassStats:
     return classes[name]
 
 
+# Names may contain colons, and a deeper path may contain multiple policies.
+_POLICY_CLASS = re.compile(r"Policy:?\s+.+\sClass\b|[^:]+\s[Pp]olicy\s+Class\b")
+_SHORT_HEADING = re.compile(r"(?:[^:]+\s)?(?:Policy|Class)(?:\s+\S+)?")
+
+
+def _start_child(
+    parent: ClassStats | None, line: str, indent: int
+) -> ChildClassStats | None:
+    # Only direct children have a known layout. Suspend counter collection
+    # for deeper or unfamiliar headings until the next recognized class.
+    match = re.fullmatch(r"Policy\s+(\S+)\s+Class\s+(\S+)", line)
+    if parent is None or indent != 2 or not match:
+        return None
+    policy, name = match.groups()
+    classes = parent.setdefault("child_policies", {}).setdefault(policy, {})
+    if name in classes:
+        raise ValueError(f"Duplicate policy class: {line}")
+    classes[name] = {}
+    return classes[name]
+
+
 @register(
     OS.CISCO_IOSXR,
     r"show policy-map interface (?P<interface>[a-zA-Z-]+ ?\d\S*)"
@@ -179,28 +219,42 @@ class ShowPolicyMapInterfaceParser(
         """Extract policy-map interface data."""
         interfaces: dict[str, dict[str, Policy]] = {}
         policy: Policy | None = None
-        stats: ClassStats | None = None
+        parent: ClassStats | None = None
+        parent_indent = 0
+        max_indent: int | None = None
+        stats: ChildClassStats | None = None
         curve = ""
         for raw in output.splitlines():
             line = raw.strip()
+            indent = len(raw) - len(raw.lstrip())
             if match := re.fullmatch(
                 r"([A-Za-z-]+\d\S*) (?:direction )?([\w-]+): *(.*)", line
             ):
                 policy = _policy(interfaces, match)
+                parent = None
                 stats = None
-            elif line.startswith("Class "):
-                stats = _start_class(policy, line[6:])
+            elif line.startswith("Class ") and (
+                stats is parent or indent <= parent_indent
+            ):
+                parent = _start_class(policy, line[6:])
+                parent_indent = indent
+                max_indent = None
+                stats = parent
                 curve = ""
-            elif re.fullmatch(r"Policy\s+\S.*\sClass\s+\S.*", line):
-                # Child statistics have no representation in the flat class schema.
-                stats = None
+            elif _POLICY_CLASS.match(line):
+                stats = _start_child(parent, line, indent - parent_indent)
+                max_indent = parent_indent + 6
                 curve = ""
-            elif stats is not None:
-                if line.startswith("WRED profile for WRED Curve "):
-                    curve = line.removeprefix("WRED profile for WRED Curve ")
-                    stats.setdefault("wred_curves", {}).setdefault(curve, {})
-                else:
-                    _stat(line, stats, curve)
+            elif line.startswith("Class ") or _SHORT_HEADING.fullmatch(line):
+                # A short notice like "Policy statistics" can precede valid
+                # parent counters. Only deeper rows belong to a new block.
+                max_indent = parent_indent + 4
+                stats = parent if stats is parent else None
+            elif stats is not None and (max_indent is None or indent <= max_indent):
+                # Preserve the released handling of flat string values.
+                if stats is not parent and line.partition(":")[2].strip() == "--":
+                    continue
+                curve = _read_stat(line, stats, curve)
         if not interfaces:
             raise ValueError("No service policies")
         if any(
