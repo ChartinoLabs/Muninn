@@ -10,6 +10,13 @@ from muninn.parsers.juniper_junos.show_bgp_summary import ShowBgpSummaryParser
 from muninn.schema import SchemaDoc
 
 
+class DefaultEbgpModeModel(MuninnModel):
+    """Default eBGP policy actions for each direction."""
+
+    advertise: str | None = None
+    receive: str | None = None
+
+
 class TableEntryModel(MuninnModel):
     """Schema for a global routing table summary entry."""
 
@@ -26,14 +33,14 @@ class RibPrefixEntryModel(MuninnModel):
 
     active: int
     received: int
-    accepted: int
+    accepted: int | None = None
     damped: int
 
 
 class PeerEntryModel(MuninnModel):
     """Schema for a single BGP peer."""
 
-    peer_as: int
+    peer_as: int | str
     in_pkt: int
     out_pkt: int
     out_queue: int
@@ -54,6 +61,7 @@ class ShowBgpSummaryModel(MuninnModel):
     """
 
     threading_mode: str | None = None
+    default_ebgp_mode: DefaultEbgpModeModel | None = None
     groups: int
     peers: int
     down_peers: int

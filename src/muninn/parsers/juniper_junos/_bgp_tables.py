@@ -61,35 +61,42 @@ def split_totals(lines: list[str]) -> tuple[list[str], GroupTotals, list[str]]:
     raise ValueError("Missing BGP group totals")
 
 
-def rib_counts(values: tuple[str, ...]) -> RibPrefixEntry:
-    """Read active, received, accepted, and damped prefix counts."""
-    return cast(
-        RibPrefixEntry, counters(("active", "received", "accepted", "damped"), values)
-    )
+def rib_counts(
+    values: tuple[str, ...],
+    fields: tuple[str, ...] = ("active", "received", "accepted", "damped"),
+) -> RibPrefixEntry:
+    """Map the counts to the columns printed in the heading."""
+    return cast(RibPrefixEntry, counters(fields, values))
 
 
-def path_tables(lines: list[str]) -> dict[str, TableEntry]:
-    """Associate a table name with its six counters on the following line."""
-    if " ".join(lines[0].split()) != _TABLE_HEADER:
+def path_tables(
+    lines: list[str], *, count: str = COUNT, require_header: bool = True
+) -> dict[str, TableEntry]:
+    """Read six path counters alongside or below each routing table name."""
+    rows = iter(lines)
+    if " ".join(lines[0].split()) == _TABLE_HEADER:
+        next(rows)
+    elif require_header:
         raise ValueError(f"Invalid BGP table heading: {lines[0]}")
+    keys = (
+        "total_paths",
+        "active_paths",
+        "suppressed",
+        "history",
+        "damp_state",
+        "pending",
+    )
+    row = re.compile(r"(\S+)" + rf"\s+({count})" * len(keys))
     tables: dict[str, TableEntry] = {}
-    for i in range(1, len(lines), 2):
-        name = lines[i]
-        if not re.fullmatch(r"\S+", name) or i + 1 >= len(lines):
-            raise ValueError(f"Invalid BGP table: {name}")
-        row = lines[i + 1]
-        if not (match := re.fullmatch(r"\s+".join([rf"({COUNT})"] * 6), row)):
-            raise ValueError(f"Invalid BGP path counts for {name}: {row}")
-        keys = (
-            "total_paths",
-            "active_paths",
-            "suppressed",
-            "history",
-            "damp_state",
-            "pending",
-        )
-        entry = cast(TableEntry, counters(keys, match.groups()))
-        insert_unique(tables, name, entry, name)
+    for line in rows:
+        if re.fullmatch(r"\S+", line):
+            line = f"{line} {next(rows, '')}".rstrip()
+        elif re.match(rf"{COUNT}\s", line):
+            raise ValueError(f"Missing BGP table name: {line}")
+        if not (match := row.fullmatch(line)):
+            raise ValueError(f"Invalid BGP table row: {line}")
+        entry = cast(TableEntry, counters(keys, match.groups()[1:]))
+        insert_unique(tables, match[1], entry, line)
     if not tables:
         raise ValueError("Missing BGP path counts")
     return tables

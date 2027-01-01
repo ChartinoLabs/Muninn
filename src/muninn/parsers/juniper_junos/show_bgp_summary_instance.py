@@ -1,26 +1,12 @@
 """Parser for 'show bgp summary instance' command on Juniper Junos."""
 
-import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers._fields import populated
-from muninn.parsers.juniper_junos._bgp_tables import (
-    RIB,
-    RibPrefixEntry,
-    TableEntry,
-    path_tables,
-    rib_counts,
-)
-from muninn.parsers.juniper_junos._route_output import (
-    COUNT,
-    TableName,
-    counters,
-    insert_unique,
-    output_lines,
-    unwrap,
-)
+from muninn.parsers.juniper_junos._bgp_summary import DefaultEbgpMode, parse_summary
+from muninn.parsers.juniper_junos._bgp_tables import RibPrefixEntry, TableEntry
+from muninn.parsers.juniper_junos._route_output import TableName
 from muninn.registry import register
 from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
@@ -52,49 +38,12 @@ class ShowBgpSummaryInstanceResult(TypedDict):
     """
 
     threading_mode: NotRequired[str]
+    default_ebgp_mode: NotRequired[DefaultEbgpMode]
     groups: NotRequired[int]
     peers: NotRequired[int]
     down_peers: NotRequired[int]
     tables: NotRequired[dict[TableName, TableEntry]]
     neighbors: NotRequired[dict[NeighborAddress, PeerEntry]]
-
-
-# --- Header patterns ---
-_THREADING_RE = re.compile(r"^Threading mode:\s+(.+)$")
-_GROUPS_RE = re.compile(
-    rf"Groups:\s+({COUNT})\s+Peers:\s+({COUNT})\s+Down peers:\s+({COUNT})"
-)
-_PEER_HEADER_RE = re.compile(r"^Peer\s+AS\s+InPkt\b")
-_PEER_COLUMNS = (
-    rf"(?P<as>\S+)\s+({COUNT})\s+({COUNT})\s+({COUNT})\s+({COUNT})\s+"
-    r"(?P<updown>(?:\d+[wd](?:\d+d)?\s+)?\S+)(?:\s+(?P<state>.+))?"
-)
-_PEER_LINE_RE = re.compile(r"(?P<addr>\S+)\s+" + _PEER_COLUMNS)
-
-
-def _parse_peers(lines: list[str]) -> dict[str, PeerEntry]:
-    neighbors: dict[str, PeerEntry] = {}
-    peer = None
-    for line in unwrap(lines, r"[\da-fA-F.:]+", _PEER_COLUMNS):
-        if m := _PEER_LINE_RE.fullmatch(line):
-            peer = cast(
-                PeerEntry,
-                counters(("in_pkt", "out_pkt", "out_queue", "flaps"), m.groups()[2:6]),
-            )
-            if populated(m["state"]):
-                peer["state"] = m["state"]
-            if populated(m["as"]):
-                peer["peer_as"] = m["as"]
-            if populated(m["updown"]):
-                peer["last_up_down"] = m["updown"]
-            insert_unique(neighbors, m["addr"], peer, line)
-        elif peer is not None and (m := RIB.fullmatch(line)):
-            insert_unique(
-                peer.setdefault("ribs", {}), m[1], rib_counts(m.groups()[1:]), line
-            )
-        else:
-            raise ValueError(f"Invalid BGP peer row: {line}")
-    return neighbors
 
 
 @register(
@@ -115,35 +64,5 @@ class ShowBgpSummaryInstanceParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowBgpSummaryInstanceResult:
-        """Parse 'show bgp summary instance' output on Juniper Junos.
-
-        Args:
-            output: Raw CLI output from command.
-
-        Returns:
-            Parsed BGP summary information.
-
-        Raises:
-            ValueError: If required fields (groups/peers header) cannot be parsed.
-        """
-        lines = output_lines(output)
-        threading = _THREADING_RE.fullmatch(lines[0])
-        if threading:
-            lines.pop(0)
-        if not lines or not (m := _GROUPS_RE.fullmatch(lines[0])):
-            raise ValueError(f"Invalid BGP summary header: {lines[:1]}")
-        result = cast(
-            ShowBgpSummaryInstanceResult,
-            counters(("groups", "peers", "down_peers"), m.groups()),
-        )
-        if threading:
-            result["threading_mode"] = threading[1]
-        start = next(
-            (i for i, line in enumerate(lines) if _PEER_HEADER_RE.match(line)),
-            len(lines),
-        )
-        if start > 1:
-            result["tables"] = path_tables(lines[1:start])
-        if start + 1 < len(lines) or result.get("peers") == 0:
-            result["neighbors"] = _parse_peers(lines[start + 1 :])
-        return result
+        """Read the summary and reject any unreadable table or peer row."""
+        return cast(ShowBgpSummaryInstanceResult, parse_summary(output, instance=True))

@@ -8,6 +8,13 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class DefaultEbgpModeWithNulls(TypedDict):
+    """Default eBGP policy actions for each direction."""
+
+    advertise: str | None
+    receive: str | None
+
+
 class TableEntryWithNulls(TypedDict):
     """Path totals for a routing table."""
 
@@ -55,6 +62,7 @@ class ShowBgpSummaryInstanceResultWithNulls(TypedDict):
     """
 
     threading_mode: str | None
+    default_ebgp_mode: DefaultEbgpModeWithNulls | None
     groups: int | None
     peers: int | None
     down_peers: int | None
