@@ -81,15 +81,15 @@ def test_summary_area_matches_full_database(runtime: Muninn) -> None:
             parser.parse("\n".join([summary, title, columns, conflict]))
 
 
-@pytest.mark.parametrize("spi", ["0xD4C3B2A1", "0xA1B2C3D4"])
-def test_duplicate_esp_spi(spi: str) -> None:
+@pytest.mark.parametrize("direction", ["inbound", "outbound"])
+def test_duplicate_esp_spi(direction: str) -> None:
     """Report the repeated SPI in either direction."""
-    raw = (_FIXTURES / "ios/show_crypto_session_detail/001_basic/input.txt").read_text()
-    row = next(
-        line for line in raw.splitlines() if line.strip().startswith(f"spi: {spi}")
-    )
-    with pytest.raises(ParseError, match=spi):
-        ShowCryptoSessionDetailParser.parse(raw.replace(row, f"{row}\n{row}"))
+    raw = (_FIXTURES / "ios/show_crypto_session_detail/010_iosv/input.txt").read_text()
+    row = "      spi: 0x658F7C11(1703902225)"
+    with pytest.raises(ParseError, match=f"Duplicate {direction} ESP SPI 0x658F7C11"):
+        ShowCryptoSessionDetailParser.parse(
+            f"{raw}\n    {direction} esp sas:\n{row}\n{row}"
+        )
 
 
 def test_repeated_switch_number() -> None:
@@ -132,16 +132,18 @@ def test_opaque_link_repeated_area() -> None:
 
 def test_multiple_esp_sas_per_direction() -> None:
     """An SPI in the other direction can also occur in a continued ESP table."""
-    fixture = _FIXTURES / "ios/show_crypto_session_detail/001_basic/input.txt"
-    raw = fixture.read_text()
-    outbound = raw.index("    outbound esp sas:")
-    end = raw.index("    inbound ah sas:")
-    extra = raw[outbound:end].replace("outbound esp sas:", "inbound esp sas:")
-    result = ShowCryptoSessionDetailParser.parse(
-        raw[:outbound] + extra + raw[outbound:]
-    )
-    flow = next(iter(result["sessions"]["10.1.1.1"]["ipsec_flow"].values()))
-    assert list(flow["inbound_esp_sas"]) == ["0xD4C3B2A1", "0xA1B2C3D4"]
+    raw = (_FIXTURES / "ios/show_crypto_session_detail/010_iosv/input.txt").read_text()
+    raw += """
+    inbound esp sas:
+      spi: 0x658F7C11(1703902225)
+    inbound esp sas:
+      spi: 0x397C36EE(964441838)
+    outbound esp sas:
+      spi: 0x397C36EE(964441838)
+"""
+    result = ShowCryptoSessionDetailParser.parse(raw)
+    flow = next(iter(result["sessions"]["10.21.0.2"]["ipsec_flow"].values()))
+    assert list(flow["inbound_esp_sas"]) == ["0x658F7C11", "0x397C36EE"]
     assert (
-        flow["inbound_esp_sas"]["0xA1B2C3D4"] == flow["outbound_esp_sas"]["0xA1B2C3D4"]
+        flow["inbound_esp_sas"]["0x397C36EE"] == flow["outbound_esp_sas"]["0x397C36EE"]
     )

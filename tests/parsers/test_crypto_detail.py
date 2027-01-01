@@ -77,14 +77,14 @@ def test_ipsec_protected_vrf_per_selector(runtime: Muninn) -> None:
 
 def test_crypto_session_legacy_values(runtime: Muninn) -> None:
     """Preserve counters with a prefix and literal fields on older peer headers."""
-    raw = (_FIXTURES / "ios/show_crypto_session_detail/001_basic/input.txt").read_text()
-    raw = raw.replace("#pkts encaps:", "Inbound: #pkts encaps:")
-    raw = raw.replace("Desc: VPN to Branch1", "Desc: (none)")
-    raw = raw.replace("Capabilities:D", "Capabilities:(none)")
+    raw = (_FIXTURES / "ios/show_crypto_session_detail/010_iosv/input.txt").read_text()
+    raw = raw.replace(" fvrf: (none) ivrf: (none)", "", 1)
+    raw = raw.replace("Inbound:", "Inbound: #pkts encaps: 19\n        Inbound:", 1)
     result = runtime.parse("ios", "show crypto session detail", raw)
-    peer = result["sessions"]["10.1.1.1"]
+    peer = result["sessions"]["10.21.0.3"]
     assert peer["desc"] == "(none)"
     assert (
-        peer["ike_sa"]["10.0.0.1"]["500"]["10.1.1.1"]["500"]["capabilities"] == "(none)"
+        peer["ike_sa"]["10.21.0.1"]["500"]["10.21.0.3"]["500"]["capabilities"]
+        == "(none)"
     )
-    assert next(iter(peer["ipsec_flow"].values()))["pkts_encaps"] == 14527
+    assert next(iter(peer["ipsec_flow"].values()))["pkts_encaps"] == 19

@@ -19,7 +19,6 @@ def _capture(case: str) -> str:
         "show_l2vpn_service_all/003_incomplete",
         "show_l2vpn_vfi/003_labels",
         "show_vfi_name_vpls/001_neighbors",
-        "show_mpls_l2transport_vc_detail/001_vfi",
         "show_mpls_l2transport_summary/001_states",
         "show_mpls_forwarding-table_detail/001_repeated_header",
         "show_ethernet_service_instance_summary/001_system",
@@ -32,6 +31,14 @@ def test_unreadable_row(runtime: Muninn, case: str) -> None:
     command = case.split("/")[0].replace("_", " ")
     with pytest.raises(ParseError, match="unreadable row"):
         runtime.parse("iosxe", command, _capture(case) + "\nunreadable row")
+
+
+def test_unreadable_vc_statistics(runtime: Muninn) -> None:
+    """A malformed final counter row must not leave partial statistics."""
+    raw = _capture("show_mpls_l2transport_vc_detail/001_vfi")
+    broken = raw.replace("packet drops:  receive 0", "packet drops:  receive bad")
+    with pytest.raises(ParseError, match="packet drops:  receive bad"):
+        runtime.parse("iosxe", "show mpls l2transport vc detail", broken)
 
 
 def test_down_vc_without_signaling(runtime: Muninn) -> None:

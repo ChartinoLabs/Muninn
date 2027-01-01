@@ -66,8 +66,8 @@ def test_unreadable_advertisement(runtime: Muninn) -> None:
     """A malformed row with status codes must not leave a partial table."""
     capture = (
         Path(__file__).parent
-        / "ios/show_ip_bgp_neighbors_advertised-routes/001_basic/input.txt"
+        / "ios/show_ip_bgp_neighbors_advertised-routes/010_iosv/input.txt"
     )
-    output = capture.read_text().replace("10.1.0.0/24", "bad-network")
+    output = capture.read_text().replace("10.142.0.0/24", "bad-network")
     with pytest.raises(ParseError, match="Invalid advertised route.*bad-network"):
         runtime.parse("ios", "show ip bgp neighbors advertised-routes", output)
