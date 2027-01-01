@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nxos._cli import placeholder
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
@@ -60,11 +62,15 @@ _VRF_PATTERN = re.compile(
     r'^IPv6 Interface Status for VRF "(?P<vrf_name>[^"]+)"\((?P<vrf_id>\d+)\)$'
 )
 _INTERFACE_LINE_PATTERN = re.compile(
-    r"^(?P<interface>\S+)\s+"
+    r"^(?P<interface>[^\s\d]*\d\S*)\s+"
     r"(?P<address>\S+)\s+"
-    r"(?P<protocol>up|down)/(?P<link>up|down)/(?P<admin>up|down)$"
+    r"(?P<protocol>[^/\s]+)/(?P<link>[^/\s]+)/(?P<admin>[^/\s]+)\s*$"
 )
-_ADDRESS_CONTINUATION_PATTERN = re.compile(r"^\s+(?P<address>\S+)$")
+_INTERFACE_START = re.compile(rf"^{INTERFACE_NAME}(?:\s+[a-fA-F0-9]*:|$)")
+_WRAPPED_INTERFACE = re.compile(
+    rf"^({INTERFACE_NAME})[ \t]*\r?\n[ \t]+(?=[a-fA-F0-9]*:\S+\s+\S+/\S+/)", re.M
+)
+_ADDRESS_CONTINUATION_PATTERN = re.compile(r"^\s+(?P<address>[0-9a-fA-F]*:\S+)\s*$")
 _ADDRESS_WITH_FLAGS_PATTERN = re.compile(
     r"^(?P<address>[^\[]+?)(?:\[(?P<flags>[A-Z]+)\])?$"
 )
@@ -95,6 +101,8 @@ def _parse_address(address: str) -> IPv6AddressEntry:
 
 def _record_address(entry: IPv6InterfaceBriefEntry, address: str) -> None:
     """Store a global or link-local address on an interface entry."""
+    if placeholder(address):
+        return
     parsed_address = _parse_address(address)
     addr = parsed_address["address"]
     if addr.lower().startswith("fe80:"):
@@ -154,7 +162,7 @@ class ShowIPv6InterfaceBriefParser(
         current_vrf: str | None = None
         last_interface: str | None = None
 
-        for line in output.splitlines():
+        for line in _WRAPPED_INTERFACE.sub(r"\1 ", output).splitlines():
             stripped = line.strip()
             vrf_match = _VRF_PATTERN.match(stripped)
             if vrf_match:
@@ -185,6 +193,9 @@ class ShowIPv6InterfaceBriefParser(
                 last_interface = name
                 continue
 
+            # An incomplete row must not transfer its address to the prior port.
+            if _INTERFACE_START.match(stripped):
+                last_interface = None
             cont_match = _ADDRESS_CONTINUATION_PATTERN.match(line)
             if cont_match and current_vrf is not None and last_interface is not None:
                 _record_address(

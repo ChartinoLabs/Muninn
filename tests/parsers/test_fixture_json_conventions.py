@@ -783,6 +783,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "nxos/show_bgp_ipv6_unicast_labels_vrf_all/001_wrapped/expected.json",
         "nxos/show_bgp_vrf_VRF1_all_neighbors_10.4.6.6_advertised-routes/001_as_sets/expected.json",
         "nxos/show_bgp_vrf_all_all/003_multicast/expected.json",
+        "nxos/show_bgp_vrf_all_all/004_imported_evpn/expected.json",
         "nxos/show_bgp_vrf_all_all_neighbors_10.106.101.1_routes/001_vpnv6/expected.json",
         "nxos/show_bgp_vrf_all_ipv4_unicast_neighbors_10.1.1.1_routes/001_missing_vrf/expected.json",
         "nxos/show_bgp_vrf_all_ipv4_unicast_neighbors_10.2.56.11_routes/001_multipath/expected.json",

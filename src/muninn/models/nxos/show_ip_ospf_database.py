@@ -90,6 +90,7 @@ class ShowIpOspfDatabaseModel(MuninnModel):
 
     router_id: str
     process_id: str
+    vrf: str | None = None
     areas: (
         dict[
             Annotated[

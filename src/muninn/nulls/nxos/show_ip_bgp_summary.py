@@ -37,6 +37,18 @@ class DampeningInfoWithNulls(TypedDict):
 class NeighborEntryWithNulls(TypedDict):
     """Schema for a single BGP neighbor."""
 
+    neighbor_type: Annotated[
+        str | None, SchemaDoc(text="T column in the EVPN route type table.")
+    ]
+    route_types: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="EVPN route type as printed, such as Type-12.")
+            ],
+            int,
+        ]
+        | None
+    )
     version: int | None
     remote_as: str | None
     msg_rcvd: int | None
@@ -77,6 +89,7 @@ class VrfEntryWithNulls(TypedDict):
         Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         AddressFamilyEntryWithNulls,
     ]
+    address_families_without_summary: list[str] | None
 
 
 class ShowIpBgpSummaryResultWithNulls(TypedDict):

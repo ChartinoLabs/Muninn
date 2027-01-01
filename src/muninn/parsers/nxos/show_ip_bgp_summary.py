@@ -5,12 +5,14 @@ format, so a single parser handles both.
 """
 
 import re
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.nxos._bgp import VRF_FAMILY
 from muninn.parsers.nxos._cli import counts, insert, placeholder
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc, VrfName
 from muninn.tags import ParserTag
@@ -45,9 +47,14 @@ class DampeningInfo(TypedDict):
     dampened_paths: int
 
 
+RouteType = Annotated[str, SchemaDoc("EVPN route type as printed, such as Type-12.")]
+
+
 class NeighborEntry(TypedDict, total=False):
     """Schema for a single BGP neighbor."""
 
+    neighbor_type: Annotated[str, SchemaDoc("T column in the EVPN route type table.")]
+    route_types: dict[RouteType, int]
     version: int
     remote_as: str
     msg_rcvd: int
@@ -79,6 +86,7 @@ class VrfEntry(TypedDict):
     """Schema for a single VRF."""
 
     address_families: dict[AddressFamily, AddressFamilyEntry]
+    address_families_without_summary: NotRequired[list[str]]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
@@ -119,8 +127,10 @@ _RECEIVED_PATHS_RE = re.compile(
     r"^(\d+) received paths for inbound soft reconfiguration\s*$"
 )
 
-# --- Neighbor table ---
-_NEIGHBOR_HEADER_RE = re.compile(r"^Neighbor\s+V\s+AS\s+MsgRcvd")
+# --- Neighbor tables ---
+_NEIGHBOR_HEADER_RE = re.compile(r"^\s*Neighbor\s+V\s+AS\s+MsgRcvd")
+_TYPE_HEADER_RE = re.compile(r"^\s*Neighbor\s+T\s+AS\b")
+_PEER_RE = re.compile(rf"^(?:{IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:.]+)(?:\s|$)")
 
 
 def _is_noise_line(stripped: str) -> bool:
@@ -261,15 +271,15 @@ def _complete_neighbor(
     tokens: list[str],
 ) -> None:
     """Build a NeighborEntry from collected tokens and add to neighbors dict."""
-    if len(tokens) < 8:
-        return
     row = " ".join([address, *tokens])
+    if len(tokens) < 7:
+        raise ValueError(f"Incomplete BGP neighbor row: {row}")
     entry = cast(
         NeighborEntry, counts(("version", *_COUNTERS), [tokens[0], *tokens[2:7]], row)
     )
     if not placeholder(tokens[1]):
         entry["remote_as"] = tokens[1]
-    if not placeholder(tokens[7]):
+    if len(tokens) > 7 and not placeholder(tokens[7]):
         entry["up_down"] = tokens[7]
     state = " ".join(tokens[8:])
     if not placeholder(state):
@@ -277,17 +287,70 @@ def _complete_neighbor(
     insert(neighbors, address, entry, row)
 
 
-def _extract_neighbor_lines(lines: list[str]) -> list[str]:
-    """Extract only the neighbor table lines (after the header)."""
-    result: list[str] = []
-    in_section = False
+def _route_type_rows(lines: list[str]) -> Iterator[str]:
+    """An overlong peer or AS can put the remaining columns on the next line."""
+    pending = ""
     for line in lines:
-        if _NEIGHBOR_HEADER_RE.match(line):
-            in_section = True
+        if pending and re.match(r"^\s+(?:\S+\s+[\d.]+|\d+)\s+", line):
+            line = f"{pending} {line.lstrip()}"
+            pending = ""
+        elif not (_PEER_RE.match(line.lstrip()) or _is_neighbor_row(line)):
             continue
-        if in_section:
-            result.append(line)
-    return result
+        elif pending:
+            raise ValueError(f"Incomplete EVPN neighbor: {pending}")
+        if len(line.split()) in (1, 3):
+            pending = line.rstrip()
+        else:
+            yield line
+    if pending:
+        raise ValueError(f"Incomplete EVPN neighbor: {pending}")
+
+
+def _route_type_cells(line: str, positions: tuple[int, ...]) -> list[str]:
+    """Recover blanks in the T, AS, and left-aligned count columns."""
+    cells = list(re.finditer(r"\S+", line.expandtabs()))
+    if len(cells) == 1 + len(positions):
+        return [cell[0] for cell in cells]
+    values: dict[int, str] = {}
+    for cell in cells[1:]:
+        # The AS is right-aligned between T and the first route type.
+        pos = positions[1] if cell.end() == positions[1] + 1 else cell.start()
+        if pos not in positions or pos in values:
+            raise ValueError(f"Invalid EVPN route counts: {line}")
+        values[pos] = cell[0]
+    return [cells[0][0], *(values.get(p, "") for p in positions)]
+
+
+def _add_route_types(
+    neighbors: dict[str, NeighborEntry], header: str, lines: list[str]
+) -> None:
+    """Join EVPN counters to the session row for the same neighbor."""
+    columns = tuple(header.split()[3:])
+    if (
+        not columns
+        or len(set(columns)) != len(columns)
+        or not all(re.fullmatch(r"Type-\d+", column) for column in columns)
+    ):
+        raise ValueError(f"Invalid EVPN route types: {header}")
+    labels = list(re.finditer(r"\S+", header.expandtabs()))
+    positions = (
+        labels[1].start(),
+        labels[2].end() - 1,
+        *(m.start() for m in labels[3:]),
+    )
+    for line in _route_type_rows(lines):
+        address, kind, remote_as, *values = _route_type_cells(line, positions)
+        peer = neighbors.get(address)
+        if peer is None or "route_types" in peer:
+            raise ValueError(f"Unmatched or duplicate EVPN neighbor: {line}")
+        if (
+            not placeholder(remote_as)
+            and peer.setdefault("remote_as", remote_as) != remote_as
+        ):
+            raise ValueError(f"Conflicting EVPN neighbor AS: {line}")
+        if not placeholder(kind):
+            peer["neighbor_type"] = kind
+        peer["route_types"] = counts(columns, values, line)
 
 
 def _flush_neighbor(
@@ -296,11 +359,32 @@ def _flush_neighbor(
     tokens: list[str],
 ) -> None:
     """Flush a pending neighbor entry if complete."""
-    if addr and tokens:
+    if addr:
         _complete_neighbor(neighbors, addr, tokens)
 
 
-def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def _is_neighbor_row(line: str) -> bool:
+    """Look for a peer address or the T/V, AS, and counter columns."""
+    if _PEER_RE.match(line.lstrip()):
+        cells = line.split()
+        return (
+            len(cells) == 1
+            or len(cells[1]) == 1
+            or placeholder(cells[1])
+            or len(cells) >= 8
+        )
+    return bool(re.match(r"\S+\s+\S\s+[\d.]+(?:\s+\d+){3}", line))
+
+
+def _is_continuation(line: str) -> bool:
+    """Wrapped rows resume with the version or a message counter."""
+    cells = line.split()
+    return bool(
+        line[:1].isspace() and cells and (cells[0].isdecimal() or placeholder(cells[0]))
+    )
+
+
+def _parse_neighbors(header: str, lines: list[str]) -> dict[str, NeighborEntry]:
     """Parse the neighbor table from lines after the header.
 
     Handles NX-OS wrapping patterns:
@@ -313,24 +397,17 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
     current_addr: str | None = None
     current_tokens: list[str] = []
 
-    header = next(line for line in lines if _NEIGHBOR_HEADER_RE.match(line))
     columns = list(re.finditer(r"\S+", header.expandtabs()))
     edges = [cell.end() for cell in columns[:-1]] + [columns[-1].start()]
-    for line in _extract_neighbor_lines(lines):
-        stripped = line.strip()
-        if not stripped:
+    for index, line in enumerate(lines):
+        if _TYPE_HEADER_RE.match(line):
             _flush_neighbor(neighbors, current_addr, current_tokens)
-            current_addr = None
-            current_tokens = []
-            continue
-
-        if line[0] not in (" ", "\t"):
-            # New non-indented line - flush previous, start new neighbor
+            _add_route_types(neighbors, line, lines[index + 1 :])
+            return neighbors
+        if _is_neighbor_row(line):
             _flush_neighbor(neighbors, current_addr, current_tokens)
-            tokens = _row_tokens(line, edges)
-            current_addr = tokens[0]
-            current_tokens = tokens[1:]
-        else:
+            current_addr, *current_tokens = _row_tokens(line, edges)
+        elif current_addr and len(current_tokens) < 8 and _is_continuation(line):
             current_tokens.extend(_row_tokens(line, edges, len(current_tokens) + 1))
 
     _flush_neighbor(neighbors, current_addr, current_tokens)
@@ -345,8 +422,10 @@ def _parse_section_header(lines: list[str]) -> AddressFamilyEntry | None:
             router = match
         elif match := _TABLE_VERSION_RE.match(line):
             table = match
-    if not router or not table:
+    if not router:
         return None
+    if not table:
+        return {"router_id": router[1], "local_as": router[2]}
     fields = counts(
         ("table_version", "config_peers", "capable_peers"),
         list(table.groups()),
@@ -363,8 +442,10 @@ def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
 
     if memory := _parse_memory(lines):
         entry["memory"] = memory
-    if any(_NEIGHBOR_HEADER_RE.match(line) for line in lines):
-        entry["neighbors"] = _parse_neighbors(lines)
+    for index, line in enumerate(lines):
+        if _NEIGHBOR_HEADER_RE.match(line):
+            entry["neighbors"] = _parse_neighbors(line, lines[index + 1 :])
+            break
 
     if (dampening := _parse_dampening(lines)) is not None:
         entry["dampening"] = dampening
@@ -398,14 +479,15 @@ class ShowIpBgpSummaryParser(
         vrfs: dict[str, VrfEntry] = {}
 
         for vrf_name, af_name, section_lines in sections:
+            vrf = vrfs.setdefault(vrf_name, {"address_families": {}})
             parsed = _parse_section(section_lines)
             if parsed is None:
+                # A bare heading has neither of the required router ID and AS fields.
+                vrf.setdefault("address_families_without_summary", []).append(af_name)
                 continue
 
-            if vrf_name not in vrfs:
-                vrfs[vrf_name] = {"address_families": {}}
             insert(
-                vrfs[vrf_name]["address_families"],
+                vrf["address_families"],
                 af_name,
                 parsed,
                 f"{vrf_name} {af_name}",

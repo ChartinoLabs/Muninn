@@ -88,6 +88,7 @@ class ShowIpOspfDatabaseResultWithNulls(TypedDict):
 
     router_id: str
     process_id: str
+    vrf: str | None
     areas: (
         dict[
             Annotated[

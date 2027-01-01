@@ -1,124 +1,393 @@
 {
     "vrfs": {
-        "PROD": {
+        "BLUE": {
             "address_families": {
                 "IPv4 Unicast": {
-                    "router_id": "192.168.1.1",
+                    "table_version": 4,
+                    "router_id": "10.121.1.1",
                     "routes": {
-                        "172.16.0.0/16": {
+                        "10.121.1.0/24": {
                             "paths": [
                                 {
-                                    "as_path": "65001",
-                                    "locprf": 100,
-                                    "metric": 0,
-                                    "next_hop": "10.0.0.2",
-                                    "origin": "i",
-                                    "path_type": "i",
-                                    "status_codes": "*>",
-                                    "weight": 0
-                                }
-                            ]
-                        },
-                        "192.168.1.0/24": {
-                            "paths": [
-                                {
-                                    "locprf": 100,
-                                    "metric": 0,
                                     "next_hop": "0.0.0.0",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
                                     "origin": "?",
-                                    "path_type": "r",
                                     "status_codes": "*>",
-                                    "weight": 32768
+                                    "path_type": "r"
                                 }
                             ]
                         }
-                    },
-                    "table_version": 55
+                    }
+                },
+                "IPv6 Unicast": {
+                    "table_version": 4,
+                    "router_id": "10.121.1.1",
+                    "routes": {
+                        "2001:db8:21:1::/64": {
+                            "paths": [
+                                {
+                                    "next_hop": "0::",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "RED": {
+            "address_families": {
+                "IPv4 Unicast": {
+                    "table_version": 10,
+                    "router_id": "10.111.1.1",
+                    "routes": {
+                        "10.100.0.0/24": {
+                            "paths": [
+                                {
+                                    "next_hop": "0.0.0.0",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        },
+                        "10.111.1.0/24": {
+                            "paths": [
+                                {
+                                    "next_hop": "0.0.0.0",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        },
+                        "10.112.1.0/24": {
+                            "paths": [
+                                {
+                                    "next_hop": "0.0.0.0",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        },
+                        "10.113.1.0/24": {
+                            "paths": [
+                                {
+                                    "next_hop": "0.0.0.0",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "IPv6 Unicast": {
+                    "table_version": 10,
+                    "router_id": "10.111.1.1",
+                    "routes": {
+                        "2001:db8:11:1::/64": {
+                            "paths": [
+                                {
+                                    "next_hop": "0::",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        },
+                        "2001:db8:12:1::/64": {
+                            "paths": [
+                                {
+                                    "next_hop": "0::",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        },
+                        "2001:db8:13:1::/64": {
+                            "paths": [
+                                {
+                                    "next_hop": "0::",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        },
+                        "2001:db8:100::/64": {
+                            "paths": [
+                                {
+                                    "next_hop": "0::",
+                                    "metric": 0,
+                                    "locprf": 100,
+                                    "weight": 32768,
+                                    "origin": "?",
+                                    "status_codes": "*>",
+                                    "path_type": "r"
+                                }
+                            ]
+                        }
+                    }
                 }
             }
         },
         "default": {
             "address_families": {
-                "IPv4 Unicast": {
-                    "router_id": "10.10.0.1",
-                    "routes": {
-                        "10.10.0.1/32": {
-                            "paths": [
-                                {
-                                    "locprf": 100,
-                                    "next_hop": "0.0.0.0",
-                                    "origin": "i",
-                                    "path_type": "l",
-                                    "status_codes": "*>",
-                                    "weight": 32768
-                                }
-                            ]
-                        },
-                        "10.10.0.2/32": {
-                            "paths": [
-                                {
-                                    "as_path": "64102 64002",
-                                    "next_hop": "10.10.2.1",
-                                    "origin": "i",
-                                    "path_type": "e",
-                                    "status_codes": "*>",
-                                    "weight": 0
-                                }
-                            ]
-                        },
-                        "10.16.1.0/24": {
-                            "paths": [
-                                {
-                                    "locprf": 100,
-                                    "metric": 4444,
-                                    "next_hop": "0.0.0.0",
-                                    "origin": "?",
-                                    "path_type": "r",
-                                    "status_codes": "*>",
-                                    "weight": 32768
-                                }
-                            ]
-                        }
-                    },
-                    "table_version": 100
-                },
                 "VPNv4 Unicast": {
+                    "table_version": 14,
+                    "router_id": "10.255.1.1",
                     "route_distinguishers": {
-                        "65000:100": {
-                            "rd_vrf": "PROD",
+                        "10.255.1.1:4": {
                             "routes": {
-                                "172.16.0.0/16": {
+                                "10.100.0.0/24": {
                                     "paths": [
                                         {
-                                            "as_path": "65001",
-                                            "locprf": 100,
+                                            "next_hop": "0.0.0.0",
                                             "metric": 0,
-                                            "next_hop": "10.0.0.2",
-                                            "origin": "i",
-                                            "path_type": "i",
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
                                             "status_codes": "*>",
-                                            "weight": 0
+                                            "path_type": "r"
                                         }
                                     ]
                                 },
-                                "192.168.1.0/24": {
+                                "10.111.1.0/24": {
                                     "paths": [
                                         {
-                                            "locprf": 100,
-                                            "metric": 0,
                                             "next_hop": "0.0.0.0",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
                                             "origin": "?",
-                                            "path_type": "r",
                                             "status_codes": "*>",
-                                            "weight": 32768
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                },
+                                "10.112.1.0/24": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0.0.0.0",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                },
+                                "10.113.1.0/24": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0.0.0.0",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                }
+                            },
+                            "rd_vrf": "RED"
+                        },
+                        "10.255.1.1:5": {
+                            "routes": {
+                                "10.121.1.0/24": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0.0.0.0",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                }
+                            },
+                            "rd_vrf": "BLUE"
+                        }
+                    }
+                },
+                "VPNv6 Unicast": {
+                    "table_version": 14,
+                    "router_id": "10.255.1.1",
+                    "route_distinguishers": {
+                        "10.255.1.1:4": {
+                            "routes": {
+                                "2001:db8:11:1::/64": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0::",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                },
+                                "2001:db8:12:1::/64": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0::",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                },
+                                "2001:db8:13:1::/64": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0::",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                },
+                                "2001:db8:100::/64": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0::",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                }
+                            },
+                            "rd_vrf": "RED"
+                        },
+                        "10.255.1.1:5": {
+                            "routes": {
+                                "2001:db8:21:1::/64": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "0::",
+                                            "metric": 0,
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "?",
+                                            "status_codes": "*>",
+                                            "path_type": "r"
+                                        }
+                                    ]
+                                }
+                            },
+                            "rd_vrf": "BLUE"
+                        }
+                    }
+                },
+                "L2VPN EVPN": {
+                    "table_version": 7,
+                    "router_id": "10.255.1.1",
+                    "route_distinguishers": {
+                        "10.255.1.1:32867": {
+                            "routes": {
+                                "[2]:[0]:[0]:[48]:[520b.a710.1b08]:[0]:[0.0.0.0]/216": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "10.255.1.1",
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "i",
+                                            "status_codes": "*>",
+                                            "path_type": "l"
+                                        }
+                                    ]
+                                },
+                                "[3]:[0]:[32]:[10.255.1.1]/88": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "10.255.1.1",
+                                            "locprf": 100,
+                                            "weight": 32768,
+                                            "origin": "i",
+                                            "status_codes": "*>",
+                                            "path_type": "l"
+                                        }
+                                    ]
+                                },
+                                "[3]:[0]:[32]:[10.255.1.2]/88": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "10.255.1.2",
+                                            "locprf": 100,
+                                            "weight": 0,
+                                            "origin": "i",
+                                            "status_codes": "*>",
+                                            "path_type": "i"
+                                        }
+                                    ]
+                                }
+                            },
+                            "l2vni": 10100
+                        },
+                        "10.255.1.2:32867": {
+                            "routes": {
+                                "[3]:[0]:[32]:[10.255.1.2]/88": {
+                                    "paths": [
+                                        {
+                                            "next_hop": "10.255.1.2",
+                                            "locprf": 100,
+                                            "weight": 0,
+                                            "origin": "i",
+                                            "status_codes": "*>",
+                                            "path_type": "i"
                                         }
                                     ]
                                 }
                             }
                         }
-                    },
-                    "router_id": "10.10.0.1",
-                    "table_version": 200
+                    }
                 }
             }
         }

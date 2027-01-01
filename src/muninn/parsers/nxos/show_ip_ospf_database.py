@@ -1,10 +1,11 @@
 """Parser for 'show ip ospf database' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nxos._cli import insert, placeholder
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import AdvertisingRouter, AreaId, LinkStateId
@@ -21,8 +22,8 @@ _LSA_TYPE_MAP: dict[str, str] = {
     "Router Link States": "router",
     "Network Link States": "network",
     "Summary Network Link States": "summary",
+    "Summary ASBR Link States": "asbr_summary",
     "Summary ASB Link States": "asbr_summary",
-    "Type-5 AS External Link States": "external",
     "Opaque Area Link States": "opaque_area",
     "Opaque Link States": "opaque_link",
 }
@@ -38,15 +39,18 @@ class LsaEntry(TypedDict):
     tag: NotRequired[int]
 
 
+_LsaTable = dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
+
+
 class AreaEntry(TypedDict, total=False):
     """Schema for LSA entries within an area, keyed by LSA type."""
 
-    router: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
-    network: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
-    summary: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
-    asbr_summary: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
-    opaque_area: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
-    opaque_link: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
+    router: _LsaTable
+    network: _LsaTable
+    summary: _LsaTable
+    asbr_summary: _LsaTable
+    opaque_area: _LsaTable
+    opaque_link: _LsaTable
 
 
 class ShowIpOspfDatabaseResult(TypedDict):
@@ -54,37 +58,22 @@ class ShowIpOspfDatabaseResult(TypedDict):
 
     router_id: str
     process_id: str
+    vrf: NotRequired[str]
     areas: NotRequired[dict[AreaId, AreaEntry]]
-    external: NotRequired[dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]]
+    external: NotRequired[_LsaTable]
 
 
-# --- Header: OSPF Router with ID (x.x.x.x) (Process ID xxx) ---
-_HEADER_RE = re.compile(r"^\s*OSPF Router with ID \((\S+)\)\s+\(Process ID (\S+)\)\s*$")
-
-# --- Section header: LSA type (Area X) or Type-5 AS External ---
-_AREA_SECTION_RE = re.compile(r"^\s*(\S.+?)\s+\(Area (\S+)\)\s*$")
-_EXTERNAL_SECTION_RE = re.compile(r"^\s*(Type-5 AS External Link States)\s*$")
-
-# --- Column header line (skip) ---
-_COLUMN_HEADER_RE = re.compile(r"^\s*Link ID\s+ADV Router\s+Age\s+Seq#\s+Checksum")
-
-# --- LSA entry: with link count ---
-_LSA_WITH_COUNT_RE = re.compile(
-    rf"^({IPV4_ADDRESS})\s+"
-    rf"({IPV4_ADDRESS})\s+"
-    r"(\d+)\s+"
-    r"(0x[0-9a-fA-F]+)\s+"
-    r"(0x[0-9a-fA-F]+)\s+"
-    r"(\d+)\s*$"
+_HEADER_RE = re.compile(
+    r"^\s*OSPF Router with ID \((\S+)\)\s+\(Process ID (\S+)(?: VRF (\S+))?\)\s*$"
 )
 
-# --- LSA entry: without link count (network, summary, external without tag) ---
-_LSA_NO_COUNT_RE = re.compile(
-    rf"^({IPV4_ADDRESS})\s+"
-    rf"({IPV4_ADDRESS})\s+"
-    r"(\d+)\s+"
-    r"(0x[0-9a-fA-F]+)\s+"
-    r"(0x[0-9a-fA-F]+)\s*$"
+# --- Section header: LSA type (Area X) or Type-5 AS External ---
+_AREA_SECTION_RE = re.compile(r"(.+? Link States)\s+\(Area (\S+)\)")
+_EXTERNAL_SECTION = "Type-5 AS External Link States"
+
+_LSA_RE = re.compile(
+    rf"({IPV4_ADDRESS})\s+({IPV4_ADDRESS})\s+(\d+)\s+"
+    r"(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)(?:\s+(\S+))?"
 )
 
 
@@ -101,142 +90,71 @@ def _parse_lsa_line(line: str, is_external: bool) -> tuple[str, str, LsaEntry] |
 
     Returns (link_id, adv_router, entry) or None if the line doesn't match.
     """
-    m = _LSA_WITH_COUNT_RE.match(line)
-    if m:
-        entry: LsaEntry = {
-            "age": int(m.group(3)),
-            "seq": m.group(4),
-            "checksum": m.group(5),
-        }
-        count_or_tag = int(m.group(6))
-        if is_external:
-            entry["tag"] = count_or_tag
-        else:
-            entry["link_count"] = count_or_tag
-        return m.group(1), m.group(2), entry
-
-    m = _LSA_NO_COUNT_RE.match(line)
-    if m:
-        entry: LsaEntry = {
-            "age": int(m.group(3)),
-            "seq": m.group(4),
-            "checksum": m.group(5),
-        }
-        return m.group(1), m.group(2), entry
-
-    return None
-
-
-def _insert_lsa(
-    target: dict[str, dict[str, LsaEntry]],
-    link_id: str,
-    adv_router: str,
-    entry: LsaEntry,
-) -> None:
-    """Insert an LSA entry into the nested dict structure."""
-    if link_id not in target:
-        target[link_id] = {}
-    target[link_id][adv_router] = entry
-
-
-def _check_area_section(
-    line: str,
-    areas: dict[str, AreaEntry],
-) -> tuple[str, str | None] | None:
-    """Check if line is an area section header.
-
-    Returns (area, lsa_type) or None.
-    """
-    m = _AREA_SECTION_RE.match(line)
-    if not m:
-        return None
-    area = _normalize_area(m.group(2))
-    lsa_type = _LSA_TYPE_MAP.get(m.group(1))
-    if area not in areas:
-        areas[area] = {}
-    return area, lsa_type
-
-
-def _process_lsa_entry(
-    line: str,
-    *,
-    is_external: bool,
-    current_area: str | None,
-    current_lsa_type: str | None,
-    areas: dict[str, AreaEntry],
-    external: dict[str, dict[str, LsaEntry]],
-) -> None:
-    """Parse and store an LSA entry line."""
-    if current_lsa_type is None:
-        return
-
-    parsed = _parse_lsa_line(line, is_external)
-    if parsed is None:
-        return
-
-    link_id, adv_router, entry = parsed
-
-    if is_external:
-        _insert_lsa(external, link_id, adv_router, entry)
-    elif current_area is not None:
-        area_data = cast(dict[str, Any], areas[current_area])
-        if current_lsa_type not in area_data:
-            area_data[current_lsa_type] = {}
-        type_data: dict[str, dict[str, LsaEntry]] = area_data[current_lsa_type]
-        _insert_lsa(type_data, link_id, adv_router, entry)
-
-
-def _parse_header(output: str) -> tuple[str, str]:
-    """Extract router ID and process ID from the output header."""
-    for line in output.splitlines():
-        m = _HEADER_RE.match(line)
-        if m:
-            return m.group(1), m.group(2)
-    msg = "Could not parse OSPF database header (router ID and process ID)"
-    raise ValueError(msg)
-
-
-def _parse_database(
-    output: str,
-) -> tuple[dict[str, AreaEntry], dict[str, dict[str, LsaEntry]]]:
-    """Parse all LSA sections from the output."""
-    areas: dict[str, AreaEntry] = {}
-    external: dict[str, dict[str, LsaEntry]] = {}
-    current_area: str | None = None
-    current_lsa_type: str | None = None
-    is_external = False
-
-    for line in output.splitlines():
-        if not line.strip() or _COLUMN_HEADER_RE.match(line):
-            continue
-
-        if _HEADER_RE.match(line):
-            continue
-
-        area_result = _check_area_section(line, areas)
-        if area_result is not None:
-            current_area, current_lsa_type = area_result
-            is_external = False
-            continue
-
-        if _EXTERNAL_SECTION_RE.match(line):
-            current_area = None
-            current_lsa_type = "external"
-            is_external = True
-            continue
-
-        _process_lsa_entry(
+    match = _LSA_RE.fullmatch(line)
+    if not match:
+        if re.match(
+            rf"(?:{IPV4_ADDRESS}\s+{IPV4_ADDRESS}\b|\S+\s+\S+\s+\S+\s+0x\w+\s+0x\w+)",
             line,
-            is_external=is_external,
-            current_area=current_area,
-            current_lsa_type=current_lsa_type,
-            areas=areas,
-            external=external,
-        )
+        ):
+            raise ValueError(f"Unreadable OSPF LSA row: {line}")
+        return None
+
+    entry: LsaEntry = {"age": int(match[3]), "seq": match[4], "checksum": match[5]}
+    if match[6] and not placeholder(match[6]):
+        if not match[6].isdecimal():
+            raise ValueError(f"Unreadable OSPF LSA row: {line}")
+        if is_external:
+            entry["tag"] = int(match[6])
+        else:
+            entry["link_count"] = int(match[6])
+    return match[1], match[2], entry
+
+
+def _parse_header(output: str) -> ShowIpOspfDatabaseResult:
+    """Extract router ID, process ID, and optional VRF from the output header."""
+    header = None
+    for line in output.splitlines():
+        if match := _HEADER_RE.match(line):
+            if header and match.groups() != header.groups():
+                raise ValueError(f"Conflicting OSPF database header: {line}")
+            header = match
+    if not header:
+        msg = "Could not parse OSPF database header (router ID and process ID)"
+        raise ValueError(msg)
+    result = ShowIpOspfDatabaseResult(router_id=header[1], process_id=header[2])
+    if header[3]:
+        result["vrf"] = header[3]
+    return result
+
+
+def _parse_database(output: str) -> tuple[dict[str, AreaEntry], _LsaTable | None]:
+    """Keep the link ID and advertising router scoped to their LSA table."""
+    areas: dict[str, AreaEntry] = {}
+    external: _LsaTable | None = None
+    table: _LsaTable | None = None
+
+    for raw in output.splitlines():
+        line = raw.strip()
+        if section := _AREA_SECTION_RE.fullmatch(line):
+            lsa_type = _LSA_TYPE_MAP.get(section[1])
+            if lsa_type is None:
+                table = None
+                continue
+            area = areas.setdefault(_normalize_area(section[2]), {})
+            table = cast(dict[str, _LsaTable], area).setdefault(lsa_type, {})
+        elif line == _EXTERNAL_SECTION:
+            if external is None:
+                external = {}
+            table = external
+        elif table is not None and (parsed := _parse_lsa_line(line, table is external)):
+            link_id, adv_router, entry = parsed
+            insert(table.setdefault(link_id, {}), adv_router, entry, line)
 
     return areas, external
 
 
+@register(OS.CISCO_NXOS, "show ip ospf database asbr-summary")
+@register(OS.CISCO_NXOS, "show ip ospf database external")
 @register(OS.CISCO_NXOS, "show ip ospf database")
 class ShowIpOspfDatabaseParser(
     BaseParser[ShowIpOspfDatabaseResult, "ShowIpOspfDatabaseResultWithNulls"]
@@ -253,17 +171,13 @@ class ShowIpOspfDatabaseParser(
     @classmethod
     def parse(cls, output: str) -> ShowIpOspfDatabaseResult:
         """Parse 'show ip ospf database' output."""
-        router_id, process_id = _parse_header(output)
+        result = _parse_header(output)
         areas, external = _parse_database(output)
 
-        result: ShowIpOspfDatabaseResult = {
-            "router_id": router_id,
-            "process_id": process_id,
-        }
         if areas:
             result["areas"] = areas
 
-        if external:
+        if external is not None:
             result["external"] = external
 
         return result
