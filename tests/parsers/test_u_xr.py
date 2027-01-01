@@ -74,11 +74,10 @@ def test_eigrp_layout_change(runtime: Muninn) -> None:
         ("show_redundancy_summary/001_basic", "0/RSP1/CPU0(B)", "bad"),
         ("show_redundancy_summary/001_basic", "0/RSP1/CPU0(B)", "bad(B)"),
         ("show_redundancy_summary/001_basic", "NSR: Ready", "NSR:"),
-        ("show_redundancy_summary/001_basic", "CPU0(P)", "CPU0(A)"),
     ],
 )
 def test_bad_neighbor_or_pair(runtime: Muninn, case: str, old: str, new: str) -> None:
-    """Fail on unreadable rows, shifted headings, and repeated pair keys."""
+    """Fail on unreadable rows and shifted headings."""
     command = case.split("/")[0].replace("_", " ")
     with pytest.raises(ParseError):
         runtime.parse("iosxr", command, _capture(case).replace(old, new))
@@ -215,9 +214,9 @@ def test_summary_status(runtime: Muninn) -> None:
         "NSR: Ready", "NSR: Unknown"
     )
     pairs = runtime.parse("iosxr", "show redundancy summary", raw)["pairs"]
-    assert "ready_status" not in pairs["node"]
-    assert pairs["proc_group"]["nsr_status"] == "Unknown"
-    assert pairs["proc_group"]["ready_status"] == "Proc Group Ready"
+    assert "ready_status" not in pairs["node"][0]
+    assert pairs["proc_group"][0]["nsr_status"] == "Unknown"
+    assert pairs["proc_group"][0]["ready_status"] == "Proc Group Ready"
 
 
 def test_prompted_missing_neighbor(runtime: Muninn) -> None:

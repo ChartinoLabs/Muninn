@@ -32,11 +32,14 @@ class RedundancyPairEntryModel(MuninnModel):
 class ShowRedundancySummaryModel(MuninnModel):
     """Schema for 'show redundancy summary' parsed output on IOS-XR.
 
-    The output contains one or more redundancy pairs. Pairs are keyed by the
+    The output contains one or more redundancy pairs. Pairs are grouped by the
     type of redundancy they describe, derived from the role characters:
 
-    - ``node`` — active/standby node-level pair (roles A/S).
-    - ``proc_group`` — primary/backup process-group-level pair (roles P/B).
+    - ``node`` — active/standby node-level pairs (roles A/S).
+    - ``proc_group`` — primary/backup process-group-level pairs (roles P/B).
+
+    Each group lists its pairs in printed order, because one active node can
+    have several rows of the same type.
 
     Keying by pair type (rather than by readiness text) keeps the schema
     stable across ready / not-ready device states.
@@ -46,7 +49,7 @@ class ShowRedundancySummaryModel(MuninnModel):
         Annotated[
             str, SchemaDoc(text="Redundancy pair type, either `node` or `proc_group`.")
         ],
-        RedundancyPairEntryModel,
+        list[RedundancyPairEntryModel],
     ]
 
     @classmethod

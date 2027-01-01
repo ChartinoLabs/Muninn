@@ -9,7 +9,6 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
-from ._cli_lines import check_new
 from ._igp_lines import Lines
 
 if TYPE_CHECKING:
@@ -42,17 +41,20 @@ class RedundancyPairEntry(TypedDict):
 class ShowRedundancySummaryResult(TypedDict):
     """Schema for 'show redundancy summary' parsed output on IOS-XR.
 
-    The output contains one or more redundancy pairs. Pairs are keyed by the
+    The output contains one or more redundancy pairs. Pairs are grouped by the
     type of redundancy they describe, derived from the role characters:
 
-    - ``node`` — active/standby node-level pair (roles A/S).
-    - ``proc_group`` — primary/backup process-group-level pair (roles P/B).
+    - ``node`` — active/standby node-level pairs (roles A/S).
+    - ``proc_group`` — primary/backup process-group-level pairs (roles P/B).
+
+    Each group lists its pairs in printed order, because one active node can
+    have several rows of the same type.
 
     Keying by pair type (rather than by readiness text) keeps the schema
     stable across ready / not-ready device states.
     """
 
-    pairs: dict[PairType, RedundancyPairEntry]
+    pairs: dict[PairType, list[RedundancyPairEntry]]
 
 
 # Active and standby segments. The standby half is optional because the
@@ -112,13 +114,13 @@ class ShowRedundancySummaryParser(
             output: Raw CLI output from command.
 
         Returns:
-            Parsed redundancy summary keyed by pair type (``node`` /
+            Parsed redundancy summary with the pairs of each type (``node`` /
             ``proc_group``).
 
         Raises:
             ValueError: If no redundancy pairs are found in the output.
         """
-        pairs: dict[str, RedundancyPairEntry] = {}
+        pairs: dict[str, list[RedundancyPairEntry]] = {}
 
         lines = Lines(output)
         while lines.line:
@@ -132,10 +134,9 @@ class ShowRedundancySummaryParser(
             else:
                 continue
 
-            check_new(pairs, pair_type, line)
             if match["status_block"]:
                 _read_status(match, entry)
-            pairs[pair_type] = entry
+            pairs.setdefault(pair_type, []).append(entry)
 
         if not pairs:
             raise ValueError("No redundancy pairs found in output")
