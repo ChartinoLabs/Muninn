@@ -25,7 +25,6 @@ def _capture(os: str, command: str) -> str:
         ("cisco_ftd", "ping"),
         ("nokia_sros", "oam mac-ping"),
         ("cisco_ftd", "show vpn-sessiondb anyconnect"),
-        ("viptela", "show bfd sessions"),
         ("viptela", "show boot-partition"),
         ("viptela", "show cloudexpress applications"),
         ("viptela", "show control connection-history"),
@@ -80,7 +79,7 @@ def test_down_bfd(runtime: Muninn) -> None:
         .replace("0:01:46:50", "-")
     )
     sessions = runtime.parse("viptela", "show bfd sessions", text)["sessions"]
-    entry = sessions["172.16.241.1"]["mpls"]["mpls"]
+    entry = sessions["172.16.241.1"]["mpls"]["mpls"]["ipsec"]
     assert entry["state"] == "dormant" and "uptime" not in entry
 
 
@@ -182,7 +181,7 @@ def test_sparse_bfd(runtime: Muninn) -> None:
     )
     entry = runtime.parse("viptela", command, raw)["sessions"]["172.16.241.1"]["mpls"][
         "mpls"
-    ]
+    ]["ipsec"]
     assert "tx_interval_msec" not in entry and "uptime" not in entry
     assert entry["transitions"] == 0
 

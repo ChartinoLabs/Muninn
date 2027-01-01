@@ -1,5 +1,7 @@
 """Parser for 'show sdwan tunnel statistics' on IOS-XE."""
 
+import re
+from collections import deque
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
@@ -46,6 +48,10 @@ class TunnelStatistics(TypedDict):
     tx_ipv4_mcast_octets: NotRequired[int]
     rx_ipv4_mcast_pkts: NotRequired[int]
     rx_ipv4_mcast_octets: NotRequired[int]
+    tx_ipv6_mcast_pkts: NotRequired[int]
+    tx_ipv6_mcast_octets: NotRequired[int]
+    rx_ipv6_mcast_pkts: NotRequired[int]
+    rx_ipv6_mcast_octets: NotRequired[int]
     bfd_echo_tx_pkts: NotRequired[int]
     bfd_echo_rx_pkts: NotRequired[int]
     bfd_echo_tx_octets: NotRequired[int]
@@ -87,8 +93,9 @@ class ShowSdwanTunnelStatisticsResult(TypedDict):
     ]
 
 
+_HEADER_START = r"tunnel\s+stats"
 _HEADER = (
-    rf"tunnel stats\s+(\S+)\s+({IPV4_ADDRESS})\s+({IPV4_ADDRESS})\s+"
+    rf"{_HEADER_START}\s+(\S+)\s+({IPV4_ADDRESS})\s+({IPV4_ADDRESS})\s+"
     r"(\d+)\s+(\d+)"
 )
 _FIELDS = {
@@ -109,6 +116,10 @@ _FIELDS = {
     "tx_ipv4_mcast_octets": "number",
     "rx_ipv4_mcast_pkts": "number",
     "rx_ipv4_mcast_octets": "number",
+    "tx-ipv6-mcast-pkts": "number",
+    "tx-ipv6-mcast-octets": "number",
+    "rx-ipv6-mcast-pkts": "number",
+    "rx-ipv6-mcast-octets": "number",
     "bfd-echo-tx-pkts": "number",
     "bfd-echo-rx-pkts": "number",
     "bfd-echo-tx-octets": "number",
@@ -157,7 +168,14 @@ class ShowSdwanTunnelStatisticsParser(
     @classmethod
     def parse(cls, output: str) -> ShowSdwanTunnelStatisticsResult:
         """Parse tunnel statistics records."""
-        rows = read_rows(output, r"sdwan tunnel statistics(?: \S+)?")
+        # Keep malformed headers for read_row, but skip unrelated lines even
+        # between counters so they do not terminate the current record.
+        rows = deque(
+            line
+            for line in read_rows(output)
+            if re.match(rf"{_HEADER_START}(?:\s|$)", line)
+            or line.split(maxsplit=1)[0] in _FIELDS
+        )
         result = ShowSdwanTunnelStatisticsResult(tunnels={})
         while rows:
             header = read_row(rows, _HEADER)

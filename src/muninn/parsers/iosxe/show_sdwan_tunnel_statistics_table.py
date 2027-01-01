@@ -1,27 +1,34 @@
 """Parser for 'show sdwan tunnel statistics table' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc, SourceAddress
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+from ._sdwan import Protocol, insert
+from ._sdwan_tables import cells, missing, number
+from ._security import CELL
+from .show_sdwan_bfd_sessions import RemoteColor, SystemIp
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_tunnel_statistics_table import (
         ShowSdwanTunnelStatisticsTableResultWithNulls,
     )
 
-DestinationAddress = Annotated[str, SchemaDoc("Destination IPv4 address.")]
+LocalColor = Annotated[str, SchemaDoc("Local TLOC color.")]
 
 
 class TunnelStatisticsEntry(TypedDict):
     """Schema for a single tunnel statistics entry."""
 
     protocol: str
+    source_ip: str
+    dest_ip: str
     source_port: int
     dest_port: int
     system_ip: str
@@ -41,23 +48,33 @@ class TunnelStatisticsEntry(TypedDict):
     tx_ipv4_mcast_octets: int
     rx_ipv4_mcast_pkts: int
     rx_ipv4_mcast_octets: int
+    tx_ipv6_mcast_pkts: NotRequired[int]
+    tx_ipv6_mcast_octets: NotRequired[int]
+    rx_ipv6_mcast_pkts: NotRequired[int]
+    rx_ipv6_mcast_octets: NotRequired[int]
 
 
 class ShowSdwanTunnelStatisticsTableResult(TypedDict):
-    """Schema for 'show sdwan tunnel statistics table' parsed output."""
+    """Tunnels by remote system IP, local color, remote color, and protocol."""
 
-    tunnels: dict[SourceAddress, dict[DestinationAddress, TunnelStatisticsEntry]]
+    tunnels: dict[
+        SystemIp,
+        dict[LocalColor, dict[RemoteColor, dict[Protocol, TunnelStatisticsEntry]]],
+    ]
 
 
-def _is_header_or_separator(line: str) -> bool:
-    """Check if a line is a table header or separator."""
-    if not line:
-        return True
-    if line.startswith("---"):
-        return True
-    upper = line.upper()
-    header_keywords = ("PROTOCOL", "SOURCE", "MTU")
-    return "TUNNEL" in upper and any(kw in upper for kw in header_keywords)
+# Check both sets of identifiers so a damaged or missing column cannot hide a row.
+_ROW_START = re.compile(
+    rf"\S+\s+{IPV4_ADDRESS}\s+{IPV4_ADDRESS}\s+"
+    rf"(?:\d+|\S+\s+\d+|\S+\s+\S+\s+{IPV4_ADDRESS})(?:\s|$)|"
+    rf"(?:\S+\s+){{2,3}}\d+\s+\d+\s+{IPV4_ADDRESS}"
+)
+_IPV6_MULTICAST = (
+    "tx_ipv6_mcast_pkts",
+    "tx_ipv6_mcast_octets",
+    "rx_ipv6_mcast_pkts",
+    "rx_ipv6_mcast_octets",
+)
 
 
 @register(OS.CISCO_IOSXE, "show sdwan tunnel statistics table")
@@ -98,48 +115,42 @@ class ShowSdwanTunnelStatisticsTableParser(
         r"(?P<tx_ipv4_mcast_pkts>\d+)\s+"
         r"(?P<tx_ipv4_mcast_octets>\d+)\s+"
         r"(?P<rx_ipv4_mcast_pkts>\d+)\s+"
-        r"(?P<rx_ipv4_mcast_octets>\d+)"
+        r"(?P<rx_ipv4_mcast_octets>\d+)(?=\s|$)"
     )
 
     @classmethod
     def parse(cls, output: str) -> ShowSdwanTunnelStatisticsTableResult:
-        """Parse 'show sdwan tunnel statistics table' output.
-
-        Args:
-            output: Raw CLI output from 'show sdwan tunnel statistics table' command.
-
-        Returns:
-            Parsed data keyed by source IP and destination IP.
-
-        Raises:
-            ValueError: If no tunnel entries are found in the output.
-        """
-        tunnels: dict[str, dict[str, TunnelStatisticsEntry]] = {}
-
+        """Keep both endpoints and counters for each tunnel protocol."""
+        result = ShowSdwanTunnelStatisticsTableResult(tunnels={})
+        heading = ""
         for line in output.splitlines():
             line = line.strip()
-            if _is_header_or_separator(line):
-                continue
-
+            if re.match(r"PROTOCOL\s+SOURCE IP\s+DEST IP", line):
+                heading = line
             match = cls._ROW_PATTERN.match(line)
             if not match:
+                if _ROW_START.match(line):
+                    raise ValueError(f"Invalid tunnel statistics row: {line}")
                 continue
 
-            source_ip = match.group("source_ip")
-            dest_ip = match.group("dest_ip")
-            tunnels.setdefault(source_ip, {})[dest_ip] = _build_entry(match)
+            entry = _build_entry(match)
+            _read_multicast(entry, match, heading)
+            local = result["tunnels"].setdefault(entry["system_ip"], {})
+            remote = local.setdefault(entry["local_color"], {})
+            protocols = remote.setdefault(entry["remote_color"], {})
+            insert(protocols, entry["protocol"], entry, line)
 
-        if not tunnels:
-            msg = "No tunnel statistics entries found in output"
-            raise ValueError(msg)
-
-        return ShowSdwanTunnelStatisticsTableResult(tunnels=tunnels)
+        if not result["tunnels"]:
+            raise ValueError("No tunnel statistics entries found in output")
+        return result
 
 
 def _build_entry(match: re.Match[str]) -> TunnelStatisticsEntry:
     """Build a TunnelStatisticsEntry from a regex match."""
     return TunnelStatisticsEntry(
         protocol=match.group("protocol"),
+        source_ip=match.group("source_ip"),
+        dest_ip=match.group("dest_ip"),
         source_port=int(match.group("source_port")),
         dest_port=int(match.group("dest_port")),
         system_ip=match.group("system_ip"),
@@ -160,3 +171,24 @@ def _build_entry(match: re.Match[str]) -> TunnelStatisticsEntry:
         rx_ipv4_mcast_pkts=int(match.group("rx_ipv4_mcast_pkts")),
         rx_ipv4_mcast_octets=int(match.group("rx_ipv4_mcast_octets")),
     )
+
+
+def _read_multicast(
+    entry: TunnelStatisticsEntry, match: re.Match[str], heading: str
+) -> None:
+    """Use the heading to locate blank cells in a short IPv6 multicast row."""
+    line = match.string
+    values = CELL.findall(line, match.end())
+    if heading:
+        if "PKTS OCTETS PKTS OCTETS" not in " ".join(heading.split()):
+            return
+        if len(values) < 4:
+            columns = cells(line, heading)
+            if len(columns) != 26 or not all(columns[:22]):
+                raise ValueError(f"Invalid tunnel statistics row: {line}")
+            values = columns[22:]
+    elif len(values) < 4 or not all(v.isdecimal() or missing(v) for v in values[:4]):
+        return
+    for key, value in zip(_IPV6_MULTICAST, values, strict=False):
+        if not missing(value):
+            entry[key] = number(value, line)

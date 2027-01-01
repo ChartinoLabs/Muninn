@@ -24,11 +24,7 @@ class BfdSessionWithNulls(TypedDict):
 
 
 class ShowSdwanBfdSessionsResultWithNulls(TypedDict):
-    """Schema for 'show sdwan bfd sessions' parsed output.
-
-    Sessions are keyed by remote system IP, then local (source) TLOC color,
-    then remote TLOC color.
-    """
+    """Sessions by remote system IP, source color, remote color, and encapsulation."""
 
     sessions: dict[
         Annotated[str, SchemaDoc(text="Remote system IP address.")],
@@ -36,7 +32,10 @@ class ShowSdwanBfdSessionsResultWithNulls(TypedDict):
             Annotated[str, SchemaDoc(text="Source TLOC color.")],
             dict[
                 Annotated[str, SchemaDoc(text="Remote TLOC color.")],
-                BfdSessionWithNulls,
+                dict[
+                    Annotated[str, SchemaDoc(text="TLOC encapsulation.")],
+                    BfdSessionWithNulls,
+                ],
             ],
         ],
     ]

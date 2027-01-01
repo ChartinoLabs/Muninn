@@ -23,7 +23,6 @@ def _capture(command: str) -> str:
         "ipsec outbound-connections",
         "ipsec local-sa 10.111.0.9",
         "tunnel sla",
-        "tunnel statistics bfd",
         "control connection-history",
         "bfd history",
         "app-route sla-class",

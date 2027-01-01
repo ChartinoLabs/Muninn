@@ -32,6 +32,10 @@ class TunnelStatisticsModel(MuninnModel):
     tx_ipv4_mcast_octets: int | None = None
     rx_ipv4_mcast_pkts: int | None = None
     rx_ipv4_mcast_octets: int | None = None
+    tx_ipv6_mcast_pkts: int | None = None
+    tx_ipv6_mcast_octets: int | None = None
+    rx_ipv6_mcast_pkts: int | None = None
+    rx_ipv6_mcast_octets: int | None = None
     bfd_echo_tx_pkts: int | None = None
     bfd_echo_rx_pkts: int | None = None
     bfd_echo_tx_octets: int | None = None

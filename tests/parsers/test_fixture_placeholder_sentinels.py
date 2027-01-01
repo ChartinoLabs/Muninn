@@ -40,6 +40,8 @@ _NA_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "arista_eos/show_ip_arp/002_multi_vrf/expected.json",
         # NDP::NA identifies a Neighbor Advertisement message.
         "iosxe/show_device-tracking_messages/001_mixed/expected.json",
+        # BFD reports "NA" as the uptime for the down GRE session.
+        "iosxe/show_sdwan_bfd_sessions/003_gre_down/expected.json",
         # Nokia SROS uses "n/a" as a vendor-defined token for port_sap_id
         # (no port/SAP association) and pfx_state (prefix state not applicable).
         "nokia_sros/show_router_interface/001_mixed_interfaces/expected.json",
