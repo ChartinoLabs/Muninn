@@ -18,51 +18,70 @@
                   "key": "str",
                   "key_description": "VRRP group number.",
                   "value": {
-                    "name": "VrrpBriefEntry",
+                    "name": "VrrpGroupContainer",
                     "fields": {
-                      "group": {
-                        "type": "int",
+                      "address_families": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address family or `IPv4` when the group heading omits it.",
+                          "value": {
+                            "name": "VrrpBriefEntry",
+                            "fields": {
+                              "group": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "time": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "owner": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "preempt": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "state": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "master_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_router_is_local": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "group_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "address_family": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
                         "required": true,
-                        "description": null
-                      },
-                      "priority": {
-                        "type": "int",
-                        "required": true,
-                        "description": null
-                      },
-                      "time": {
-                        "type": "int",
-                        "required": true,
-                        "description": null
-                      },
-                      "owner": {
-                        "type": "bool",
-                        "required": true,
-                        "description": null
-                      },
-                      "preempt": {
-                        "type": "bool",
-                        "required": true,
-                        "description": null
-                      },
-                      "state": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "master_address": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "group_address": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "address_family": {
-                        "type": "str",
-                        "required": false,
                         "description": null
                       }
                     }
@@ -88,70 +107,90 @@
           "FastEthernet0/1": {
             "groups": {
               "1": {
-                "group": 1,
-                "priority": 110,
-                "time": 3570,
-                "owner": false,
-                "preempt": true,
-                "state": "master",
-                "master_address": "192.168.88.2",
-                "group_address": "192.168.88.1"
+                "address_families": {
+                  "IPv4": {
+                    "group": 1,
+                    "group_address": "192.168.88.1",
+                    "master_address": "192.168.88.2",
+                    "owner": false,
+                    "preempt": true,
+                    "priority": 110,
+                    "state": "master",
+                    "time": 3570
+                  }
+                }
               }
             }
           },
           "FastEthernet0/1.2": {
             "groups": {
               "2": {
-                "group": 2,
-                "priority": 110,
-                "time": 3570,
-                "owner": false,
-                "preempt": true,
-                "state": "master",
-                "master_address": "10.0.2.2",
-                "group_address": "10.0.2.1"
+                "address_families": {
+                  "IPv4": {
+                    "group": 2,
+                    "group_address": "10.0.2.1",
+                    "master_address": "10.0.2.2",
+                    "owner": false,
+                    "preempt": true,
+                    "priority": 110,
+                    "state": "master",
+                    "time": 3570
+                  }
+                }
               }
             }
           },
           "FastEthernet0/1.3": {
             "groups": {
               "3": {
-                "group": 3,
-                "priority": 110,
-                "time": 3570,
-                "owner": false,
-                "preempt": true,
-                "state": "backup",
-                "master_address": "10.0.3.3",
-                "group_address": "10.0.3.1"
+                "address_families": {
+                  "IPv4": {
+                    "group": 3,
+                    "group_address": "10.0.3.1",
+                    "master_address": "10.0.3.3",
+                    "owner": false,
+                    "preempt": true,
+                    "priority": 110,
+                    "state": "backup",
+                    "time": 3570
+                  }
+                }
               }
             }
           },
           "FastEthernet0/1.4": {
             "groups": {
               "4": {
-                "group": 4,
-                "priority": 100,
-                "time": 3609,
-                "owner": false,
-                "preempt": true,
-                "state": "init",
-                "master_address": "10.0.4.3",
-                "group_address": "10.0.4.1"
+                "address_families": {
+                  "IPv4": {
+                    "group": 4,
+                    "group_address": "10.0.4.1",
+                    "master_address": "10.0.4.3",
+                    "owner": false,
+                    "preempt": true,
+                    "priority": 100,
+                    "state": "init",
+                    "time": 3609
+                  }
+                }
               }
             }
           },
           "FastEthernet0/1.5": {
             "groups": {
               "5": {
-                "group": 5,
-                "priority": 90,
-                "time": 3570,
-                "owner": false,
-                "preempt": true,
-                "state": "backup",
-                "master_address": "10.0.5.3",
-                "group_address": "10.0.5.1"
+                "address_families": {
+                  "IPv4": {
+                    "group": 5,
+                    "group_address": "10.0.5.1",
+                    "master_address": "10.0.5.3",
+                    "owner": false,
+                    "preempt": true,
+                    "priority": 90,
+                    "state": "backup",
+                    "time": 3570
+                  }
+                }
               }
             }
           }

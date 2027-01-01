@@ -1,0 +1,164 @@
+{
+  "os": "cisco_nxos",
+  "command": "show hsrp brief",
+  "schema": {
+    "name": "ShowHsrpBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "HsrpBriefInterface",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "HsrpBriefFamily",
+                    "fields": {
+                      "groups": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "HSRP group number.",
+                          "value": {
+                            "name": "HsrpBriefGroup",
+                            "fields": {
+                              "priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "preempt": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "state": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "active_router": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "standby_router": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "virtual_ip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "virtual_ip_type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Preempting IPv4 and IPv6 groups with a remote IPv6 active router",
+      "input": "*:IPv6 group   #:group belongs to a bundle\n                     P indicates configured to preempt.\n                     |\n Interface   Grp  Prio P State    Active addr      Standby addr     Group addr\n  Vlan10      10   110  P Active   local            10.10.10.3       10.10.10.1      (conf)\n  Vlan10      20 * 90   P Standby  fe80::500b:a7ff:fe10:1b08  local            fe80::5:73ff:fea0:14 (impl auto EUI64)\n",
+      "expected": {
+        "interfaces": {
+          "Vlan10": {
+            "address_families": {
+              "IPv4": {
+                "groups": {
+                  "10": {
+                    "state": "Active",
+                    "priority": 110,
+                    "preempt": true,
+                    "active_router": "local",
+                    "standby_router": "10.10.10.3",
+                    "virtual_ip": "10.10.10.1",
+                    "virtual_ip_type": "conf"
+                  }
+                }
+              },
+              "IPv6": {
+                "groups": {
+                  "20": {
+                    "state": "Standby",
+                    "priority": 90,
+                    "preempt": true,
+                    "active_router": "fe80::500b:a7ff:fe10:1b08",
+                    "standby_router": "local",
+                    "virtual_ip": "fe80::5:73ff:fea0:14",
+                    "virtual_ip_type": "impl auto EUI64"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Preempting IPv4 and IPv6 groups with a remote IPv6 standby router",
+      "input": "*:IPv6 group   #:group belongs to a bundle\n                     P indicates configured to preempt.\n                     |\n Interface   Grp  Prio P State    Active addr      Standby addr     Group addr\n  Vlan10      10   90   P Standby  10.10.10.2       local            10.10.10.1      (conf)\n  Vlan10      20 * 110  P Active   local            fe80::505d:aeff:feda:1b08  fe80::5:73ff:fea0:14 (impl auto EUI64)\n",
+      "expected": {
+        "interfaces": {
+          "Vlan10": {
+            "address_families": {
+              "IPv4": {
+                "groups": {
+                  "10": {
+                    "state": "Standby",
+                    "priority": 90,
+                    "preempt": true,
+                    "active_router": "10.10.10.2",
+                    "standby_router": "local",
+                    "virtual_ip": "10.10.10.1",
+                    "virtual_ip_type": "conf"
+                  }
+                }
+              },
+              "IPv6": {
+                "groups": {
+                  "20": {
+                    "state": "Active",
+                    "priority": 110,
+                    "preempt": true,
+                    "active_router": "local",
+                    "standby_router": "fe80::505d:aeff:feda:1b08",
+                    "virtual_ip": "fe80::5:73ff:fea0:14",
+                    "virtual_ip_type": "impl auto EUI64"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

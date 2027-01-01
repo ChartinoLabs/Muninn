@@ -2,7 +2,7 @@
   "os": "cisco_nxos",
   "command": "show interface transceiver",
   "schema": {
-    "name": "ShowInterfaceTransceiverResult",
+    "name": "ShowInterfaceTransceiverDetailsResult",
     "fields": {
       "interfaces": {
         "type": {
@@ -10,35 +10,390 @@
           "key": "str",
           "key_description": "Interface name.",
           "value": {
-            "name": "TransceiverEntry",
+            "name": "TransceiverDetailEntry",
             "fields": {
-              "sfp": {
+              "calibration": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
-              "temperature_c": {
+              "temperature": {
+                "type": {
+                  "name": "DiagnosticReading",
+                  "fields": {
+                    "current": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": "Alarm or warning marked next to the reading, such as `low-alarm`."
+                    },
+                    "alarm_high": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "alarm_low": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "warning_high": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "warning_low": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "voltage": {
+                "type": {
+                  "type": "ref",
+                  "name": "DiagnosticReading"
+                },
+                "required": false,
+                "description": null
+              },
+              "current": {
+                "type": {
+                  "type": "ref",
+                  "name": "DiagnosticReading"
+                },
+                "required": false,
+                "description": null
+              },
+              "tx_power": {
+                "type": {
+                  "type": "ref",
+                  "name": "DiagnosticReading"
+                },
+                "required": false,
+                "description": null
+              },
+              "rx_power": {
+                "type": {
+                  "type": "ref",
+                  "name": "DiagnosticReading"
+                },
+                "required": false,
+                "description": null
+              },
+              "transmit_fault_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nominal_bitrate_mbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nominal_bitrate_per_channel": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "min_speed_mbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_speed_mbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_lengths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fiber or cable type, such as `50/125um OM3 fiber`.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "cable_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cable_length": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cable_attenuation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cisco_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cisco_extended_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cisco_part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cisco_product_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cisco_version_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cisco_vendor_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "firmware_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nominal_wavelength_nm": {
                 "type": "float",
                 "required": false,
                 "description": null
               },
-              "voltage_v": {
+              "wavelength_tolerance_nm": {
                 "type": "float",
                 "required": false,
                 "description": null
               },
-              "current_ma": {
+              "lane_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "host_lane_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "media_lane_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_module_temperature_c": {
                 "type": "float",
                 "required": false,
                 "description": null
               },
-              "tx_power_dbm": {
+              "min_module_temperature_c": {
                 "type": "float",
                 "required": false,
                 "description": null
               },
-              "rx_power_dbm": {
+              "min_operational_voltage_v": {
                 "type": "float",
+                "required": false,
+                "description": null
+              },
+              "vendor_oui": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "date_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "clei_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "power_class": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "max_power_w": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "near_end_lanes_used": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "far_end_lane_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "media_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "advertising_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "host_electrical_interface_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "media_interface_advertising_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cmis_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fc_transmitter_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fc_link_length": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "transmission_medium": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fault_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "diagnostic_monitoring_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dom": {
+                "type": "str",
+                "required": false,
+                "description": "Digital optical monitoring state as printed."
+              },
+              "lanes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Lane number.",
+                  "value": {
+                    "name": "Lane",
+                    "fields": {
+                      "calibration": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "temperature": {
+                        "type": {
+                          "type": "ref",
+                          "name": "DiagnosticReading"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "voltage": {
+                        "type": {
+                          "type": "ref",
+                          "name": "DiagnosticReading"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "current": {
+                        "type": {
+                          "type": "ref",
+                          "name": "DiagnosticReading"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "tx_power": {
+                        "type": {
+                          "type": "ref",
+                          "name": "DiagnosticReading"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_power": {
+                        "type": {
+                          "type": "ref",
+                          "name": "DiagnosticReading"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "transmit_fault_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "description": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
                 "required": false,
                 "description": null
               }
@@ -52,44 +407,470 @@
   },
   "examples": [
     {
-      "name": "Basic transceiver table with multiple interfaces and optical readings",
-      "input": "Port          Sfp                 Temp     Voltage   Current   Tx Power  Rx Power\n                                  (C)      (V)       (mA)      (dBm)     (dBm)\n----------    ------------------  -------  --------  --------  --------  --------\nEth1/1        QSFP-40G-SR-BD      35.00    3.28      6.84      -2.48     -2.20\nEth1/2        SFP-10G-SR          28.12    3.30      8.22      -1.99     -1.45\nEth1/3        QSFP-100G-LR4-S    32.55    3.25      35.84     -0.75     -3.12\nEth1/4        SFP-H10GB-CU3M     N/A      N/A       N/A       N/A       N/A\nEth2/1        QSFP-40G-SR4       41.23    3.31      7.12      -1.85     -40.00\n",
+      "name": "Installed, empty and not applicable ports",
+      "input": "Ethernet1/6\n    transceiver is present\n    type is Fabric Extender Transceiver\n    name is CISCO-FINISAR\n    part number is FTLX1234D3BCL-C2\n    revision is A\n    serial number is FNS123456FP\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 62.5/125um fiber is 10 m\n    Link length supported for 50/125um OM3 fiber is 100 m\n    cisco id is --\n    cisco extended id number is 4\n\nEthernet1/7\n    transceiver is present\n    type is Fabric Extender Transceiver\n    name is CISCO-FINISAR\n    part number is FTLX1234D3BCL-C2\n    revision is A\n    serial number is FNS12345WKC\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 62.5/125um fiber is 10 m\n    Link length supported for 50/125um OM3 fiber is 100 m\n    cisco id is --\n    cisco extended id number is 4\n\nEthernet1/8\n    transceiver is present\n    type is Fabric Extender Transceiver\n    name is CISCO-FINISAR\n    part number is FTLX1234D3BCL-C2\n    revision is A\n    serial number is FNS123456PN\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 62.5/125um fiber is 10 m\n    Link length supported for 50/125um OM3 fiber is 100 m\n    cisco id is --\n    cisco extended id number is 4\n\nEthernet1/9\n    transceiver is not present\n\nEthernet1/10\n    transceiver is not present\n\nEthernet1/43\n    transceiver is present\n    type is 10Gbase-LR\n    name is CISCO-FINISAR\n    part number is FTLX9876D3BCL-C3\n    revision is A\n    serial number is FNS87654321\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 9/125um fiber is 10 km\n    cisco id is --\n    cisco extended id number is 4\n\nEthernet1/44\n    transceiver is not present\n\nEthernet1/45\n    transceiver is present\n    type is SFP-1000base-LH\n    name is CISCO-FINISAR\n    part number is FTLF5432P2BCL-C2\n    revision is A\n    serial number is FNS9876543\n    nominal bitrate is 1300 MBit/sec\n    Link length supported for 9/125um fiber is 10 km\n    cisco id is --\n    cisco extended id number is 4\n\nEthernet1/46\n    transceiver is not applicable\n\nEthernet1/47\n    transceiver is present\n    type is\n    name is Arista Networks\n    part number is QSFP-40G-LR4-AR\n    revision is --\n    serial number is AROOGAH\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for SMF fiber is 10 km\n    cisco id is --\n    cisco extended id number is 196\n\nEthernet1/48\n    transceiver is present\n    type is 10Gbase-SR\n    name is CISCO-OEM\n    part number is SFP-10GB-SR\n    revision is B4\n    serial number is GTWG0000\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 50/125um OM2 fiber is 82 m\n    Link length supported for 62.5/125um fiber is 26 m\n    Link length supported for 50/125um OM3 fiber is 300 m\n    cisco id is 3\n    cisco extended id number is 4\n    cisco part number is 10-2415-01\n    cisco product id is SFP-10G-SR\n",
       "expected": {
         "interfaces": {
-          "Ethernet1/1": {
-            "sfp": "QSFP-40G-SR-BD",
-            "temperature_c": 35.0,
-            "voltage_v": 3.28,
-            "current_ma": 6.84,
-            "tx_power_dbm": -2.48,
-            "rx_power_dbm": -2.2
+          "Ethernet1/6": {
+            "type": "Fabric Extender Transceiver",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLX1234D3BCL-C2",
+            "revision": "A",
+            "serial_number": "FNS123456FP",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "62.5/125um fiber": "10 m",
+              "50/125um OM3 fiber": "100 m"
+            },
+            "cisco_extended_id": "4"
           },
-          "Ethernet1/2": {
-            "sfp": "SFP-10G-SR",
-            "temperature_c": 28.12,
-            "voltage_v": 3.3,
-            "current_ma": 8.22,
-            "tx_power_dbm": -1.99,
-            "rx_power_dbm": -1.45
+          "Ethernet1/7": {
+            "type": "Fabric Extender Transceiver",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLX1234D3BCL-C2",
+            "revision": "A",
+            "serial_number": "FNS12345WKC",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "62.5/125um fiber": "10 m",
+              "50/125um OM3 fiber": "100 m"
+            },
+            "cisco_extended_id": "4"
           },
-          "Ethernet1/3": {
-            "sfp": "QSFP-100G-LR4-S",
-            "temperature_c": 32.55,
-            "voltage_v": 3.25,
-            "current_ma": 35.84,
-            "tx_power_dbm": -0.75,
-            "rx_power_dbm": -3.12
+          "Ethernet1/8": {
+            "type": "Fabric Extender Transceiver",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLX1234D3BCL-C2",
+            "revision": "A",
+            "serial_number": "FNS123456PN",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "62.5/125um fiber": "10 m",
+              "50/125um OM3 fiber": "100 m"
+            },
+            "cisco_extended_id": "4"
           },
-          "Ethernet1/4": {
-            "sfp": "SFP-H10GB-CU3M"
+          "Ethernet1/43": {
+            "type": "10Gbase-LR",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLX9876D3BCL-C3",
+            "revision": "A",
+            "serial_number": "FNS87654321",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "9/125um fiber": "10 km"
+            },
+            "cisco_extended_id": "4"
           },
-          "Ethernet2/1": {
-            "sfp": "QSFP-40G-SR4",
-            "temperature_c": 41.23,
-            "voltage_v": 3.31,
-            "current_ma": 7.12,
-            "tx_power_dbm": -1.85,
-            "rx_power_dbm": -40.0
+          "Ethernet1/45": {
+            "type": "SFP-1000base-LH",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLF5432P2BCL-C2",
+            "revision": "A",
+            "serial_number": "FNS9876543",
+            "nominal_bitrate_mbps": 1300,
+            "link_lengths": {
+              "9/125um fiber": "10 km"
+            },
+            "cisco_extended_id": "4"
+          },
+          "Ethernet1/47": {
+            "name": "Arista Networks",
+            "part_number": "QSFP-40G-LR4-AR",
+            "serial_number": "AROOGAH",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "SMF fiber": "10 km"
+            },
+            "cisco_extended_id": "196"
+          },
+          "Ethernet1/48": {
+            "type": "10Gbase-SR",
+            "name": "CISCO-OEM",
+            "part_number": "SFP-10GB-SR",
+            "revision": "B4",
+            "serial_number": "GTWG0000",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "50/125um OM2 fiber": "82 m",
+              "62.5/125um fiber": "26 m",
+              "50/125um OM3 fiber": "300 m"
+            },
+            "cisco_id": "3",
+            "cisco_extended_id": "4",
+            "cisco_part_number": "10-2415-01",
+            "cisco_product_id": "SFP-10G-SR"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ports printed without blank lines between them",
+      "input": "Ethernet3/1\n    transceiver is not present\nEthernet3/2\n    transceiver is present\n    type is 1000base-SX\n    name is CISCO-FINISAR   \n    part number is FTRJ8519P1BNL-C4\n    revision is A   \n    serial number is FNS1009J3MT     \n    nominal bitrate is 2100 MBit/sec\n    cisco id is 3\n    cisco extended id number is 4\nEthernet3/3\n    transceiver is present\n    type is 1000base-SX\n    name is CISCO           \n    part number is SFBR-5716PZ     \n    revision is 001 \n    serial number is AGJ1945R416     \n    nominal bitrate is 1300 MBit/sec\n    cisco id is 3\n    cisco extended id number is 4\n    cisco part number is 10-2626-01\n    cisco product id is GLC-SX-MMD          \n    cisco vendor id is V01 \nEthernet3/4\n    transceiver is present\n    type is 1000base-SX\n    name is CISCO           \n    part number is SFBR-5716PZ     \n    revision is 001 \n    serial number is AGJ1945R41D     \n    nominal bitrate is 1300 MBit/sec\n    cisco id is 3\n    cisco extended id number is 4\n    cisco part number is 10-2626-01\n    cisco product id is GLC-SX-MMD          \n    cisco vendor id is V01\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet3/2": {
+            "type": "1000base-SX",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTRJ8519P1BNL-C4",
+            "revision": "A",
+            "serial_number": "FNS1009J3MT",
+            "nominal_bitrate_mbps": 2100,
+            "cisco_id": "3",
+            "cisco_extended_id": "4"
+          },
+          "Ethernet3/3": {
+            "type": "1000base-SX",
+            "name": "CISCO",
+            "part_number": "SFBR-5716PZ",
+            "revision": "001",
+            "serial_number": "AGJ1945R416",
+            "nominal_bitrate_mbps": 1300,
+            "cisco_id": "3",
+            "cisco_extended_id": "4",
+            "cisco_part_number": "10-2626-01",
+            "cisco_product_id": "GLC-SX-MMD",
+            "cisco_vendor_id": "V01"
+          },
+          "Ethernet3/4": {
+            "type": "1000base-SX",
+            "name": "CISCO",
+            "part_number": "SFBR-5716PZ",
+            "revision": "001",
+            "serial_number": "AGJ1945R41D",
+            "nominal_bitrate_mbps": 1300,
+            "cisco_id": "3",
+            "cisco_extended_id": "4",
+            "cisco_part_number": "10-2626-01",
+            "cisco_product_id": "GLC-SX-MMD",
+            "cisco_vendor_id": "V01"
+          }
+        }
+      }
+    },
+    {
+      "name": "Readings by lane and a port without a type, serial numbers altered upstream",
+      "input": "Ethernet1/7\n    transceiver is present\n    type is Fabric Extender Transceiver\n    name is CISCO-FINISAR\n    part number is FTLX1234D3BCL-C2\n    revision is A\n    serial number is FNS12345WKC\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 62.5/125um fiber is 10 m\n    Link length supported for 50/125um OM3 fiber is 100 m\n    cisco id is --\n    cisco extended id number is 4\n\nDOM is Enabled\n\nLane Number : 1 Network Lane\n         SFP Detail Diagnostics Information (external calibration)\n----------------------------------------------------------------------------\n                                   Alarms                  Warnings\n                              High        Low         High          Low\n----------------------------------------------------------------------------\nTemperature   25.62 C        75.00 C     -4.99 C     70.00 C       0.000 C\nVoltage       3.292 V        3.630 V     2.970 V     3.465 V       3.135 V\nCurrent       6.312 mA       10.50 mA    2.500 mA    10.50 mA      2.500 mA\nTx Power      -2.26 dBm      1.699 dBm   -11.3 dBm   -1.30 dBm     -7.30 dBm\nRx Power      -2.55 dBm      2.000 dBm   -13.9 dBm   -1.00 dBm     -9.90 dBm\nTransmit Fault Count = 0     \n----------------------------------------------------------------------------\n\nEthernet1/43\n    transceiver is present\n    type is 10Gbase-LR\n    name is CISCO-FINISAR\n    part number is FTLX9876D3BCL-C3\n    revision is A\n    serial number is FNS87654321\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 9/125um fiber is 10 km\n    cisco id is --\n    cisco extended id number is 4\n\nDOM is Disabled\n\nEthernet1/45\n    transceiver is present\n    type is SFP-1000base-LH\n    name is CISCO-FINISAR\n    part number is FTLF5432P2BCL-C2\n    revision is A\n    serial number is FNS9876543\n    nominal bitrate is 1300 MBit/sec\n    Link length supported for 9/125um fiber is 10 km\n    cisco id is --\n    cisco extended id number is 4\n\nDOM is Disabled\n\nEthernet1/46\n    transceiver is not applicable\n\nEthernet1/47\n    transceiver is present\n    type is\n    name is Arista Networks\n    part number is QSFP-40G-LR4-AR\n    revision is --\n    serial number is AROOGAH\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for SMF fiber is 10 km\n    cisco id is --\n    cisco extended id number is 196\n\nDOM is Enabled\n\nLane Number : 1 Network Lane\n         SFP Detail Diagnostics Information (external calibration)\n----------------------------------------------------------------------------\n                                   Alarms                  Warnings\n                              High        Low         High          Low\n----------------------------------------------------------------------------\nTemperature   25.62 C        75.00 C     -4.99 C     70.00 C       0.000 C\nVoltage       3.292 V        3.630 V     2.970 V     3.465 V       3.135 V\nCurrent       6.312 mA       10.50 mA    2.500 mA    10.50 mA      2.500 mA\nTx Power      -2.26 dBm      1.699 dBm   -11.3 dBm   -1.30 dBm     -7.30 dBm\nRx Power      -2.55 dBm      2.000 dBm   -13.9 dBm   -1.00 dBm     -9.90 dBm\nTransmit Fault Count = 0     \n----------------------------------------------------------------------------\n\nEthernet1/48\n    transceiver is present\n    type is 10Gbase-SR\n    name is CISCO-OEM\n    part number is SFP-10GB-SR\n    revision is B4\n    serial number is GTWG0000\n    nominal bitrate is 10300 MBit/sec\n    Link length supported for 50/125um OM2 fiber is 82 m\n    Link length supported for 62.5/125um fiber is 26 m\n    Link length supported for 50/125um OM3 fiber is 300 m\n    cisco id is 3\n    cisco extended id number is 4\n    cisco part number is 10-2415-01\n    cisco product id is SFP-10G-SR\n\nDOM is Enabled\n\nLane Number : 1 Network Lane\n         SFP Detail Diagnostics Information (external calibration)\n----------------------------------------------------------------------------\n                                   Alarms                  Warnings\n                              High        Low         High          Low\n----------------------------------------------------------------------------\nTemperature   25.62 C        75.00 C     -4.99 C     70.00 C       0.000 C\nVoltage       3.292 V        3.630 V     2.970 V     3.465 V       3.135 V\nCurrent       6.312 mA       10.50 mA    2.500 mA    10.50 mA      2.500 mA\nTx Power      -2.26 dBm      1.699 dBm   -11.3 dBm   -1.30 dBm     -7.30 dBm\nRx Power      -2.55 dBm      2.000 dBm   -13.9 dBm   -1.00 dBm     -9.90 dBm\nTransmit Fault Count = 0     \n----------------------------------------------------------------------------\n\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/7": {
+            "type": "Fabric Extender Transceiver",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLX1234D3BCL-C2",
+            "revision": "A",
+            "serial_number": "FNS12345WKC",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "62.5/125um fiber": "10 m",
+              "50/125um OM3 fiber": "100 m"
+            },
+            "cisco_extended_id": "4",
+            "dom": "Enabled",
+            "lanes": {
+              "1": {
+                "description": "Network Lane",
+                "calibration": "external calibration",
+                "temperature": {
+                  "current": 25.62,
+                  "alarm_high": 75.0,
+                  "alarm_low": -4.99,
+                  "warning_high": 70.0,
+                  "warning_low": 0.0
+                },
+                "voltage": {
+                  "current": 3.292,
+                  "alarm_high": 3.63,
+                  "alarm_low": 2.97,
+                  "warning_high": 3.465,
+                  "warning_low": 3.135
+                },
+                "current": {
+                  "current": 6.312,
+                  "alarm_high": 10.5,
+                  "alarm_low": 2.5,
+                  "warning_high": 10.5,
+                  "warning_low": 2.5
+                },
+                "tx_power": {
+                  "current": -2.26,
+                  "alarm_high": 1.699,
+                  "alarm_low": -11.3,
+                  "warning_high": -1.3,
+                  "warning_low": -7.3
+                },
+                "rx_power": {
+                  "current": -2.55,
+                  "alarm_high": 2.0,
+                  "alarm_low": -13.9,
+                  "warning_high": -1.0,
+                  "warning_low": -9.9
+                },
+                "transmit_fault_count": 0
+              }
+            }
+          },
+          "Ethernet1/43": {
+            "type": "10Gbase-LR",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLX9876D3BCL-C3",
+            "revision": "A",
+            "serial_number": "FNS87654321",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "9/125um fiber": "10 km"
+            },
+            "cisco_extended_id": "4",
+            "dom": "Disabled"
+          },
+          "Ethernet1/45": {
+            "type": "SFP-1000base-LH",
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLF5432P2BCL-C2",
+            "revision": "A",
+            "serial_number": "FNS9876543",
+            "nominal_bitrate_mbps": 1300,
+            "link_lengths": {
+              "9/125um fiber": "10 km"
+            },
+            "cisco_extended_id": "4",
+            "dom": "Disabled"
+          },
+          "Ethernet1/47": {
+            "name": "Arista Networks",
+            "part_number": "QSFP-40G-LR4-AR",
+            "serial_number": "AROOGAH",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "SMF fiber": "10 km"
+            },
+            "cisco_extended_id": "196",
+            "dom": "Enabled",
+            "lanes": {
+              "1": {
+                "description": "Network Lane",
+                "calibration": "external calibration",
+                "temperature": {
+                  "current": 25.62,
+                  "alarm_high": 75.0,
+                  "alarm_low": -4.99,
+                  "warning_high": 70.0,
+                  "warning_low": 0.0
+                },
+                "voltage": {
+                  "current": 3.292,
+                  "alarm_high": 3.63,
+                  "alarm_low": 2.97,
+                  "warning_high": 3.465,
+                  "warning_low": 3.135
+                },
+                "current": {
+                  "current": 6.312,
+                  "alarm_high": 10.5,
+                  "alarm_low": 2.5,
+                  "warning_high": 10.5,
+                  "warning_low": 2.5
+                },
+                "tx_power": {
+                  "current": -2.26,
+                  "alarm_high": 1.699,
+                  "alarm_low": -11.3,
+                  "warning_high": -1.3,
+                  "warning_low": -7.3
+                },
+                "rx_power": {
+                  "current": -2.55,
+                  "alarm_high": 2.0,
+                  "alarm_low": -13.9,
+                  "warning_high": -1.0,
+                  "warning_low": -9.9
+                },
+                "transmit_fault_count": 0
+              }
+            }
+          },
+          "Ethernet1/48": {
+            "type": "10Gbase-SR",
+            "name": "CISCO-OEM",
+            "part_number": "SFP-10GB-SR",
+            "revision": "B4",
+            "serial_number": "GTWG0000",
+            "nominal_bitrate_mbps": 10300,
+            "link_lengths": {
+              "50/125um OM2 fiber": "82 m",
+              "62.5/125um fiber": "26 m",
+              "50/125um OM3 fiber": "300 m"
+            },
+            "cisco_id": "3",
+            "cisco_extended_id": "4",
+            "cisco_part_number": "10-2415-01",
+            "cisco_product_id": "SFP-10G-SR",
+            "dom": "Enabled",
+            "lanes": {
+              "1": {
+                "description": "Network Lane",
+                "calibration": "external calibration",
+                "temperature": {
+                  "current": 25.62,
+                  "alarm_high": 75.0,
+                  "alarm_low": -4.99,
+                  "warning_high": 70.0,
+                  "warning_low": 0.0
+                },
+                "voltage": {
+                  "current": 3.292,
+                  "alarm_high": 3.63,
+                  "alarm_low": 2.97,
+                  "warning_high": 3.465,
+                  "warning_low": 3.135
+                },
+                "current": {
+                  "current": 6.312,
+                  "alarm_high": 10.5,
+                  "alarm_low": 2.5,
+                  "warning_high": 10.5,
+                  "warning_low": 2.5
+                },
+                "tx_power": {
+                  "current": -2.26,
+                  "alarm_high": 1.699,
+                  "alarm_low": -11.3,
+                  "warning_high": -1.3,
+                  "warning_low": -7.3
+                },
+                "rx_power": {
+                  "current": -2.55,
+                  "alarm_high": 2.0,
+                  "alarm_low": -13.9,
+                  "warning_high": -1.0,
+                  "warning_low": -9.9
+                },
+                "transmit_fault_count": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "400G optics",
+      "input": "Ethernet1/35\n    transceiver is present\n    type is QSFP-DD-400G-FR4\n    name is CISCO-INNOLIGHT\n    part number is T-DQ4CNT-NC2\n    revision is 3C\n    serial number is IND282502DJ\n    nominal bitrate is 425000 MBit/sec per channel\n    cisco id is 24\n   cisco extended id number is 6\n    cisco part number is 10-3321-01\n    cisco product id is QDD-400G-FR4-S\n    cisco version id is V01\n    firmware version is 234.6\n    Link length SMF is 2 km\n    Nominal transmitter wavelength is 1301.00 nm\n    Wavelength tolerance is 6.500 nm\n    host lane count is 8\n    media lane count is 4\n    max module temperature is 75 deg C\n    min module temperature is 0 deg C\n    min operational voltage is 3.14 V\n    vendor OUI is 0x447c7f\n    date code is 240619  \n    clei code is CMUIAUNCAA\n    power class is 6 (12.0 W maximum)\n    max power is 12.00 W\n    near-end lanes used none\n    far-end lane code for 8 lanes Undefined\n    media interface is 1310 nm EML\n    Advertising code is Optical Interfaces: SMF\n    Host electrical interface code is 400GAUI-8 C2M (Annex 120E)\n    media interface advertising code is 400G-FR4\n\nEthernet1/36\n    transceiver is present\n    type is QSFP-DD-400G-FR4\n    name is CISCO-INNOLIGHT\n    part number is T-DQ4CNT-NC2\n    revision is 3C\n    serial number is IND282501TU\n    nominal bitrate is 425000 MBit/sec per channel\n    cisco id is 24\n   cisco extended id number is 6\n    cisco part number is 10-3321-01\n    cisco product id is QDD-400G-FR4-S\n    cisco version id is V01\n    firmware version is 234.6\n    Link length SMF is 2 km\n    Nominal transmitter wavelength is 1301.00 nm\n    Wavelength tolerance is 6.500 nm\n    host lane count is 8\n    media lane count is 4\n    max module temperature is 75 deg C\n    min module temperature is 0 deg C\n    min operational voltage is 3.14 V\n    vendor OUI is 0x447c7f\n    date code is 240619  \n    clei code is CMUIAUNCAA\n    power class is 6 (12.0 W maximum)\n    max power is 12.00 W\n    near-end lanes used none\n    far-end lane code for 8 lanes Undefined\n    media interface is 1310 nm EML\n    Advertising code is Optical Interfaces: SMF\n    Host electrical interface code is 400GAUI-8 C2M (Annex 120E)\n    media interface advertising code is 400G-FR4\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/35": {
+            "type": "QSFP-DD-400G-FR4",
+            "name": "CISCO-INNOLIGHT",
+            "part_number": "T-DQ4CNT-NC2",
+            "revision": "3C",
+            "serial_number": "IND282502DJ",
+            "nominal_bitrate_mbps": 425000,
+            "nominal_bitrate_per_channel": true,
+            "cisco_id": "24",
+            "cisco_extended_id": "6",
+            "cisco_part_number": "10-3321-01",
+            "cisco_product_id": "QDD-400G-FR4-S",
+            "cisco_version_id": "V01",
+            "firmware_version": "234.6",
+            "link_lengths": {
+              "SMF": "2 km"
+            },
+            "nominal_wavelength_nm": 1301.0,
+            "wavelength_tolerance_nm": 6.5,
+            "host_lane_count": 8,
+            "media_lane_count": 4,
+            "max_module_temperature_c": 75.0,
+            "min_module_temperature_c": 0.0,
+            "min_operational_voltage_v": 3.14,
+            "vendor_oui": "0x447c7f",
+            "date_code": "240619",
+            "clei_code": "CMUIAUNCAA",
+            "power_class": "6 (12.0 W maximum)",
+            "max_power_w": 12.0,
+            "far_end_lane_code": "Undefined",
+            "media_interface": "1310 nm EML",
+            "advertising_code": "Optical Interfaces: SMF",
+            "host_electrical_interface_code": "400GAUI-8 C2M (Annex 120E)",
+            "media_interface_advertising_code": "400G-FR4"
+          },
+          "Ethernet1/36": {
+            "type": "QSFP-DD-400G-FR4",
+            "name": "CISCO-INNOLIGHT",
+            "part_number": "T-DQ4CNT-NC2",
+            "revision": "3C",
+            "serial_number": "IND282501TU",
+            "nominal_bitrate_mbps": 425000,
+            "nominal_bitrate_per_channel": true,
+            "cisco_id": "24",
+            "cisco_extended_id": "6",
+            "cisco_part_number": "10-3321-01",
+            "cisco_product_id": "QDD-400G-FR4-S",
+            "cisco_version_id": "V01",
+            "firmware_version": "234.6",
+            "link_lengths": {
+              "SMF": "2 km"
+            },
+            "nominal_wavelength_nm": 1301.0,
+            "wavelength_tolerance_nm": 6.5,
+            "host_lane_count": 8,
+            "media_lane_count": 4,
+            "max_module_temperature_c": 75.0,
+            "min_module_temperature_c": 0.0,
+            "min_operational_voltage_v": 3.14,
+            "vendor_oui": "0x447c7f",
+            "date_code": "240619",
+            "clei_code": "CMUIAUNCAA",
+            "power_class": "6 (12.0 W maximum)",
+            "max_power_w": 12.0,
+            "far_end_lane_code": "Undefined",
+            "media_interface": "1310 nm EML",
+            "advertising_code": "Optical Interfaces: SMF",
+            "host_electrical_interface_code": "400GAUI-8 C2M (Annex 120E)",
+            "media_interface_advertising_code": "400G-FR4"
+          }
+        }
+      }
+    },
+    {
+      "name": "Fibre Channel port with warning and alarm marks",
+      "input": "fc1/48 sfp is present \n    Name is CISCO-FINISAR   \n    Manufacturer's part number is FTLF8528P2BCV-CS\n    Revision is D   \n    Serial number is FNS1547168F     \n    Cisco part number is \n    FC Transmitter type is short wave laser w/o OFC (SN)\n    FC Transmitter supports short distance link length\n    Transmission medium is multimode laser with 62.5 um aperture (M6)\n    Supported speeds are - Min speed: 2000 Mb/s, Max speed: 8000 Mb/s\n    Nominal bit rate is 8500 Mb/s\n    Link length supported for 50/125mm fiber is 50 m\n    Link length supported for 62.5/125mm fiber is 20 m\n    Cisco extended id is unknown (0x0)\n\n    No tx fault, rx loss, no sync exists, diagnostic monitoring type is 0x68\n    SFP Diagnostics Information:\n        Temperature           :  34.63 C  + \n        Voltage               :   3.29 V       \n        Current               :   0.00 mA       --\n        Optical Tx Power      : -14.95 dBm      --\n        Optical Rx Power      :  N/A   dBm      --\n        Tx Fault count  : 0\n    Note: ++  high-alarm; +  high-warning; --  low-alarm; -low-warning\n",
+      "expected": {
+        "interfaces": {
+          "fc1/48": {
+            "name": "CISCO-FINISAR",
+            "part_number": "FTLF8528P2BCV-CS",
+            "revision": "D",
+            "serial_number": "FNS1547168F",
+            "fc_transmitter_type": "short wave laser w/o OFC (SN)",
+            "fc_link_length": "short distance",
+            "transmission_medium": "multimode laser with 62.5 um aperture (M6)",
+            "min_speed_mbps": 2000,
+            "max_speed_mbps": 8000,
+            "nominal_bitrate_mbps": 8500,
+            "link_lengths": {
+              "50/125mm fiber": "50 m",
+              "62.5/125mm fiber": "20 m"
+            },
+            "cisco_extended_id": "unknown (0x0)",
+            "fault_status": "No tx fault, rx loss, no sync exists",
+            "diagnostic_monitoring_type": "0x68",
+            "temperature": {
+              "current": 34.63,
+              "status": "high-warning"
+            },
+            "voltage": {
+              "current": 3.29
+            },
+            "current": {
+              "current": 0.0,
+              "status": "low-alarm"
+            },
+            "tx_power": {
+              "current": -14.95,
+              "status": "low-alarm"
+            },
+            "rx_power": {
+              "status": "low-alarm"
+            },
+            "transmit_fault_count": 0
           }
         }
       }

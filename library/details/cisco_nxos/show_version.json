@@ -6,7 +6,7 @@
     "fields": {
       "bios_version": {
         "type": "str",
-        "required": true,
+        "required": false,
         "description": null
       },
       "bios_compile_time": {
@@ -80,6 +80,11 @@
         "description": null
       },
       "software_banner": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "demo_banner": {
         "type": "str",
         "required": false,
         "description": null
@@ -457,6 +462,36 @@
           "system_version": "9.3(7a)"
         },
         "software_banner": "Cisco Nexus Operating System (NX-OS) Software"
+      }
+    },
+    {
+      "name": "Virtual switch with blank BIOS fields and no reset timestamp",
+      "input": "Cisco Nexus Operating System (NX-OS) Software\nTAC support: http://www.cisco.com/tac\nDocuments: http://www.cisco.com/en/US/products/ps9372/tsd_products_support_series_home.html\nCopyright (c) 2002-2026, Cisco Systems, Inc. All rights reserved.\nThe copyrights to certain works contained herein are owned by\nother third parties and are used and distributed under license.\nSome parts of this software are covered under the GNU Public\nLicense. A copy of the license is available at\nhttp://www.gnu.org/licenses/gpl.html.\n\nNexus 9000v is a demo version of the Nexus Operating System\n\nSoftware\n  BIOS: version \n  NXOS: version 10.5(6) [Maintenance Release]\n  BIOS compile time:  \n  NXOS image file is: bootflash:///nxos64-cs.10.5.6.M.bin\n  NXOS compile time:  6/15/2026 30:00:00 [07/13/2026 20:50:58]\n\nHardware\n  cisco Nexus9000 C9300v Chassis \n  Intel(R) Xeon(R) CPU E5-2698 v3 @ 2.30GHz with 12252004 kB of memory.\n  Processor Board ID 9CAPLABNX01\n  Device name: huginn-nx1\n  bootflash:    8598528 kB\n\nKernel uptime is 0 day(s), 0 hour(s), 12 minute(s), 15 second(s)\n\nLast reset \n  Reason: Unknown\n  System version: \n  Service: \n\nplugin\n  Core Plugin, Ethernet Plugin\n\nActive Package(s):\n        \n",
+      "expected": {
+        "software_banner": "Cisco Nexus Operating System (NX-OS) Software",
+        "demo_banner": "Nexus 9000v is a demo version of the Nexus Operating System",
+        "nxos_version": "10.5(6) [Maintenance Release]",
+        "nxos_image_file": "bootflash:///nxos64-cs.10.5.6.M.bin",
+        "nxos_compile_time": "6/15/2026 30:00:00 [07/13/2026 20:50:58]",
+        "chassis": "cisco Nexus9000 C9300v Chassis",
+        "cpu": "Intel(R) Xeon(R) CPU E5-2698 v3 @ 2.30GHz",
+        "memory_kb": 12252004,
+        "processor_board_id": "9CAPLABNX01",
+        "device_name": "huginn-nx1",
+        "bootflash_kb": 8598528,
+        "uptime": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 12,
+          "seconds": 15
+        },
+        "plugins": [
+          "Core Plugin",
+          "Ethernet Plugin"
+        ],
+        "last_reset": {
+          "reason": "Unknown"
+        }
       }
     }
   ]

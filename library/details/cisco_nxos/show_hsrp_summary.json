@@ -150,30 +150,30 @@
       }
     },
     {
-      "name": "HSRP summary with NSF disabled and active groups",
-      "input": "\nHSRP Summary:\n\nExtended-hold (NSF) disabled\nGlobal HSRP-BFD disabled\n\nTotal Groups: 12\n     Version::    V1-IPV4: 4       V2-IPV4: 6      V2-IPV6: 2\n       State::     Active: 5       Standby: 4       Listen: 3\n       State::  V6-Active: 1    V6-Standby: 1    V6-Listen: 0\n\nTotal HSRP Enabled interfaces: 8\n\nTotal Packets:\n\t     Tx - Pass: 12345       Fail: 3\n\t     Rx - Good: 67890\n\nPacket for unknown groups: 42\n\nTotal MTS: Rx: 5021\n",
+      "name": "HSRP with NSF disabled, one active IPv4 group, and one standby IPv6 group",
+      "input": "HSRP Summary:\n\nExtended-hold (NSF) disabled\nGlobal HSRP-BFD disabled\n\nTotal Groups: 2\n     Version::    V1-IPV4: 0       V2-IPV4: 1      V2-IPV6: 1   \n       State::     Active: 1       Standby: 0       Listen: 0   \n       State::  V6-Active: 0    V6-Standby: 1    V6-Listen: 0   \n\nTotal HSRP Enabled interfaces: 1\n\nTotal Packets: \n             Tx - Pass: 102     Fail: 0\n             Rx - Good: 86     \n\nPacket for unknown groups: 0\n\nTotal MTS: Rx: 203\n",
       "expected": {
-        "global_hsrp_bfd": "disabled",
-        "intf_total": 8,
         "nsf": "disabled",
-        "pkt_unknown_groups": 42,
+        "global_hsrp_bfd": "disabled",
+        "intf_total": 1,
+        "pkt_unknown_groups": 0,
+        "total_mts_rx": 203,
         "stats": {
-          "active": 5,
-          "listen": 3,
-          "standby": 4,
-          "total_groups": 12,
-          "v1_ipv4": 4,
-          "v2_ipv4": 6,
-          "v2_ipv6": 2,
-          "v6_active": 1,
-          "v6_listen": 0,
-          "v6_standby": 1
+          "total_groups": 2,
+          "v1_ipv4": 0,
+          "v2_ipv4": 1,
+          "v2_ipv6": 1,
+          "active": 1,
+          "standby": 0,
+          "listen": 0,
+          "v6_active": 0,
+          "v6_standby": 1,
+          "v6_listen": 0
         },
-        "total_mts_rx": 5021,
         "total_packets": {
-          "rx_good": 67890,
-          "tx_fail": 3,
-          "tx_pass": 12345
+          "tx_pass": 102,
+          "tx_fail": 0,
+          "rx_good": 86
         }
       }
     }

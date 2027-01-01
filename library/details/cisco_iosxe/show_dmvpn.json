@@ -73,6 +73,83 @@
                 "type": "str",
                 "required": false,
                 "description": null
+              },
+              "IPv6": {
+                "type": {
+                  "name": "Tunnel",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "total_nbma_peers": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "peers": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Peer NBMA address.",
+                        "value": {
+                          "name": "Peer",
+                          "fields": {
+                            "peer_number": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "targets": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                                "value": {
+                                  "name": "Target",
+                                  "fields": {
+                                    "peer_tunnel_address": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "entry_count": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "state": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "uptime": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "attribute": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
               }
             }
           }
@@ -225,6 +302,114 @@
               ]
             },
             "type": "Hub"
+          }
+        }
+      }
+    },
+    {
+      "name": "Dual-stack hub with two dynamic peers",
+      "input": "Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete\n\tN - NATed, L - Local, X - No Socket\n\tT1 - Route Installed, T2 - Nexthop-override, B - BGP\n\tC - CTS Capable, I2 - Temporary\n\t# Ent --> Number of NHRP entries with same NBMA peer\n\tNHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n\tUpDn Time --> Up or Down Time for a Tunnel\n==========================================================================\n\nInterface: Tunnel0, IPv4 NHRP Details \nType:Hub, NHRP Peers:2, \n\n # Ent  Peer NBMA Addr Peer Tunnel Add State  UpDn Tm Attrb\n ----- --------------- --------------- ----- -------- -----\n     1 10.20.0.2            172.16.0.2    UP 00:03:15     D\n     1 10.20.0.3            172.16.0.3    UP 00:02:42     D\n\nInterface: Tunnel0, IPv6 NHRP Details \nType:Hub, Total NBMA Peers (v4/v6): 2\n    1.Peer NBMA Address: 10.20.0.2\n\tTunnel IPv6 Address: 2001:DB8:172::2\n\tIPv6 Target Network: 2001:DB8:172::2/128\n\t# Ent: 1, Status: UP, UpDn Time: 00:03:15, Cache Attrib: D\n    2.Peer NBMA Address: 10.20.0.3\n\tTunnel IPv6 Address: 2001:DB8:172::3\n\tIPv6 Target Network: 2001:DB8:172::3/128\n\t# Ent: 1, Status: UP, UpDn Time: 00:02:42, Cache Attrib: D\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel0": {
+            "IPv6": {
+              "peers": {
+                "10.20.0.2": {
+                  "peer_number": 1,
+                  "targets": {
+                    "2001:DB8:172::2/128": {
+                      "attribute": "D",
+                      "entry_count": 1,
+                      "peer_tunnel_address": "2001:DB8:172::2",
+                      "state": "UP",
+                      "uptime": "00:03:15"
+                    }
+                  }
+                },
+                "10.20.0.3": {
+                  "peer_number": 2,
+                  "targets": {
+                    "2001:DB8:172::3/128": {
+                      "attribute": "D",
+                      "entry_count": 1,
+                      "peer_tunnel_address": "2001:DB8:172::3",
+                      "state": "UP",
+                      "uptime": "00:02:42"
+                    }
+                  }
+                }
+              },
+              "total_nbma_peers": 2,
+              "type": "Hub"
+            },
+            "address_family": "IPv4",
+            "nhrp_peer_count": 2,
+            "peers": {
+              "172.16.0.2": [
+                {
+                  "attribute": "D",
+                  "entry_count": 1,
+                  "peer_nbma_address": "10.20.0.2",
+                  "peer_tunnel_address": "172.16.0.2",
+                  "state": "UP",
+                  "uptime": "00:03:15"
+                }
+              ],
+              "172.16.0.3": [
+                {
+                  "attribute": "D",
+                  "entry_count": 1,
+                  "peer_nbma_address": "10.20.0.3",
+                  "peer_tunnel_address": "172.16.0.3",
+                  "state": "UP",
+                  "uptime": "00:02:42"
+                }
+              ]
+            },
+            "type": "Hub"
+          }
+        }
+      }
+    },
+    {
+      "name": "Dual-stack spoke with a static peer",
+      "input": "Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete\n\tN - NATed, L - Local, X - No Socket\n\tT1 - Route Installed, T2 - Nexthop-override, B - BGP\n\tC - CTS Capable, I2 - Temporary\n\t# Ent --> Number of NHRP entries with same NBMA peer\n\tNHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n\tUpDn Time --> Up or Down Time for a Tunnel\n==========================================================================\n\nInterface: Tunnel0, IPv4 NHRP Details \nType:Spoke, NHRP Peers:1, \n\n # Ent  Peer NBMA Addr Peer Tunnel Add State  UpDn Tm Attrb\n ----- --------------- --------------- ----- -------- -----\n     1 10.20.0.1            172.16.0.1    UP 00:03:21     S\n\nInterface: Tunnel0, IPv6 NHRP Details \nType:Spoke, Total NBMA Peers (v4/v6): 1\n    1.Peer NBMA Address: 10.20.0.1\n\tTunnel IPv6 Address: 2001:DB8:172::1\n\tIPv6 Target Network: 2001:DB8:172::1/128\n\t# Ent: 1, Status: UP, UpDn Time: 00:03:22, Cache Attrib: S\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel0": {
+            "IPv6": {
+              "peers": {
+                "10.20.0.1": {
+                  "peer_number": 1,
+                  "targets": {
+                    "2001:DB8:172::1/128": {
+                      "attribute": "S",
+                      "entry_count": 1,
+                      "peer_tunnel_address": "2001:DB8:172::1",
+                      "state": "UP",
+                      "uptime": "00:03:22"
+                    }
+                  }
+                }
+              },
+              "total_nbma_peers": 1,
+              "type": "Spoke"
+            },
+            "address_family": "IPv4",
+            "nhrp_peer_count": 1,
+            "peers": {
+              "172.16.0.1": [
+                {
+                  "attribute": "S",
+                  "entry_count": 1,
+                  "peer_nbma_address": "10.20.0.1",
+                  "peer_tunnel_address": "172.16.0.1",
+                  "state": "UP",
+                  "uptime": "00:03:21"
+                }
+              ]
+            },
+            "type": "Spoke"
           }
         }
       }

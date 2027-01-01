@@ -1,0 +1,694 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show dmvpn detail",
+  "schema": {
+    "name": "ShowDmvpnDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "TunnelDetail",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "line_protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "vrf": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "tunnel_source": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "tunnel_destination": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "tunnel_vrf": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "protocol_transport": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "protect": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_state_control": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "nhrp_event_publisher": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "nhs": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Next hop server's tunnel address.",
+                          "value": {
+                            "name": "Nhs",
+                            "fields": {
+                              "status": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "nbma_address": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "cluster": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "total_nbma_peers": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "peers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Peer NBMA address.",
+                          "value": {
+                            "name": "DetailPeer",
+                            "fields": {
+                              "targets": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                                  "value": {
+                                    "name": "DetailTarget",
+                                    "fields": {
+                                      "peer_tunnel_address": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "entry_count": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "state": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "uptime": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "attribute": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "peer_number": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "crypto_sessions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Remote IKE endpoint's IP address.",
+                  "value": {
+                    "name": "Session",
+                    "fields": {
+                      "session_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ike_sa": {
+                        "type": {
+                          "name": "IkeSaEntry",
+                          "fields": {
+                            "local_address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "local_port": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "remote_address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "remote_port": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "sa_status": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "preceding_sa_statuses": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "version": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "capabilities": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "connid": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "lifetime": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "fvrf": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "phase1_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipsec_flow": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Access rule defining the IPsec flow.",
+                          "value": {
+                            "name": "Flow",
+                            "fields": {
+                              "active_sas": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "origin": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "inbound": {
+                                "type": {
+                                  "name": "ReportedTraffic",
+                                  "fields": {
+                                    "packets": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "drops": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "lifetime_seconds": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "lifetime_kb": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "volume_rekey_disabled": {
+                                      "type": "bool",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "outbound": {
+                                "type": {
+                                  "type": "ref",
+                                  "name": "ReportedTraffic"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "outbound_spi": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "transform": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "socket_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "shared": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hub with multiple IPv6 targets per NBMA peer and two crypto sessions",
+      "input": "Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete\n\tN - NATed, L - Local, X - No Socket\n\tT1 - Route Installed, T2 - Nexthop-override, B - BGP\n\tC - CTS Capable, I2 - Temporary\n\t# Ent --> Number of NHRP entries with same NBMA peer\n\tNHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n\tUpDn Time --> Up or Down Time for a Tunnel\n==========================================================================\n\nInterface Tunnel0 is up/up, Addr. is 172.16.0.1, VRF \"global\" \n   Tunnel Src./Dest. addr: 10.20.0.1/Multipoint, Tunnel VRF \"global\"\n   Protocol/Transport: \"multi-GRE/IP\", Protect \"CAP-DMVPN\" \n   Interface State Control: Disabled\n   nhrp event-publisher : Disabled\nType:Hub, Total NBMA Peers (v4/v6): 2\n\n# Ent  Peer NBMA Addr Peer Tunnel Add State  UpDn Tm Attrb    Target Network\n----- --------------- --------------- ----- -------- ----- -----------------\n    1 10.20.0.2            172.16.0.2    UP 00:03:15     D      172.16.0.2/32\n    1 10.20.0.3            172.16.0.3    UP 00:02:43     D      172.16.0.3/32\n\nInterface Tunnel0 is up/up, Addr. is 2001:DB8:172::1, VRF \"global\" \n   Tunnel Src./Dest. addr: 10.20.0.1/Multipoint, Tunnel VRF \"global\"\n   Protocol/Transport: \"multi-GRE/IP\", Protect \"CAP-DMVPN\" \n   Interface State Control: Disabled\n   nhrp event-publisher : Disabled\nType:Hub, Total NBMA Peers (v4/v6): 2\n    1.Peer NBMA Address: 10.20.0.2\n\tTunnel IPv6 Address: 2001:DB8:172::2\n\tIPv6 Target Network: 2001:DB8:172::2/128\n\t# Ent: 2, Status: UP, UpDn Time: 00:03:15, Cache Attrib: D\n    2.Peer NBMA Address: 10.20.0.2\n\tTunnel IPv6 Address: 2001:DB8:172::2\n\tIPv6 Target Network: FE80::172:2/128\n\t# Ent: 0, Status: UP, UpDn Time: 00:03:15, Cache Attrib: D\n    3.Peer NBMA Address: 10.20.0.3\n\tTunnel IPv6 Address: 2001:DB8:172::3\n\tIPv6 Target Network: 2001:DB8:172::3/128\n\t# Ent: 2, Status: UP, UpDn Time: 00:02:43, Cache Attrib: D\n    4.Peer NBMA Address: 10.20.0.3\n\tTunnel IPv6 Address: 2001:DB8:172::3\n\tIPv6 Target Network: FE80::172:3/128\n\t# Ent: 0, Status: UP, UpDn Time: 00:02:43, Cache Attrib: D\n\n\nCrypto Session Details: \n--------------------------------------------------------------------------------\n\nInterface: Tunnel0\nSession: [0x79252E9AC628]\n  Session ID: 0  \n  IKEv1 SA: local 10.20.0.1/500 remote 10.20.0.2/500 Active \n          Capabilities:(none) connid:1001 lifetime:23:56:43\n  Crypto Session Status: UP-ACTIVE     \n  fvrf: (none),\tPhase1_id: 10.20.0.2\n  IPSEC FLOW: permit 47   host 10.20.0.1 host 10.20.0.2 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 1 drop 0 life (KB/Sec) 4607999/3404\n        Outbound: #pkts enc'ed 1 drop 0 life (KB/Sec) 4607999/3404\n   Outbound SPI : 0x23E3CC60, transform : esp-256-aes esp-sha256-hmac \n    Socket State: Open\n\nInterface: Tunnel0\nSession: [0x79252E9AC328]\n  Session ID: 0  \n  IKEv1 SA: local 10.20.0.1/500 remote 10.20.0.3/500 Active \n          Capabilities:(none) connid:1002 lifetime:23:57:16\n  Crypto Session Status: UP-ACTIVE     \n  fvrf: (none),\tPhase1_id: 10.20.0.3\n  IPSEC FLOW: permit 47   host 10.20.0.1 host 10.20.0.3 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 3 drop 0 life (KB/Sec) 4607999/3436\n        Outbound: #pkts enc'ed 2 drop 0 life (KB/Sec) 4607999/3436\n   Outbound SPI : 0x830189DE, transform : esp-256-aes esp-sha256-hmac \n    Socket State: Open\n\nInterface: Tunnel0\nShared session: [0x79252E9AC628] printed earlier\n\nInterface: Tunnel0\nShared session: [0x79252E9AC328] printed earlier\n\nPending DMVPN Sessions:\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel0": {
+            "address_families": {
+              "IPv4": {
+                "address": "172.16.0.1",
+                "interface_state_control": "Disabled",
+                "line_protocol": "up",
+                "nhrp_event_publisher": "Disabled",
+                "peers": {
+                  "10.20.0.2": {
+                    "targets": {
+                      "172.16.0.2/32": {
+                        "attribute": "D",
+                        "entry_count": 1,
+                        "peer_tunnel_address": "172.16.0.2",
+                        "state": "UP",
+                        "uptime": "00:03:15"
+                      }
+                    }
+                  },
+                  "10.20.0.3": {
+                    "targets": {
+                      "172.16.0.3/32": {
+                        "attribute": "D",
+                        "entry_count": 1,
+                        "peer_tunnel_address": "172.16.0.3",
+                        "state": "UP",
+                        "uptime": "00:02:43"
+                      }
+                    }
+                  }
+                },
+                "protect": "CAP-DMVPN",
+                "protocol_transport": "multi-GRE/IP",
+                "state": "up",
+                "total_nbma_peers": 2,
+                "tunnel_destination": "Multipoint",
+                "tunnel_source": "10.20.0.1",
+                "tunnel_vrf": "global",
+                "type": "Hub",
+                "vrf": "global"
+              },
+              "IPv6": {
+                "address": "2001:DB8:172::1",
+                "interface_state_control": "Disabled",
+                "line_protocol": "up",
+                "nhrp_event_publisher": "Disabled",
+                "peers": {
+                  "10.20.0.2": {
+                    "targets": {
+                      "2001:DB8:172::2/128": {
+                        "attribute": "D",
+                        "entry_count": 2,
+                        "peer_number": 1,
+                        "peer_tunnel_address": "2001:DB8:172::2",
+                        "state": "UP",
+                        "uptime": "00:03:15"
+                      },
+                      "FE80::172:2/128": {
+                        "attribute": "D",
+                        "entry_count": 0,
+                        "peer_number": 2,
+                        "peer_tunnel_address": "2001:DB8:172::2",
+                        "state": "UP",
+                        "uptime": "00:03:15"
+                      }
+                    }
+                  },
+                  "10.20.0.3": {
+                    "targets": {
+                      "2001:DB8:172::3/128": {
+                        "attribute": "D",
+                        "entry_count": 2,
+                        "peer_number": 3,
+                        "peer_tunnel_address": "2001:DB8:172::3",
+                        "state": "UP",
+                        "uptime": "00:02:43"
+                      },
+                      "FE80::172:3/128": {
+                        "attribute": "D",
+                        "entry_count": 0,
+                        "peer_number": 4,
+                        "peer_tunnel_address": "2001:DB8:172::3",
+                        "state": "UP",
+                        "uptime": "00:02:43"
+                      }
+                    }
+                  }
+                },
+                "protect": "CAP-DMVPN",
+                "protocol_transport": "multi-GRE/IP",
+                "state": "up",
+                "total_nbma_peers": 2,
+                "tunnel_destination": "Multipoint",
+                "tunnel_source": "10.20.0.1",
+                "tunnel_vrf": "global",
+                "type": "Hub",
+                "vrf": "global"
+              }
+            },
+            "crypto_sessions": {
+              "10.20.0.2": {
+                "ike_sa": {
+                  "connid": 1001,
+                  "lifetime": "23:56:43",
+                  "local_address": "10.20.0.1",
+                  "local_port": 500,
+                  "remote_address": "10.20.0.2",
+                  "remote_port": 500,
+                  "sa_status": "Active",
+                  "version": "v1"
+                },
+                "ipsec_flow": {
+                  "permit 47   host 10.20.0.1 host 10.20.0.2": {
+                    "active_sas": 2,
+                    "inbound": {
+                      "drops": 0,
+                      "lifetime_kb": 4607999,
+                      "lifetime_seconds": 3404,
+                      "packets": 1
+                    },
+                    "origin": "crypto map",
+                    "outbound": {
+                      "drops": 0,
+                      "lifetime_kb": 4607999,
+                      "lifetime_seconds": 3404,
+                      "packets": 1
+                    },
+                    "outbound_spi": "0x23E3CC60",
+                    "transform": "esp-256-aes esp-sha256-hmac"
+                  }
+                },
+                "phase1_id": "10.20.0.2",
+                "session_id": 0,
+                "shared": true,
+                "socket_state": "Open",
+                "status": "UP-ACTIVE"
+              },
+              "10.20.0.3": {
+                "ike_sa": {
+                  "connid": 1002,
+                  "lifetime": "23:57:16",
+                  "local_address": "10.20.0.1",
+                  "local_port": 500,
+                  "remote_address": "10.20.0.3",
+                  "remote_port": 500,
+                  "sa_status": "Active",
+                  "version": "v1"
+                },
+                "ipsec_flow": {
+                  "permit 47   host 10.20.0.1 host 10.20.0.3": {
+                    "active_sas": 2,
+                    "inbound": {
+                      "drops": 0,
+                      "lifetime_kb": 4607999,
+                      "lifetime_seconds": 3436,
+                      "packets": 3
+                    },
+                    "origin": "crypto map",
+                    "outbound": {
+                      "drops": 0,
+                      "lifetime_kb": 4607999,
+                      "lifetime_seconds": 3436,
+                      "packets": 2
+                    },
+                    "outbound_spi": "0x830189DE",
+                    "transform": "esp-256-aes esp-sha256-hmac"
+                  }
+                },
+                "phase1_id": "10.20.0.3",
+                "session_id": 0,
+                "shared": true,
+                "socket_state": "Open",
+                "status": "UP-ACTIVE"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Spoke with IPv4 and IPv6 next hop servers and a shared crypto session",
+      "input": "Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete\n\tN - NATed, L - Local, X - No Socket\n\tT1 - Route Installed, T2 - Nexthop-override, B - BGP\n\tC - CTS Capable, I2 - Temporary\n\t# Ent --> Number of NHRP entries with same NBMA peer\n\tNHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n\tUpDn Time --> Up or Down Time for a Tunnel\n==========================================================================\n\nInterface Tunnel0 is up/up, Addr. is 172.16.0.2, VRF \"global\" \n   Tunnel Src./Dest. addr: 10.20.0.2/Multipoint, Tunnel VRF \"global\"\n   Protocol/Transport: \"multi-GRE/IP\", Protect \"CAP-DMVPN\" \n   Interface State Control: Disabled\n   nhrp event-publisher : Disabled\n\nIPv4 NHS:\n172.16.0.1  RE  NBMA Address: 10.20.0.1 priority = 0 cluster = 0\nType:Spoke, Total NBMA Peers (v4/v6): 1\n\n# Ent  Peer NBMA Addr Peer Tunnel Add State  UpDn Tm Attrb    Target Network\n----- --------------- --------------- ----- -------- ----- -----------------\n    1 10.20.0.1            172.16.0.1    UP 00:03:24     S      172.16.0.1/32\n\nInterface Tunnel0 is up/up, Addr. is 2001:DB8:172::2, VRF \"global\" \n   Tunnel Src./Dest. addr: 10.20.0.2/Multipoint, Tunnel VRF \"global\"\n   Protocol/Transport: \"multi-GRE/IP\", Protect \"CAP-DMVPN\" \n   Interface State Control: Disabled\n   nhrp event-publisher : Disabled\n\nIPv6 NHS:\n2001:DB8:172::1  RE  NBMA Address: 10.20.0.1 priority = 0 cluster = 0\nType:Spoke, Total NBMA Peers (v4/v6): 1\n    1.Peer NBMA Address: 10.20.0.1\n\tTunnel IPv6 Address: 2001:DB8:172::1\n\tIPv6 Target Network: 2001:DB8:172::1/128\n\t# Ent: 2, Status: UP, UpDn Time: 00:03:24, Cache Attrib: S\n    2.Peer NBMA Address: 10.20.0.1\n\tTunnel IPv6 Address: FE80::172:1\n\tIPv6 Target Network: FE80::172:1/128\n\t# Ent: 0, Status: NHRP, UpDn Time: never, Cache Attrib: S\n\n\nCrypto Session Details: \n--------------------------------------------------------------------------------\n\nInterface: Tunnel0\nSession: [0x7123E4A5CF38]\n  Session ID: 0  \n  IKEv1 SA: local 10.20.0.2/500 remote 10.20.0.1/500 Active \n          Capabilities:(none) connid:1001 lifetime:23:56:34\n  Crypto Session Status: UP-ACTIVE     \n  fvrf: (none),\tPhase1_id: 10.20.0.1\n  IPSEC FLOW: permit 47   host 10.20.0.2 host 10.20.0.1 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) 0/3395\n        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) 0/3395\n   Outbound SPI : 0xEB4B1B83, transform : esp-256-aes esp-sha256-hmac \n    Socket State: Open\n\nInterface: Tunnel0\nShared session: [0x7123E4A5CF38] printed earlier\n\nPending DMVPN Sessions:\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel0": {
+            "address_families": {
+              "IPv4": {
+                "address": "172.16.0.2",
+                "interface_state_control": "Disabled",
+                "line_protocol": "up",
+                "nhrp_event_publisher": "Disabled",
+                "nhs": {
+                  "172.16.0.1": {
+                    "cluster": 0,
+                    "nbma_address": "10.20.0.1",
+                    "priority": 0,
+                    "status": "RE"
+                  }
+                },
+                "peers": {
+                  "10.20.0.1": {
+                    "targets": {
+                      "172.16.0.1/32": {
+                        "attribute": "S",
+                        "entry_count": 1,
+                        "peer_tunnel_address": "172.16.0.1",
+                        "state": "UP",
+                        "uptime": "00:03:24"
+                      }
+                    }
+                  }
+                },
+                "protect": "CAP-DMVPN",
+                "protocol_transport": "multi-GRE/IP",
+                "state": "up",
+                "total_nbma_peers": 1,
+                "tunnel_destination": "Multipoint",
+                "tunnel_source": "10.20.0.2",
+                "tunnel_vrf": "global",
+                "type": "Spoke",
+                "vrf": "global"
+              },
+              "IPv6": {
+                "address": "2001:DB8:172::2",
+                "interface_state_control": "Disabled",
+                "line_protocol": "up",
+                "nhrp_event_publisher": "Disabled",
+                "nhs": {
+                  "2001:DB8:172::1": {
+                    "cluster": 0,
+                    "nbma_address": "10.20.0.1",
+                    "priority": 0,
+                    "status": "RE"
+                  }
+                },
+                "peers": {
+                  "10.20.0.1": {
+                    "targets": {
+                      "2001:DB8:172::1/128": {
+                        "attribute": "S",
+                        "entry_count": 2,
+                        "peer_number": 1,
+                        "peer_tunnel_address": "2001:DB8:172::1",
+                        "state": "UP",
+                        "uptime": "00:03:24"
+                      },
+                      "FE80::172:1/128": {
+                        "attribute": "S",
+                        "entry_count": 0,
+                        "peer_number": 2,
+                        "peer_tunnel_address": "FE80::172:1",
+                        "state": "NHRP",
+                        "uptime": "never"
+                      }
+                    }
+                  }
+                },
+                "protect": "CAP-DMVPN",
+                "protocol_transport": "multi-GRE/IP",
+                "state": "up",
+                "total_nbma_peers": 1,
+                "tunnel_destination": "Multipoint",
+                "tunnel_source": "10.20.0.2",
+                "tunnel_vrf": "global",
+                "type": "Spoke",
+                "vrf": "global"
+              }
+            },
+            "crypto_sessions": {
+              "10.20.0.1": {
+                "ike_sa": {
+                  "connid": 1001,
+                  "lifetime": "23:56:34",
+                  "local_address": "10.20.0.2",
+                  "local_port": 500,
+                  "remote_address": "10.20.0.1",
+                  "remote_port": 500,
+                  "sa_status": "Active",
+                  "version": "v1"
+                },
+                "ipsec_flow": {
+                  "permit 47   host 10.20.0.2 host 10.20.0.1": {
+                    "active_sas": 2,
+                    "inbound": {
+                      "drops": 0,
+                      "lifetime_kb": 0,
+                      "lifetime_seconds": 3395,
+                      "packets": 0
+                    },
+                    "origin": "crypto map",
+                    "outbound": {
+                      "drops": 0,
+                      "lifetime_kb": 0,
+                      "lifetime_seconds": 3395,
+                      "packets": 0
+                    },
+                    "outbound_spi": "0xEB4B1B83",
+                    "transform": "esp-256-aes esp-sha256-hmac"
+                  }
+                },
+                "phase1_id": "10.20.0.1",
+                "session_id": 0,
+                "shared": true,
+                "socket_state": "Open",
+                "status": "UP-ACTIVE"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

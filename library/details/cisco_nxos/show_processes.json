@@ -10,37 +10,40 @@
           "key": "str",
           "key_description": "Process name.",
           "value": {
-            "name": "ProcessEntry",
-            "fields": {
-              "state": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "type": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "start_cnt": {
-                "type": "int",
-                "required": true,
-                "description": null
-              },
-              "pid": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "pc": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "tty": {
-                "type": "int",
-                "required": false,
-                "description": null
+            "type": "list",
+            "items": {
+              "name": "ProcessEntry",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "start_cnt": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "pid": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "pc": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "tty": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
               }
             }
           }
@@ -56,54 +59,68 @@
       "input": "\nN95_1# show processes\n\nPID    State  PC        Start_cnt    TTY   Type  Process\n-----  -----  --------  -----------  ----  ----  -------------\n    1      S  b8dffed3            1     -     O  init\n    4      S         0            1     -     O  kworker/0:0\n   10      S         0            1     -     O  ksoftirqd/1\n26668      S  cbdcd9b3            1     -     O  rsyslogd\n26675      S  9c608843            1     -     O  dbus-daemon\n26687      S  e4385a40            1     0     O  agetty\n    -     NR         -            0     -     X  ldap\n\nState: R(runnable), S(sleeping), Z(defunct)\n\nType:  U(unknown), O(non sysmgr)\n       VL(vdc-local), VG(vdc-global), VU(vdc-unaware)\n       NR(not running), ER(terminated etc)\n",
       "expected": {
         "processes": {
-          "agetty": {
-            "pc": "e4385a40",
-            "pid": 26687,
-            "start_cnt": 1,
-            "state": "S",
-            "tty": 0,
-            "type": "O"
-          },
-          "dbus-daemon": {
-            "pc": "9c608843",
-            "pid": 26675,
-            "start_cnt": 1,
-            "state": "S",
-            "type": "O"
-          },
-          "init": {
-            "pc": "b8dffed3",
-            "pid": 1,
-            "start_cnt": 1,
-            "state": "S",
-            "type": "O"
-          },
-          "ksoftirqd/1": {
-            "pc": "0",
-            "pid": 10,
-            "start_cnt": 1,
-            "state": "S",
-            "type": "O"
-          },
-          "kworker/0:0": {
-            "pc": "0",
-            "pid": 4,
-            "start_cnt": 1,
-            "state": "S",
-            "type": "O"
-          },
-          "ldap": {
-            "start_cnt": 0,
-            "state": "NR",
-            "type": "X"
-          },
-          "rsyslogd": {
-            "pc": "cbdcd9b3",
-            "pid": 26668,
-            "start_cnt": 1,
-            "state": "S",
-            "type": "O"
-          }
+          "init": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 1,
+              "pc": "b8dffed3"
+            }
+          ],
+          "kworker/0:0": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 4,
+              "pc": "0"
+            }
+          ],
+          "ksoftirqd/1": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 10,
+              "pc": "0"
+            }
+          ],
+          "rsyslogd": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 26668,
+              "pc": "cbdcd9b3"
+            }
+          ],
+          "dbus-daemon": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 26675,
+              "pc": "9c608843"
+            }
+          ],
+          "agetty": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 26687,
+              "pc": "e4385a40",
+              "tty": 0
+            }
+          ],
+          "ldap": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ]
         }
       }
     },
@@ -112,16 +129,3058 @@
       "input": "PID    State  PC        Start_cnt    TTY   Type  Process\n-----  -----  --------  -----------  ----  ----  -------------\n    -     NR         -            0     -     X  ldap\n    -     NR         -            0     -     X  radius\n",
       "expected": {
         "processes": {
-          "ldap": {
-            "start_cnt": 0,
-            "state": "NR",
-            "type": "X"
-          },
-          "radius": {
-            "start_cnt": 0,
-            "state": "NR",
-            "type": "X"
-          }
+          "ldap": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "radius": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Repeated running and stopped processes, including names with and without a PID",
+      "input": "PID    State  PC        Start_cnt    TTY   Type  Process\n-----  -----  --------  -----------  ----  ----  -------------\n    1      S                 0            1     -     O  init\n 4953      S                 0            1     -     O  bootflash_sync.\n 4974      S                 0            1     -     O  inotifywait\n 5566      S                 0            1     -    VU  xinetd\n 5567      S                 0            1     -    VU  tftpd\n 5568      S                 0            1     -    VU  sdwrapd\n 5570      S                 0            1     -    VU  fw_app\n 5575      S                 0            1     -    VG  platform\n 5578      S                 0            1     -    VU  dme_bootup_proxy\n 5579      S                 0            1     -    VU  dme_proxy\n 5580      S                 0            1     -    VU  event_manager\n 5581      S                 0            1     -    VU  mts_telemetry_mgr\n 5582      S                 0            1     -    VU  policyelem\n 5614      S                 0            1     -    VL  syslogd\n 5615      S                 0            1     -    VL  vshd\n 5616      S                 0            1     -    VL  template_manager\n 5617      S                 0            1     -    VU  tamnw\n 5618      S                 0            1     -    VL  smm\n 5619      S                 0            1     -    VU  psshelper\n 5620      S                 0            1     -    VL  pixm_vl\n 5621      S                 0            1     -    VG  pixm_gl\n 5622      S                 0            1     -    VU  nginx_dme\n 5623      S                 0            1     -    VL  mmode\n 5625      S                 0            1     -    VL  kim\n 5627      S                 0            1     -    VG  fs-daemon\n 5628      S                 0            1     -    VL  feature-mgr\n 5629      S                 0            1     -    VL  confcheck\n 5630      S                 0            1     -    VU  capability\n 5631      S                 0            1     -    VG  bloggerd\n 5632      S                 0            1     -    VU  psshelper_gsvc\n 5636      S                 0            1     -     O  tams_proc\n 5664      S                 0            1     -     O  tamd_proc\n 5668      S                 0            1     -    VL  clis\n 5669      S                 0            1     -    VG  licmgr\n 5704      S                 0            1     -     O  sh\n 5705      S                 0            1     -     O  top\n 5706      S                 0            1     -     O  grep\n 5744      S                 0            1     -     O  klogd\n 5747      S                 0            1     -    VL  xmlma\n 5749      S                 0            1     -    VL  vmm\n 5752      S                 0            1     -    VU  usbhsd\n 5753      S                 0            1     -    VU  ttyd\n 5754      S                 0            1     -    VG  sysinfo\n 5758      S                 0            1     -    VL  snmpmib_proc\n 5759      S                 0            1     -    VL  sksd\n 5767      S                 0            1     -    VG  res_mgr\n 5768      S                 0            1     -    VG  plugin\n 5773      S                 0            1     -    VU  plog_sup\n 5775      S                 0            1     -    VU  patch-installer\n 5776      S                 0            1     -    VU  nxapi\n 5777      S                 0            1     -    VL  mvsh\n 5778      S                 0            1     -    VL  mts_mgr\n 5779      S                 0            1     -    VL  mping_server\n 5780      S                 0            1     -    VU  module\n 5782      S                 0            1     -    VL  issu_helper\n 5783      S                 0            1     -    VL  evms\n 5784      S                 0            1     -    VU  epld_upgrade_stdby\n 5785      S                 0            1     -    VG  diagclient\n 5786      S                 0            1     -    VU  dhclient\n 5787      S                 0            1     -    VU  crdcfg_server\n 5788      S                 0            1     -    VU  core-dmon\n 5789      S                 0            1     -    VG  clk_mgr\n 5790      S                 0            1     -    VU  bios_daemon\n 5791      S                 0            1     -    VL  ascii-cfg\n 5792      S                 0            1     -    VL  securityd\n 5793      S                 0            1     -    VL  cert_enroll\n 5794      S                 0            1     -    VL  aaa\n 5795      S                 0            1     -    VU  obfl\n 5845      S                 0            1     -    VL  aclmgr\n 5853      S                 0            1     -    VL  l3vm\n 5854      S                 0            1     -    VL  urib\n 5873      S                 0            1     -    VL  evmc\n 5882      S                 0            1     -    VU  device_test\n 5883      S                 0            1     -    VG  xbar\n 6054      S                 0            1     -    VU  ExceptionLog\n 6055      S                 0            1     -    VU  bootvar\n 6056      S                 0            1     -    VU  cardclient\n 6057      S                 0            1     -    VG  diagmgr\n 6058      S                 0            1     -    VG  ifmgr\n 6108      S                 0            1     -    VL  adjmgr\n 6109      S                 0            1     -    VL  u6rib\n 6124      S                 0            1     -     O  incrond\n 6126      S                 0            1     -    VL  npacl\n 6141      S                 0            1     -    VG  vdc_mgr\n 6172      S                 0            1     -    VU  statsclient\n 6196      S                 0            1     -    VL  arp\n 6197      S                 0            1     -    VL  icmpv6\n 6198      S                 0            1     -    VL  pktmgr\n 6222      S                 0            1     -    VL  netstack\n 6252      S                 0            1     -    VL  radius\n 6253      S                 0            1     -    VL  cdp\n 6254      S                 0            1     -    VL  cfs\n 6255      S                 0            1     -    VL  ip_dummy\n 6256      S                 0            1     -    VL  ipv6_dummy\n 6260      S                 0            1     -    VL  otm\n 6261      S                 0            1     -    VL  snmpd\n 6262      S                 0            1     -    VL  tcpudp_dummy\n 6265      S                 0            1     -    VL  dcos-xinetd\n 6311      S                 0            1     -     O  ksmtuned.sh\n 6318      S                 0            1     -    VL  callhome\n 8910      S                 0            1     -     O  nginx\n 8911      S                 0            1     -     O  nginx\n 8912      S                 0            1     -     O  nginx\n 8913      S                 0            1     -     O  nginx\n 9217      S                 0            1     -    VL  port-profile\n 9227      S                 0            1     -    VL  vman\n 9231      S                 0            1     -    VU  tpmon\n 9232      S                 0            1     -    VL  spm\n 9233      S                 0            1     -    VL  sdaa\n 9234      S                 0            1     -    VL  rpm\n 9236      S                 0            1     -    VU  policy_mgr\n 9238      S                 0            1     -    VG  pltfm_config\n 9239      S                 0            1     -    VL  plcmgr\n 9240      S                 0            1     -    VL  pfstat\n 9267      S                 0            1     -    VL  ntp\n 9268      S                 0            1     -    VU  nia-mgr\n 9269      S                 0            1     -    VU  nbproxy\n 9270      S                 0            1     -    VL  monitor\n 9271      S                 0            1     -    VL  mld\n 9273      S                 0            1     -    VL  lim\n 9276      S                 0            1     -    VL  l2rib\n 9277      S                 0            1     -    VL  kafka\n 9278      S                 0            1     -    VL  ipfib\n 9279      S                 0            1     -    VU  intersight\n 9282      S                 0            1     -    VL  igmp\n 9285      S                 0            1     -    VG  icam\n 9286      S                 0            1     -    VL  eth_port_channel\n 9287      S                 0            1     -    VL  eltm\n 9288      S                 0            1     -    VL  ecp\n 9289      S                 0            1     -    VU  dcgrpc\n 9290      S                 0            1     -    VU  dc_nae\n 9291      S                 0            1     -    VU  cnmi\n 9292      S                 0            1     -    VU  cfg_cmp\n 9293      S                 0            1     -    VL  adbm\n 9294      S                 0            1     -    VL  acllog\n 9367      S                 0            1     -    VL  eth_dstats\n 9368      S                 0            1     -    VL  ipqosmgr\n 9393      S                 0            1     -    VL  vlan_mgr\n 9440      S                 0            1     -    VL  aclqos\n 9446      S                 0            1     -    VG  diag_port_lb\n 9447      S                 0            1     -    VL  ethpm\n 9448      S                 0            1     -    VL  l2fm\n 9508      S                 0            1     -     O  sshd\n 9524      S                 0            1     -    VL  stp\n 9525      S                 0            1     -    VU  stripcl\n 9587      S                 0            1     -    VU  copp\n 9596      S                 0            1     -    VL  ufdm\n 9597      S                 0            1     -    VL  u2\n 9599      S                 0            1     -    VL  sal\n 9600      S                 0            1     -    VL  ofm\n 9601      S                 0            1     -    VL  mrib\n 9602      S                 0            1     -    VL  mfdm\n 9603      S                 0            1     -    VL  mcm\n 9604      S                 0            1     -    VL  m6rib\n 9605      S                 0            1     -    VL  l2pt\n 9700      S                 0            1     -    VL  m2rib\n 9706      S                 0            1     -     O  nxpython3\n10041      S                 0            1     -     O  nxpython3\n10042      S                 0            1     -     O  nxpython3\n10043      S                 0            1     -     O  nxpython3\n12517      S                 0            1     -    VL  lldp\n14352      S                 0            1     0     O  getty\n15117      S                 0            2     -    VU  nxos_dc\n16597      S                 0            1     -    VL  interface-vlan\n16653      S                 0            1     -    VL  hsrp_engine\n16701      S                 0            1     -    VL  nve\n16780      S                 0            1     -    VL  hmm\n17161      S                 0            1     -    VL  ospf\n17288      S                 0            1     -    VL  bgp\n18658      S                 0            1     -     O  rpcbind\n18757      S                 0            1     -    VL  mpls\n18797      S                 0            1     -    VL  ulib\n19274      S                 0            1     -     O  rpc.mountd\n19281      S                 0            1     -     O  rpc.statd\n21635      S                 0            1     -     O  python3\n22534      S                 0            1     -     O  crond\n22539      S                 0            1     -     O  crond\n22544      S                 0            1     -     O  sh\n22551      S                 0            1     -     O  sleep\n22698      S                 0            1     -     O  mcelog\n23095      S                 0            1     -     O  sh\n23096      S                 0            1     -     O  nxpython3\n23102      S                 0            1     -     O  dcos_sshd\n23153      S                 0            1     -     O  dcos_sshd\n23155      S                 0            1     3     O  vsh.bin\n23699      S                 0            1     -     O  sleep\n25690      S                 0            1     -     O  libvirtd_mon.sh\n25691      S                 0            1     -     O  sh\n25692      S                 0            1     -    VG  sysmgr\n25699      S                 0            1     -     O  inotifywait\n25708      S                 0            1     -     O  libvirtd\n    -     NR         -            0     -     X  Flexlink\n    -     NR         -            0     -     X  ldap\n    -     NR         -            0     -     X  tacacs\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  rip\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  rip\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  rip\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  rip\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  eigrp\n    -     NR         -            0     -     X  isis\n    -     NR         -            0     -     X  ospf\n    -     NR         -            0     -     X  ospfv3\n    -     NR         -            0     -     X  acl\n    -     NR         -            0     -     X  appmgr\n    -     NR         -            0     -     X  assoc_mgr\n    -     NR         -            0     -     X  bfd\n    -     NR         -            0     -     X  bfd_app\n    -     NR         -            0     -     X  container-tracker\n    -     NR         -            0     -     X  cryptopqc\n    -     NR         -            0     -     X  cts\n    -     NR         -            0     -     X  device-alias\n    -     NR         -            0     -     X  dhcp_snoop\n    -     NR         -            0     -     X  dme_copyrs_backend\n    -     NR         -            0     -     X  dme_example_backend\n    -     NR         -            0     -     X  dme_ha_backend\n    -     NR         -            0     -     X  dme_motl_backend\n    -     NR         -            0     -     X  dme_motl_example_backend\n    -     NR         -            0     -     X  dme_restart_backend\n    -     NR         -            0     -     X  dme_test_backend\n    -     NR         -            0     -     X  dot1x\n    -     NR         -            0     -     X  dpvm\n    -     NR         -            0     -     X  epbr\n    -     NR         -            0     -     X  epld_upgrade\n    -     NR         -            0     -     X  epp\n    -     NR         -            0     -     X  eth-port-sec\n    -     NR         -            0     -     X  evb\n    -     NR         -            0     -     X  evmed\n    -     NR         -            0     -     X  fabric_mcast\n    -     NR         -            0     -     X  fcdomain\n    -     NR         -            0     -     X  fcfwd\n    -     NR         -            0     -     X  fcns\n    -     NR         -            0     -     X  fcoe_mgr\n    -     NR         -            0     -     X  fcs\n    -     NR         -            0     -     X  fdmi\n    -     NR         -            0     -     X  flogi\n    -     NR         -            0     -     X  fspf\n    -     NR         -            0     -     X  fsync_mgr\n    -     NR         -            0     -     X  grpc\n    -     NR         -            0     -     X  grpctunnel\n    -     NR         -            0     -     X  hw_telemetry\n    -     NR         -            0     -     X  imp\n    -     NR         -            0     -     X  installer\n    -     NR         -            0     -     X  iscm\n    -     NR         -            0     -     X  lacp\n    -     ER         -     16777216     -     X  lcdc3_syncpoint1\n    -     ER         -     16777216     -     X  lcdc3_syncpoint2\n    -     ER         -     16777216     -     X  lcdc3_syncpoint3\n    -     ER         -     16777216     -     X  lcdc3_syncpoint4\n    -     ER         -     16777216     -     X  lcdc3_syncpoint5\n    -     NR         -            0     -     X  ldp\n    -     ER         -     16777216     -     X  lmgrd\n    -     ER         -     16777216     -     X  lpss_shm_mon\n    -     NR         -            0     -     X  mcastfwd\n    -     NR         -            0     -     X  mcastfwdv6\n    -     NR         -            0     -     X  mdns\n    -     NR         -            0     -     X  mpls_oam\n    -     NR         -            0     -     X  mpls_static\n    -     NR         -            0     -     X  msdp\n    -     NR         -            0     -     X  nat\n    -     NR         -            0     -     X  nbm\n    -     NR         -            0     -     X  netconf\n    -     NR         -            0     -     X  nfm\n    -     NR         -            0     -     X  ngmvpn\n    -     NR         -            0     -     X  ngoam\n    -     NR         -            0     -     X  npv\n    -     NR         -            0     -     X  nx_grpc\n    -     NR         -            0     -     X  nxsdk_app1\n    -     NR         -            0     -     X  nxsdk_app10\n    -     NR         -            0     -     X  nxsdk_app11\n    -     NR         -            0     -     X  nxsdk_app12\n    -     NR         -            0     -     X  nxsdk_app13\n    -     NR         -            0     -     X  nxsdk_app14\n    -     NR         -            0     -     X  nxsdk_app15\n    -     NR         -            0     -     X  nxsdk_app16\n    -     NR         -            0     -     X  nxsdk_app17\n    -     NR         -            0     -     X  nxsdk_app18\n    -     NR         -            0     -     X  nxsdk_app19\n    -     NR         -            0     -     X  nxsdk_app2\n    -     NR         -            0     -     X  nxsdk_app20\n    -     NR         -            0     -     X  nxsdk_app21\n    -     NR         -            0     -     X  nxsdk_app22\n    -     NR         -            0     -     X  nxsdk_app23\n    -     NR         -            0     -     X  nxsdk_app24\n    -     NR         -            0     -     X  nxsdk_app25\n    -     NR         -            0     -     X  nxsdk_app26\n    -     NR         -            0     -     X  nxsdk_app27\n    -     NR         -            0     -     X  nxsdk_app28\n    -     NR         -            0     -     X  nxsdk_app29\n    -     NR         -            0     -     X  nxsdk_app3\n    -     NR         -            0     -     X  nxsdk_app30\n    -     NR         -            0     -     X  nxsdk_app31\n    -     NR         -            0     -     X  nxsdk_app32\n    -     NR         -            0     -     X  nxsdk_app4\n    -     NR         -            0     -     X  nxsdk_app5\n    -     NR         -            0     -     X  nxsdk_app6\n    -     NR         -            0     -     X  nxsdk_app7\n    -     NR         -            0     -     X  nxsdk_app8\n    -     NR         -            0     -     X  nxsdk_app9\n    -     NR         -            0     -     X  nxsdk_mgr\n    -     NR         -            0     -     X  openconfig\n    -     ER         -     16777216     -     X  pfm_dummy\n    -     NR         -            0     -     X  pim\n    -     NR         -            0     -     X  pim6\n    -     NR         -     16777216     -     X  pltm\n    -     NR         -            0     -     X  pnp\n    -     NR         -            0     -     X  poap\n    -     NR         -            0     -     X  poe\n    -     NR         -            0     -     X  port\n    -     NR         -            0     -     X  port-channel\n    -     NR         -            0     -     X  port-resources\n    -     NR         -            0     -     X  port-security\n    -     NR         -            0     -     X  private-vlan\n    -     NR         -            0     -     X  ptp\n    -     NR         -            0     -     X  rdl\n    -     NR         -            0     -     X  restconf\n    -     NR         -            0     -     X  rib\n    -     NR         -            0     -     X  rscn\n    -     NR         -            0     -     X  scheduler\n    -     NR         -            0     -     X  scsi-target\n    -     NR         -            0     -     X  segment-routing\n    -     ER         -     16777216     -     X  sensor\n    -     NR         -            0     -     X  sflow\n    -     NR         -            0     -     X  sla_responder\n    -     NR         -            0     -     X  sla_sender\n    -     NR         -            0     -     X  sla_twamp\n    -     NR         -            0     -     X  srte\n    -     NR         -            0     -     X  telemetry\n    -     NR         -            0     -     X  tun_enc_mgr\n    -     NR         -            0     -     X  tunnel\n    -     NR         -            0     -     X  u2rib\n    -     NR         -            0     -     X  udld\n    -     NR         -            0     -     X  vbuilder\n    -     NR         -            0     -     X  vim\n    -     NR         -            0     -     X  vpc\n    -     NR         -            0     -     X  vrrp-cfg\n    -     NR         -            0     -     X  vrrp-eng\n    -     NR         -            0     -     X  vrrpv3\n    -     NR         -            0     -     X  vsan\n    -     NR         -            0     -     X  vtp\n    -     NR         -            0     -     X  wwn\n    -     NR         -            0     -     X  zone\n\nState: R(runnable), S(sleeping), Z(defunct)\n\nType:  U(unknown), O(non sysmgr)\n       VL(vdc-local), VG(vdc-global), VU(vdc-unaware)\n       NR(not running), ER(terminated etc)\n",
+      "expected": {
+        "processes": {
+          "init": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 1,
+              "pc": "0"
+            }
+          ],
+          "bootflash_sync.": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 4953,
+              "pc": "0"
+            }
+          ],
+          "inotifywait": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 4974,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 25699,
+              "pc": "0"
+            }
+          ],
+          "xinetd": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5566,
+              "pc": "0"
+            }
+          ],
+          "tftpd": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5567,
+              "pc": "0"
+            }
+          ],
+          "sdwrapd": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5568,
+              "pc": "0"
+            }
+          ],
+          "fw_app": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5570,
+              "pc": "0"
+            }
+          ],
+          "platform": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5575,
+              "pc": "0"
+            }
+          ],
+          "dme_bootup_proxy": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5578,
+              "pc": "0"
+            }
+          ],
+          "dme_proxy": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5579,
+              "pc": "0"
+            }
+          ],
+          "event_manager": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5580,
+              "pc": "0"
+            }
+          ],
+          "mts_telemetry_mgr": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5581,
+              "pc": "0"
+            }
+          ],
+          "policyelem": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5582,
+              "pc": "0"
+            }
+          ],
+          "syslogd": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5614,
+              "pc": "0"
+            }
+          ],
+          "vshd": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5615,
+              "pc": "0"
+            }
+          ],
+          "template_manager": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5616,
+              "pc": "0"
+            }
+          ],
+          "tamnw": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5617,
+              "pc": "0"
+            }
+          ],
+          "smm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5618,
+              "pc": "0"
+            }
+          ],
+          "psshelper": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5619,
+              "pc": "0"
+            }
+          ],
+          "pixm_vl": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5620,
+              "pc": "0"
+            }
+          ],
+          "pixm_gl": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5621,
+              "pc": "0"
+            }
+          ],
+          "nginx_dme": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5622,
+              "pc": "0"
+            }
+          ],
+          "mmode": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5623,
+              "pc": "0"
+            }
+          ],
+          "kim": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5625,
+              "pc": "0"
+            }
+          ],
+          "fs-daemon": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5627,
+              "pc": "0"
+            }
+          ],
+          "feature-mgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5628,
+              "pc": "0"
+            }
+          ],
+          "confcheck": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5629,
+              "pc": "0"
+            }
+          ],
+          "capability": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5630,
+              "pc": "0"
+            }
+          ],
+          "bloggerd": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5631,
+              "pc": "0"
+            }
+          ],
+          "psshelper_gsvc": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5632,
+              "pc": "0"
+            }
+          ],
+          "tams_proc": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 5636,
+              "pc": "0"
+            }
+          ],
+          "tamd_proc": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 5664,
+              "pc": "0"
+            }
+          ],
+          "clis": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5668,
+              "pc": "0"
+            }
+          ],
+          "licmgr": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5669,
+              "pc": "0"
+            }
+          ],
+          "sh": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 5704,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 22544,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 23095,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 25691,
+              "pc": "0"
+            }
+          ],
+          "top": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 5705,
+              "pc": "0"
+            }
+          ],
+          "grep": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 5706,
+              "pc": "0"
+            }
+          ],
+          "klogd": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 5744,
+              "pc": "0"
+            }
+          ],
+          "xmlma": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5747,
+              "pc": "0"
+            }
+          ],
+          "vmm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5749,
+              "pc": "0"
+            }
+          ],
+          "usbhsd": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5752,
+              "pc": "0"
+            }
+          ],
+          "ttyd": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5753,
+              "pc": "0"
+            }
+          ],
+          "sysinfo": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5754,
+              "pc": "0"
+            }
+          ],
+          "snmpmib_proc": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5758,
+              "pc": "0"
+            }
+          ],
+          "sksd": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5759,
+              "pc": "0"
+            }
+          ],
+          "res_mgr": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5767,
+              "pc": "0"
+            }
+          ],
+          "plugin": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5768,
+              "pc": "0"
+            }
+          ],
+          "plog_sup": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5773,
+              "pc": "0"
+            }
+          ],
+          "patch-installer": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5775,
+              "pc": "0"
+            }
+          ],
+          "nxapi": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5776,
+              "pc": "0"
+            }
+          ],
+          "mvsh": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5777,
+              "pc": "0"
+            }
+          ],
+          "mts_mgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5778,
+              "pc": "0"
+            }
+          ],
+          "mping_server": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5779,
+              "pc": "0"
+            }
+          ],
+          "module": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5780,
+              "pc": "0"
+            }
+          ],
+          "issu_helper": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5782,
+              "pc": "0"
+            }
+          ],
+          "evms": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5783,
+              "pc": "0"
+            }
+          ],
+          "epld_upgrade_stdby": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5784,
+              "pc": "0"
+            }
+          ],
+          "diagclient": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5785,
+              "pc": "0"
+            }
+          ],
+          "dhclient": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5786,
+              "pc": "0"
+            }
+          ],
+          "crdcfg_server": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5787,
+              "pc": "0"
+            }
+          ],
+          "core-dmon": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5788,
+              "pc": "0"
+            }
+          ],
+          "clk_mgr": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5789,
+              "pc": "0"
+            }
+          ],
+          "bios_daemon": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5790,
+              "pc": "0"
+            }
+          ],
+          "ascii-cfg": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5791,
+              "pc": "0"
+            }
+          ],
+          "securityd": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5792,
+              "pc": "0"
+            }
+          ],
+          "cert_enroll": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5793,
+              "pc": "0"
+            }
+          ],
+          "aaa": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5794,
+              "pc": "0"
+            }
+          ],
+          "obfl": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5795,
+              "pc": "0"
+            }
+          ],
+          "aclmgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5845,
+              "pc": "0"
+            }
+          ],
+          "l3vm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5853,
+              "pc": "0"
+            }
+          ],
+          "urib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5854,
+              "pc": "0"
+            }
+          ],
+          "evmc": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 5873,
+              "pc": "0"
+            }
+          ],
+          "device_test": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 5882,
+              "pc": "0"
+            }
+          ],
+          "xbar": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 5883,
+              "pc": "0"
+            }
+          ],
+          "ExceptionLog": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 6054,
+              "pc": "0"
+            }
+          ],
+          "bootvar": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 6055,
+              "pc": "0"
+            }
+          ],
+          "cardclient": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 6056,
+              "pc": "0"
+            }
+          ],
+          "diagmgr": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 6057,
+              "pc": "0"
+            }
+          ],
+          "ifmgr": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 6058,
+              "pc": "0"
+            }
+          ],
+          "adjmgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6108,
+              "pc": "0"
+            }
+          ],
+          "u6rib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6109,
+              "pc": "0"
+            }
+          ],
+          "incrond": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 6124,
+              "pc": "0"
+            }
+          ],
+          "npacl": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6126,
+              "pc": "0"
+            }
+          ],
+          "vdc_mgr": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 6141,
+              "pc": "0"
+            }
+          ],
+          "statsclient": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 6172,
+              "pc": "0"
+            }
+          ],
+          "arp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6196,
+              "pc": "0"
+            }
+          ],
+          "icmpv6": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6197,
+              "pc": "0"
+            }
+          ],
+          "pktmgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6198,
+              "pc": "0"
+            }
+          ],
+          "netstack": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6222,
+              "pc": "0"
+            }
+          ],
+          "radius": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6252,
+              "pc": "0"
+            }
+          ],
+          "cdp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6253,
+              "pc": "0"
+            }
+          ],
+          "cfs": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6254,
+              "pc": "0"
+            }
+          ],
+          "ip_dummy": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6255,
+              "pc": "0"
+            }
+          ],
+          "ipv6_dummy": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6256,
+              "pc": "0"
+            }
+          ],
+          "otm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6260,
+              "pc": "0"
+            }
+          ],
+          "snmpd": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6261,
+              "pc": "0"
+            }
+          ],
+          "tcpudp_dummy": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6262,
+              "pc": "0"
+            }
+          ],
+          "dcos-xinetd": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6265,
+              "pc": "0"
+            }
+          ],
+          "ksmtuned.sh": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 6311,
+              "pc": "0"
+            }
+          ],
+          "callhome": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 6318,
+              "pc": "0"
+            }
+          ],
+          "nginx": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 8910,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 8911,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 8912,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 8913,
+              "pc": "0"
+            }
+          ],
+          "port-profile": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9217,
+              "pc": "0"
+            }
+          ],
+          "vman": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9227,
+              "pc": "0"
+            }
+          ],
+          "tpmon": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9231,
+              "pc": "0"
+            }
+          ],
+          "spm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9232,
+              "pc": "0"
+            }
+          ],
+          "sdaa": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9233,
+              "pc": "0"
+            }
+          ],
+          "rpm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9234,
+              "pc": "0"
+            }
+          ],
+          "policy_mgr": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9236,
+              "pc": "0"
+            }
+          ],
+          "pltfm_config": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 9238,
+              "pc": "0"
+            }
+          ],
+          "plcmgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9239,
+              "pc": "0"
+            }
+          ],
+          "pfstat": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9240,
+              "pc": "0"
+            }
+          ],
+          "ntp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9267,
+              "pc": "0"
+            }
+          ],
+          "nia-mgr": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9268,
+              "pc": "0"
+            }
+          ],
+          "nbproxy": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9269,
+              "pc": "0"
+            }
+          ],
+          "monitor": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9270,
+              "pc": "0"
+            }
+          ],
+          "mld": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9271,
+              "pc": "0"
+            }
+          ],
+          "lim": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9273,
+              "pc": "0"
+            }
+          ],
+          "l2rib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9276,
+              "pc": "0"
+            }
+          ],
+          "kafka": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9277,
+              "pc": "0"
+            }
+          ],
+          "ipfib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9278,
+              "pc": "0"
+            }
+          ],
+          "intersight": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9279,
+              "pc": "0"
+            }
+          ],
+          "igmp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9282,
+              "pc": "0"
+            }
+          ],
+          "icam": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 9285,
+              "pc": "0"
+            }
+          ],
+          "eth_port_channel": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9286,
+              "pc": "0"
+            }
+          ],
+          "eltm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9287,
+              "pc": "0"
+            }
+          ],
+          "ecp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9288,
+              "pc": "0"
+            }
+          ],
+          "dcgrpc": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9289,
+              "pc": "0"
+            }
+          ],
+          "dc_nae": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9290,
+              "pc": "0"
+            }
+          ],
+          "cnmi": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9291,
+              "pc": "0"
+            }
+          ],
+          "cfg_cmp": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9292,
+              "pc": "0"
+            }
+          ],
+          "adbm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9293,
+              "pc": "0"
+            }
+          ],
+          "acllog": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9294,
+              "pc": "0"
+            }
+          ],
+          "eth_dstats": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9367,
+              "pc": "0"
+            }
+          ],
+          "ipqosmgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9368,
+              "pc": "0"
+            }
+          ],
+          "vlan_mgr": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9393,
+              "pc": "0"
+            }
+          ],
+          "aclqos": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9440,
+              "pc": "0"
+            }
+          ],
+          "diag_port_lb": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 9446,
+              "pc": "0"
+            }
+          ],
+          "ethpm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9447,
+              "pc": "0"
+            }
+          ],
+          "l2fm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9448,
+              "pc": "0"
+            }
+          ],
+          "sshd": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 9508,
+              "pc": "0"
+            }
+          ],
+          "stp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9524,
+              "pc": "0"
+            }
+          ],
+          "stripcl": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9525,
+              "pc": "0"
+            }
+          ],
+          "copp": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 1,
+              "pid": 9587,
+              "pc": "0"
+            }
+          ],
+          "ufdm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9596,
+              "pc": "0"
+            }
+          ],
+          "u2": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9597,
+              "pc": "0"
+            }
+          ],
+          "sal": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9599,
+              "pc": "0"
+            }
+          ],
+          "ofm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9600,
+              "pc": "0"
+            }
+          ],
+          "mrib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9601,
+              "pc": "0"
+            }
+          ],
+          "mfdm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9602,
+              "pc": "0"
+            }
+          ],
+          "mcm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9603,
+              "pc": "0"
+            }
+          ],
+          "m6rib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9604,
+              "pc": "0"
+            }
+          ],
+          "l2pt": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9605,
+              "pc": "0"
+            }
+          ],
+          "m2rib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 9700,
+              "pc": "0"
+            }
+          ],
+          "nxpython3": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 9706,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 10041,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 10042,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 10043,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 23096,
+              "pc": "0"
+            }
+          ],
+          "lldp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 12517,
+              "pc": "0"
+            }
+          ],
+          "getty": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 14352,
+              "pc": "0",
+              "tty": 0
+            }
+          ],
+          "nxos_dc": [
+            {
+              "state": "S",
+              "type": "VU",
+              "start_cnt": 2,
+              "pid": 15117,
+              "pc": "0"
+            }
+          ],
+          "interface-vlan": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 16597,
+              "pc": "0"
+            }
+          ],
+          "hsrp_engine": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 16653,
+              "pc": "0"
+            }
+          ],
+          "nve": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 16701,
+              "pc": "0"
+            }
+          ],
+          "hmm": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 16780,
+              "pc": "0"
+            }
+          ],
+          "ospf": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 17161,
+              "pc": "0"
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "bgp": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 17288,
+              "pc": "0"
+            }
+          ],
+          "rpcbind": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 18658,
+              "pc": "0"
+            }
+          ],
+          "mpls": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 18757,
+              "pc": "0"
+            }
+          ],
+          "ulib": [
+            {
+              "state": "S",
+              "type": "VL",
+              "start_cnt": 1,
+              "pid": 18797,
+              "pc": "0"
+            }
+          ],
+          "rpc.mountd": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 19274,
+              "pc": "0"
+            }
+          ],
+          "rpc.statd": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 19281,
+              "pc": "0"
+            }
+          ],
+          "python3": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 21635,
+              "pc": "0"
+            }
+          ],
+          "crond": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 22534,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 22539,
+              "pc": "0"
+            }
+          ],
+          "sleep": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 22551,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 23699,
+              "pc": "0"
+            }
+          ],
+          "mcelog": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 22698,
+              "pc": "0"
+            }
+          ],
+          "dcos_sshd": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 23102,
+              "pc": "0"
+            },
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 23153,
+              "pc": "0"
+            }
+          ],
+          "vsh.bin": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 23155,
+              "pc": "0",
+              "tty": 3
+            }
+          ],
+          "libvirtd_mon.sh": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 25690,
+              "pc": "0"
+            }
+          ],
+          "sysmgr": [
+            {
+              "state": "S",
+              "type": "VG",
+              "start_cnt": 1,
+              "pid": 25692,
+              "pc": "0"
+            }
+          ],
+          "libvirtd": [
+            {
+              "state": "S",
+              "type": "O",
+              "start_cnt": 1,
+              "pid": 25708,
+              "pc": "0"
+            }
+          ],
+          "Flexlink": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "ldap": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "tacacs": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "eigrp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "isis": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "ospfv3": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "rip": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            },
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "acl": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "appmgr": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "assoc_mgr": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "bfd": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "bfd_app": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "container-tracker": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "cryptopqc": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "cts": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "device-alias": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dhcp_snoop": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dme_copyrs_backend": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dme_example_backend": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dme_ha_backend": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dme_motl_backend": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dme_motl_example_backend": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dme_restart_backend": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dme_test_backend": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dot1x": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "dpvm": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "epbr": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "epld_upgrade": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "epp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "eth-port-sec": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "evb": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "evmed": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fabric_mcast": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fcdomain": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fcfwd": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fcns": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fcoe_mgr": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fcs": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fdmi": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "flogi": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fspf": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "fsync_mgr": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "grpc": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "grpctunnel": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "hw_telemetry": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "imp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "installer": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "iscm": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "lacp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "lcdc3_syncpoint1": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "lcdc3_syncpoint2": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "lcdc3_syncpoint3": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "lcdc3_syncpoint4": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "lcdc3_syncpoint5": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "ldp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "lmgrd": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "lpss_shm_mon": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "mcastfwd": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "mcastfwdv6": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "mdns": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "mpls_oam": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "mpls_static": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "msdp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nat": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nbm": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "netconf": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nfm": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "ngmvpn": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "ngoam": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "npv": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nx_grpc": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app1": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app10": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app11": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app12": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app13": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app14": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app15": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app16": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app17": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app18": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app19": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app2": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app20": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app21": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app22": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app23": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app24": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app25": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app26": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app27": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app28": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app29": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app3": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app30": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app31": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app32": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app4": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app5": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app6": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app7": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app8": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_app9": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "nxsdk_mgr": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "openconfig": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "pfm_dummy": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "pim": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "pim6": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "pltm": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "pnp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "poap": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "poe": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "port": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "port-channel": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "port-resources": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "port-security": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "private-vlan": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "ptp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "rdl": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "restconf": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "rib": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "rscn": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "scheduler": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "scsi-target": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "segment-routing": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "sensor": [
+            {
+              "state": "ER",
+              "type": "X",
+              "start_cnt": 16777216
+            }
+          ],
+          "sflow": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "sla_responder": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "sla_sender": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "sla_twamp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "srte": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "telemetry": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "tun_enc_mgr": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "tunnel": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "u2rib": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "udld": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vbuilder": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vim": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vpc": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vrrp-cfg": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vrrp-eng": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vrrpv3": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vsan": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "vtp": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "wwn": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ],
+          "zone": [
+            {
+              "state": "NR",
+              "type": "X",
+              "start_cnt": 0
+            }
+          ]
         }
       }
     }
