@@ -9,36 +9,24 @@ from muninn.schema import SchemaDoc
 
 
 class DiagnosticReadingWithNulls(TypedDict):
-    """Schema for a single diagnostic measurement with thresholds."""
+    """One measurement with its thresholds."""
 
-    current: float
+    current: float | None
+    status: Annotated[
+        str | None,
+        SchemaDoc(
+            text="Alarm or warning marked next to the reading, such as `low-alarm`."
+        ),
+    ]
     alarm_high: float | None
     alarm_low: float | None
     warning_high: float | None
     warning_low: float | None
 
 
-class TransceiverDetailEntryWithNulls(TypedDict):
-    """Schema for a single interface transceiver detail entry."""
+class LaneWithNulls(TypedDict):
+    """Measurements of one lane."""
 
-    type: str
-    name: str | None
-    part_number: str | None
-    revision: str | None
-    serial_number: str | None
-    nominal_bitrate_mbps: int | None
-    link_lengths: (
-        dict[
-            Annotated[str, SchemaDoc(text="Fiber type, such as `50/125um OM3 fiber`.")],
-            str,
-        ]
-        | None
-    )
-    cisco_id: str | None
-    cisco_extended_id: str | None
-    cisco_part_number: str | None
-    cisco_product_id: str | None
-    cisco_version_id: str | None
     calibration: str | None
     temperature: DiagnosticReadingWithNulls | None
     voltage: DiagnosticReadingWithNulls | None
@@ -46,10 +34,81 @@ class TransceiverDetailEntryWithNulls(TypedDict):
     tx_power: DiagnosticReadingWithNulls | None
     rx_power: DiagnosticReadingWithNulls | None
     transmit_fault_count: int | None
+    description: str | None
+
+
+class TransceiverDetailEntryWithNulls(TypedDict):
+    """One installed transceiver."""
+
+    calibration: str | None
+    temperature: DiagnosticReadingWithNulls | None
+    voltage: DiagnosticReadingWithNulls | None
+    current: DiagnosticReadingWithNulls | None
+    tx_power: DiagnosticReadingWithNulls | None
+    rx_power: DiagnosticReadingWithNulls | None
+    transmit_fault_count: int | None
+    type: str | None
+    name: str | None
+    part_number: str | None
+    revision: str | None
+    serial_number: str | None
+    nominal_bitrate_mbps: int | None
+    nominal_bitrate_per_channel: bool | None
+    min_speed_mbps: int | None
+    max_speed_mbps: int | None
+    link_lengths: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(text="Fiber or cable type, such as `50/125um OM3 fiber`."),
+            ],
+            str,
+        ]
+        | None
+    )
+    cable_type: str | None
+    cable_length: str | None
+    cable_attenuation: str | None
+    cisco_id: str | None
+    cisco_extended_id: str | None
+    cisco_part_number: str | None
+    cisco_product_id: str | None
+    cisco_version_id: str | None
+    cisco_vendor_id: str | None
+    firmware_version: str | None
+    nominal_wavelength_nm: float | None
+    wavelength_tolerance_nm: float | None
+    lane_count: int | None
+    host_lane_count: int | None
+    media_lane_count: int | None
+    max_module_temperature_c: float | None
+    min_module_temperature_c: float | None
+    min_operational_voltage_v: float | None
+    vendor_oui: str | None
+    date_code: str | None
+    clei_code: str | None
+    power_class: str | None
+    max_power_w: float | None
+    near_end_lanes_used: str | None
+    far_end_lane_code: str | None
+    media_interface: str | None
+    advertising_code: str | None
+    host_electrical_interface_code: str | None
+    media_interface_advertising_code: str | None
+    cmis_version: str | None
+    fc_transmitter_type: str | None
+    fc_link_length: str | None
+    transmission_medium: str | None
+    fault_status: str | None
+    diagnostic_monitoring_type: str | None
+    dom: Annotated[
+        str | None, SchemaDoc(text="Digital optical monitoring state as printed.")
+    ]
+    lanes: dict[Annotated[str, SchemaDoc(text="Lane number.")], LaneWithNulls] | None
 
 
 class ShowInterfaceTransceiverDetailsResultWithNulls(TypedDict):
-    """Schema for 'show interface transceiver details' parsed output."""
+    """Installed transceivers by interface."""
 
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")],

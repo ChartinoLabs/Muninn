@@ -1,11 +1,12 @@
-"""Parser for 'show interface transceiver details' command on NX-OS."""
+"""Parse 'show interface transceiver' and its details form on NX-OS and ACI."""
 
 import re
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
+from muninn.exceptions import EmptyOutputError
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -16,34 +17,31 @@ if TYPE_CHECKING:
         ShowInterfaceTransceiverDetailsResultWithNulls,
     )
 
-FiberType = Annotated[str, SchemaDoc("Fiber type, such as `50/125um OM3 fiber`.")]
+Medium = Annotated[str, SchemaDoc("Fiber or cable type, such as `50/125um OM3 fiber`.")]
+LaneNumber = Annotated[str, SchemaDoc("Lane number.")]
 
 
 class DiagnosticReading(TypedDict):
-    """Schema for a single diagnostic measurement with thresholds."""
+    """One measurement with its thresholds."""
 
-    current: float
+    current: NotRequired[float]
+    status: NotRequired[
+        Annotated[
+            str,
+            SchemaDoc(
+                "Alarm or warning marked next to the reading, such as `low-alarm`."
+            ),
+        ]
+    ]
     alarm_high: NotRequired[float]
     alarm_low: NotRequired[float]
     warning_high: NotRequired[float]
     warning_low: NotRequired[float]
 
 
-class TransceiverDetailEntry(TypedDict):
-    """Schema for a single interface transceiver detail entry."""
+class Diagnostics(TypedDict):
+    """Measurements of a transceiver or of one lane."""
 
-    type: str
-    name: NotRequired[str]
-    part_number: NotRequired[str]
-    revision: NotRequired[str]
-    serial_number: NotRequired[str]
-    nominal_bitrate_mbps: NotRequired[int]
-    link_lengths: NotRequired[dict[FiberType, str]]
-    cisco_id: NotRequired[str]
-    cisco_extended_id: NotRequired[str]
-    cisco_part_number: NotRequired[str]
-    cisco_product_id: NotRequired[str]
-    cisco_version_id: NotRequired[str]
     calibration: NotRequired[str]
     temperature: NotRequired[DiagnosticReading]
     voltage: NotRequired[DiagnosticReading]
@@ -53,319 +51,299 @@ class TransceiverDetailEntry(TypedDict):
     transmit_fault_count: NotRequired[int]
 
 
+class Lane(Diagnostics):
+    """Measurements of one lane."""
+
+    description: NotRequired[str]
+
+
+class TransceiverDetailEntry(Diagnostics):
+    """One installed transceiver."""
+
+    type: NotRequired[str]
+    name: NotRequired[str]
+    part_number: NotRequired[str]
+    revision: NotRequired[str]
+    serial_number: NotRequired[str]
+    nominal_bitrate_mbps: NotRequired[int]
+    nominal_bitrate_per_channel: NotRequired[bool]
+    min_speed_mbps: NotRequired[int]
+    max_speed_mbps: NotRequired[int]
+    link_lengths: NotRequired[dict[Medium, str]]
+    cable_type: NotRequired[str]
+    cable_length: NotRequired[str]
+    cable_attenuation: NotRequired[str]
+    cisco_id: NotRequired[str]
+    cisco_extended_id: NotRequired[str]
+    cisco_part_number: NotRequired[str]
+    cisco_product_id: NotRequired[str]
+    cisco_version_id: NotRequired[str]
+    cisco_vendor_id: NotRequired[str]
+    firmware_version: NotRequired[str]
+    nominal_wavelength_nm: NotRequired[float]
+    wavelength_tolerance_nm: NotRequired[float]
+    lane_count: NotRequired[int]
+    host_lane_count: NotRequired[int]
+    media_lane_count: NotRequired[int]
+    max_module_temperature_c: NotRequired[float]
+    min_module_temperature_c: NotRequired[float]
+    min_operational_voltage_v: NotRequired[float]
+    vendor_oui: NotRequired[str]
+    date_code: NotRequired[str]
+    clei_code: NotRequired[str]
+    power_class: NotRequired[str]
+    max_power_w: NotRequired[float]
+    near_end_lanes_used: NotRequired[str]
+    far_end_lane_code: NotRequired[str]
+    media_interface: NotRequired[str]
+    advertising_code: NotRequired[str]
+    host_electrical_interface_code: NotRequired[str]
+    media_interface_advertising_code: NotRequired[str]
+    cmis_version: NotRequired[str]
+    fc_transmitter_type: NotRequired[str]
+    fc_link_length: NotRequired[str]
+    transmission_medium: NotRequired[str]
+    fault_status: NotRequired[str]
+    diagnostic_monitoring_type: NotRequired[str]
+    dom: NotRequired[
+        Annotated[str, SchemaDoc("Digital optical monitoring state as printed.")]
+    ]
+    lanes: NotRequired[dict[LaneNumber, Lane]]
+
+
 class ShowInterfaceTransceiverDetailsResult(TypedDict):
-    """Schema for 'show interface transceiver details' parsed output."""
+    """Installed transceivers by interface."""
 
     interfaces: dict[InterfaceName, TransceiverDetailEntry]
 
 
-# Pattern to match interface header lines like "Ethernet1/1" or "Eth1/17"
-_INTERFACE_PATTERN = re.compile(
-    r"^(?P<intf>(?:Eth(?:ernet)?|mgmt)\S+)\s*$",
-    re.IGNORECASE,
+_PORT = r"(?:eth(?:ernet)?|mgmt|fc)\d\S*"
+_INTERFACE = re.compile(
+    rf"(?P<port>{_PORT})(?:\s+(?:sfp|transceiver) is (?P<state>.+))?", re.I
 )
-
-# Pattern matching "transceiver is present" or "sfp is present"
-_PRESENCE_PATTERN = re.compile(
-    r"^\s*(?:transceiver|sfp)\s+is\s+(?P<status>present|not\s+present)",
-    re.IGNORECASE,
+_PRESENCE = re.compile(r"(?:sfp|transceiver) is (?P<state>.+)", re.I)
+_LANE = re.compile(r"Lane Number\s*:\s*(?P<lane>\d+)\s*(?P<description>.*)", re.I)
+_CALIBRATION = re.compile(r"Diagnostics Information\s+\((?P<calibration>[^)]+)\)")
+_FAULTS = re.compile(r"(?:Transmit|Tx) Fault count\s*[=:]\s*(?P<count>\d+)", re.I)
+_LINK_LENGTH = re.compile(
+    r"Link length (?:supported for )?(?P<medium>.+?) is (?P<length>.+)", re.I
 )
-
-# Key-value patterns for transceiver identification fields
-_KV_PATTERN = re.compile(r"^\s*(?P<key>[a-z][a-z _]+[a-z])\s+is\s+(?P<value>.+)$")
-
-# Diagnostic table row: field, current, alarm_high, alarm_low, warn_high, warn_low
-# Example: Temperature   34.41 C    90.00 C    -45.00 C    85.00 C    -40.00 C
-_DIAG_ROW_PATTERN = re.compile(
-    r"^\s*(?P<field>Temperature|Voltage|Current|Tx Power|Rx Power)\s+"
-    r"(?P<current>-?[\d.]+)\s+\S+\s+"
-    r"(?P<alarm_high>-?[\d.]+)\s+\S+\s+"
-    r"(?P<alarm_low>-?[\d.]+)\s+\S+\s+"
-    r"(?P<warn_high>-?[\d.]+)\s+\S+\s+"
-    r"(?P<warn_low>-?[\d.]+)\s+\S+",
+_VALUE = r"(-?\d[\d.]*|N/A)(?:\s+(?:C|V|mA|dBm))?"
+_READING = re.compile(
+    r"(?:Optical )?(?P<metric>Temperature|Voltage|Current|Tx Power|Rx Power)"
+    rf"\s+(?::\s+)?{_VALUE}(?:\s+(?P<mark>\+\+?|--?))?"
+    rf"(?:\s+{_VALUE}\s+{_VALUE}\s+{_VALUE}\s+{_VALUE})?"
 )
-
-# Transmit Fault Count = 0
-_TX_FAULT_PATTERN = re.compile(
-    r"^\s*Transmit Fault Count\s*=\s*(?P<count>\d+)",
+# The legend printed below the readings.
+_MARKS = {
+    "++": "high-alarm",
+    "+": "high-warning",
+    "--": "low-alarm",
+    "-": "low-warning",
+}
+_THRESHOLDS = ("alarm_high", "alarm_low", "warning_high", "warning_low")
+_SPEEDS = re.compile(
+    r"Supported speeds are - Min speed: (?P<min>\d+) Mb/s, Max speed: (?P<max>\d+) Mb/s"
 )
-
-# Calibration header: "SFP Detail Diagnostics Information (internal calibration)"
-_CALIBRATION_PATTERN = re.compile(
-    r"Detail Diagnostics Information\s+\((?P<cal>[^)]+)\)",
+_MONITORING = re.compile(
+    r"(?P<status>.+), diagnostic monitoring type is (?P<monitoring>\S+)"
 )
+_FC_LINK_LENGTH = re.compile(r"FC Transmitter supports (?P<length>.+) link length")
+_LABEL = re.compile(
+    r"(?P<label>.+?)\s+(?:is|used|for 8 lanes|of lanes)(?:\s+(?P<value>.*))?"
+)
+_CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 
-# Maps raw key strings to TransceiverDetailEntry field names
-_IDENTIFICATION_KEY_MAP: dict[str, str] = {
+_TEXT = {
     "type": "type",
     "name": "name",
     "part number": "part_number",
+    "manufacturer's part number": "part_number",
     "revision": "revision",
     "serial number": "serial_number",
-    "nominal bitrate": "nominal_bitrate_mbps",
+    "cable type": "cable_type",
+    "cable length": "cable_length",
+    "cable attenuation": "cable_attenuation",
     "cisco id": "cisco_id",
     "cisco extended id number": "cisco_extended_id",
+    "cisco extended id": "cisco_extended_id",
     "cisco part number": "cisco_part_number",
     "cisco product id": "cisco_product_id",
     "cisco version id": "cisco_version_id",
+    "cisco vendor id": "cisco_vendor_id",
+    "firmware version": "firmware_version",
+    "vendor oui": "vendor_oui",
+    "date code": "date_code",
+    "clei code": "clei_code",
+    "power class": "power_class",
+    "near-end lanes": "near_end_lanes_used",
+    "far-end lane code": "far_end_lane_code",
+    "media interface": "media_interface",
+    "advertising code": "advertising_code",
+    "host electrical interface code": "host_electrical_interface_code",
+    "media interface advertising code": "media_interface_advertising_code",
+    "cmis version": "cmis_version",
+    "fc transmitter type": "fc_transmitter_type",
+    "transmission medium": "transmission_medium",
+    "dom": "dom",
+}
+_INTEGERS = {
+    "nominal bitrate": "nominal_bitrate_mbps",
+    "nominal bit rate": "nominal_bitrate_mbps",
+    "number": "lane_count",
+    "host lane count": "host_lane_count",
+    "media lane count": "media_lane_count",
+}
+_DECIMALS = {
+    "nominal transmitter wavelength": "nominal_wavelength_nm",
+    "wavelength tolerance": "wavelength_tolerance_nm",
+    "max module temperature": "max_module_temperature_c",
+    "min module temperature": "min_module_temperature_c",
+    "min operational voltage": "min_operational_voltage_v",
+    "max power": "max_power_w",
 }
 
-# Maps diagnostic field labels to entry keys
-_DIAG_FIELD_MAP: dict[str, str] = {
-    "Temperature": "temperature",
-    "Voltage": "voltage",
-    "Current": "current",
-    "Tx Power": "tx_power",
-    "Rx Power": "rx_power",
-}
 
-# Pattern for link length lines:
-# "Link length supported for 9/125um fiber is 40 km"
-# "Link length supported for 50/125um OM3 fiber is 100 m(s)"
-_LINK_LENGTH_PATTERN = re.compile(
-    r"^\s*Link length supported for\s+(?P<fiber>.+?)\s+is\s+(?P<distance>.+)$",
-)
-
-# Pattern to extract numeric bitrate value:
-# "10300 MBits/sec" or "1300 MBit/sec"
-_BITRATE_VALUE_PATTERN = re.compile(r"^(\d+)")
-
-
-def _parse_bitrate(raw: str) -> int | None:
-    """Extract integer bitrate in Mbps from a raw string.
-
-    Args:
-        raw: Value like "10300 MBits/sec".
-
-    Returns:
-        Integer bitrate or None if unparseable.
-    """
-    match = _BITRATE_VALUE_PATTERN.match(raw.strip())
-    if match:
-        return int(match.group(1))
-    return None
-
-
-def _build_diagnostic_reading(
-    match: re.Match[str],
-) -> DiagnosticReading:
-    """Build a DiagnosticReading from a regex match.
-
-    Args:
-        match: Match with groups: current, alarm_high, alarm_low,
-               warn_high, warn_low.
-
-    Returns:
-        Populated DiagnosticReading dict.
-    """
-    return DiagnosticReading(
-        current=float(match.group("current")),
-        alarm_high=float(match.group("alarm_high")),
-        alarm_low=float(match.group("alarm_low")),
-        warning_high=float(match.group("warn_high")),
-        warning_low=float(match.group("warn_low")),
+def _add_reading(target: Diagnostics, row: re.Match[str]) -> None:
+    metric = row["metric"].lower().replace(" ", "_")
+    _, value, mark, *thresholds = row.groups()
+    numbers = zip(("current", *_THRESHOLDS), (value, *thresholds), strict=True)
+    reading = cast(
+        "DiagnosticReading",
+        {name: float(text) for name, text in numbers if text and text != "N/A"},
     )
+    if mark:
+        reading["status"] = _MARKS[mark]
+    if reading:
+        cast("dict[str, Any]", target)[metric] = reading
 
 
-@dataclass
-class _ParseState:
-    """Mutable state for the transceiver detail parser."""
-
-    interfaces: dict[str, TransceiverDetailEntry] = field(
-        default_factory=dict,
-    )
-    current_intf: str | None = None
-    current_entry: TransceiverDetailEntry | None = None
-
-    def save_current(self) -> None:
-        """Save the current entry into interfaces if valid."""
-        if self.current_intf and self.current_entry:
-            self.interfaces[self.current_intf] = self.current_entry
-
-    def start_interface(self, name: str) -> None:
-        """Begin tracking a new interface, saving any previous entry."""
-        self.save_current()
-        self.current_intf = name
-        self.current_entry = None
-
-    def clear_interface(self) -> None:
-        """Clear the current interface without saving (not present)."""
-        self.current_intf = None
-        self.current_entry = None
-
-
-def _handle_interface_header(
-    stripped: str,
-    state: _ParseState,
-) -> bool:
-    """Check for and handle an interface header line.
-
-    Returns True if the line was consumed.
-    """
-    intf_match = _INTERFACE_PATTERN.match(stripped)
-    if not intf_match:
-        return False
-    name = canonical_interface_name(
-        intf_match.group("intf"),
-        os=OS.CISCO_NXOS,
-    )
-    state.start_interface(name)
-    return True
-
-
-def _handle_presence(stripped: str, state: _ParseState) -> bool:
-    """Check for and handle a transceiver presence line.
-
-    Returns True if the line was consumed.
-    """
-    presence_match = _PRESENCE_PATTERN.match(stripped)
-    if not presence_match:
-        return False
-    if "not" in presence_match.group("status").lower():
-        state.clear_interface()
-    return True
-
-
-def _handle_diagnostics(
-    stripped: str,
-    entry: TransceiverDetailEntry,
-) -> bool:
-    """Handle calibration header, diagnostic rows, and fault count.
-
-    Returns True if the line was consumed.
-    """
-    cal_match = _CALIBRATION_PATTERN.search(stripped)
-    if cal_match:
-        entry["calibration"] = cal_match.group("cal")
-        return True
-
-    diag_match = _DIAG_ROW_PATTERN.match(stripped)
-    if diag_match:
-        entry_key = _DIAG_FIELD_MAP.get(diag_match.group("field"))
-        if entry_key:
-            reading = _build_diagnostic_reading(diag_match)
-            _d = cast(dict[str, Any], entry)
-            _d[entry_key] = reading
-        return True
-
-    tx_fault_match = _TX_FAULT_PATTERN.match(stripped)
-    if tx_fault_match:
-        entry["transmit_fault_count"] = int(tx_fault_match.group("count"))
-        return True
-
-    return False
-
-
-def _handle_link_length(
-    stripped: str,
-    entry: TransceiverDetailEntry,
-) -> bool:
-    """Handle link length lines.
-
-    Returns True if the line was consumed.
-    """
-    link_match = _LINK_LENGTH_PATTERN.match(stripped)
-    if not link_match:
-        return False
-    if "link_lengths" not in entry:
-        entry["link_lengths"] = {}
-    entry["link_lengths"][link_match.group("fiber").strip()] = link_match.group(
-        "distance"
-    ).strip()
-    return True
-
-
-def _handle_identification(
-    stripped: str,
-    state: _ParseState,
-) -> bool:
-    """Handle key-value identification fields.
-
-    Returns True if the line was consumed.
-    """
-    kv_match = _KV_PATTERN.match(stripped)
-    if not kv_match:
-        return False
-    raw_key = kv_match.group("key").strip().lower()
-    raw_value = kv_match.group("value").strip()
-    mapped_key = _IDENTIFICATION_KEY_MAP.get(raw_key)
-    if not mapped_key:
-        return False
-
-    # "type" initialises the entry
-    if mapped_key == "type" and state.current_entry is None:
-        state.current_entry = TransceiverDetailEntry(type=raw_value)
-        return True
-
-    if state.current_entry is None:
-        return True
-
-    if mapped_key == "nominal_bitrate_mbps":
-        bitrate = _parse_bitrate(raw_value)
-        if bitrate is not None:
-            state.current_entry["nominal_bitrate_mbps"] = bitrate
+def _add_diagnostic(target: Diagnostics, line: str) -> bool:
+    if row := _READING.fullmatch(line):
+        _add_reading(target, row)
+    elif match := _CALIBRATION.search(line):
+        target["calibration"] = match["calibration"]
+    elif match := _FAULTS.fullmatch(line):
+        target["transmit_fault_count"] = int(match["count"])
     else:
-        _d2 = cast(dict[str, Any], state.current_entry)
-        _d2[mapped_key] = raw_value
+        return False
     return True
 
 
-def _process_line(stripped: str, state: _ParseState) -> None:
-    """Process a single stripped line, updating parser state."""
-    if _handle_interface_header(stripped, state):
-        return
-    if _handle_presence(stripped, state):
-        return
-    if not state.current_intf:
-        return
-    if state.current_entry is not None:
-        if _handle_diagnostics(stripped, state.current_entry):
-            return
-        if _handle_link_length(stripped, state.current_entry):
-            return
-    _handle_identification(stripped, state)
+def _add_special(entry: TransceiverDetailEntry, line: str) -> bool:
+    """Read the identification lines that hold more than a label and a value."""
+    if match := _LINK_LENGTH.fullmatch(line):
+        entry.setdefault("link_lengths", {})[match["medium"]] = match["length"]
+    elif match := _SPEEDS.fullmatch(line):
+        entry["min_speed_mbps"] = int(match["min"])
+        entry["max_speed_mbps"] = int(match["max"])
+    elif match := _MONITORING.fullmatch(line):
+        entry["fault_status"] = match["status"]
+        entry["diagnostic_monitoring_type"] = match["monitoring"]
+    elif match := _FC_LINK_LENGTH.fullmatch(line):
+        entry["fc_link_length"] = match["length"]
+    else:
+        return False
+    return True
 
 
+def _add_identification(entry: TransceiverDetailEntry, line: str) -> None:
+    match = _LABEL.fullmatch(line)
+    if not match:
+        return
+    fields = cast("dict[str, Any]", entry)
+    label = match["label"].lower()
+    # An unknown name is printed as "--", on ACI followed by the number.
+    value = re.sub(r"^--\s*", "", (match["value"] or "").strip())
+    if not value or value == "none":
+        return
+    if label in _TEXT:
+        fields[_TEXT[label]] = value
+    elif number := re.match(r"-?\d+(?:\.\d+)?", value):
+        if label in _INTEGERS:
+            fields[_INTEGERS[label]] = int(float(number[0]))
+        elif label in _DECIMALS:
+            fields[_DECIMALS[label]] = float(number[0])
+        if value.endswith("per channel"):
+            entry["nominal_bitrate_per_channel"] = True
+
+
+def _parse_block(lines: list[str]) -> TransceiverDetailEntry:
+    """Parse the lines below one installed transceiver's presence line."""
+    entry = TransceiverDetailEntry()
+    target: Diagnostics = entry
+    for line in lines:
+        if lane := _LANE.fullmatch(line):
+            target = entry.setdefault("lanes", {}).setdefault(lane["lane"], Lane())
+            if lane["description"]:
+                target["description"] = lane["description"]
+        elif line == "DOM is not supported":
+            entry["dom"] = "not supported"
+        elif not _add_diagnostic(target, line) and not _add_special(entry, line):
+            _add_identification(entry, line)
+    return entry
+
+
+def _parse_interfaces(output: str) -> dict[str, TransceiverDetailEntry]:
+    blocks: dict[str, list[str]] = {}
+    name = ""
+    block: list[str] | None = None
+    for raw_line in output.splitlines():
+        line = _CONTROL_CHARACTERS.sub("", raw_line).strip()
+        if header := _INTERFACE.fullmatch(line):
+            name = canonical_interface_name(header["port"], os=OS.CISCO_NXOS)
+            block = None
+        presence = header or _PRESENCE.fullmatch(line)
+        if presence:
+            if name and (presence["state"] or "").lower() == "present":
+                if name in blocks:
+                    msg = f"Duplicate transceiver interface: {name}"
+                    raise ValueError(msg)
+                block = blocks[name] = []
+        elif block is not None:
+            block.append(line)
+    return {name: _parse_block(lines) for name, lines in blocks.items()}
+
+
+@register(OS.CISCO_ACI, "show interface transceiver")
+@register(OS.CISCO_ACI, "show interface transceiver details")
+@register(
+    OS.CISCO_ACI,
+    rf"show interface (?P<interface>{INTERFACE_ARGUMENT}) transceiver(?: details)?",
+    doc_template="show interface <interface> transceiver [details]",
+)
+@register(OS.CISCO_NXOS, "show interface transceiver")
 @register(OS.CISCO_NXOS, "show interface transceiver details")
+@register(
+    OS.CISCO_NXOS,
+    rf"show interface (?P<interface>{INTERFACE_ARGUMENT}) transceiver(?: details)?",
+    doc_template="show interface <interface> transceiver [details]",
+)
 class ShowInterfaceTransceiverDetailsParser(
     BaseParser[
         ShowInterfaceTransceiverDetailsResult,
         "ShowInterfaceTransceiverDetailsResultWithNulls",
     ],
 ):
-    """Parser for 'show interface transceiver details' on NX-OS.
+    """Parser for 'show interface transceiver' and its details form.
 
-    Parses per-interface transceiver identification and DOM diagnostic
-    data including temperature, voltage, current, Tx power, and Rx power
-    with alarm and warning thresholds.
+    Ports without a transceiver are left out.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})
 
     @classmethod
     def parse(cls, output: str) -> ShowInterfaceTransceiverDetailsResult:
-        """Parse 'show interface transceiver details' output on NX-OS.
-
-        Args:
-            output: Raw CLI output from command.
-
-        Returns:
-            Parsed transceiver detail data keyed by canonical interface name.
+        """Parse the installed transceivers.
 
         Raises:
-            ValueError: If no transceiver detail entries found.
+            EmptyOutputError: If every port is printed without a transceiver.
+            ValueError: If no port is found or an interface repeats.
         """
-        state = _ParseState()
-
-        for line in output.splitlines():
-            _process_line(line.strip(), state)
-
-        state.save_current()
-
-        if not state.interfaces:
-            msg = "No transceiver detail entries found in output"
+        interfaces = _parse_interfaces(output)
+        if not interfaces:
+            if re.search(r"^\s*transceiver is not \w+", output, re.M):
+                raise EmptyOutputError(cls.os.value.name, cls.command)
+            msg = "No transceiver entries found in output"
             raise ValueError(msg)
-
-        return ShowInterfaceTransceiverDetailsResult(
-            interfaces=state.interfaces,
-        )
+        return ShowInterfaceTransceiverDetailsResult(interfaces=interfaces)
