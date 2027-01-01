@@ -12,6 +12,170 @@
           "value": {
             "name": "Group",
             "fields": {
+              "rekey_transport_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "re_auth_on_new_crl": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_members": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ip_d3p_window": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pfs": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "split_resiliency_factor": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ckm_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_rekey_lifetime_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "group_rekey": {
+                "type": {
+                  "name": "Rekey",
+                  "fields": {
+                    "remaining_lifetime_seconds": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "time_to_rekey_seconds": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "acknowledgement_cfg": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "rekey_retransmit_period_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "rekey_retransmit_attempts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "group_retransmit": {
+                "type": {
+                  "type": "ref",
+                  "name": "Rekey"
+                },
+                "required": false,
+                "description": null
+              },
+              "ipsec_sas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPsec SA number within the group.",
+                  "value": {
+                    "name": "ServerSa",
+                    "fields": {
+                      "ipsec_sa_rekey_lifetime_seconds": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "profile_name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "replay_method": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "replay_window_size": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tagging_method": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_rekey": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Rekey"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "acl_configured": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
               "group_identity": {
                 "type": "str",
                 "required": false,
@@ -651,6 +815,148 @@
             },
             "p2p_policy": {
               "reg_gm_local_addr": "10.10.10.2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Unicast key server with group, retransmit, and IPsec SA timers",
+      "input": "GROUP INFORMATION\n\n    Group Name               : CAP-GDOI (Unicast)\n    Re-auth on new CRL       : Disabled\n    Group Identity           : 1234\n    Group Type               : GDOI (ISAKMP)\n    Crypto Path              : ipv4\n    Key Management Path      : ipv4\n    Group Members            : 1\n    IPSec SA Direction       : Both\n    IP D3P Window            : Disabled\n    PFS                      : Disabled\n    Split Resiliency Factor  : 0\n    CKM status               : Disabled\n    Group Rekey Lifetime     : 86400 secs\n    Group Rekey\n        Remaining Lifetime   : 86328 secs\n        Time to Rekey        : 43128 secs\n        Acknowledgement Cfg  : Cisco\n    Rekey Retransmit Period  : 10 secs\n    Rekey Retransmit Attempts: 2\n    Group Retransmit\n        Remaining Lifetime   : 0 secs\n\n      IPSec SA Number        : 1\n      IPSec SA Rekey Lifetime: 3600 secs\n      Profile Name           : CAP-GDOI-P\n      Replay method          : Time Based\n      Replay Window Size     : 5\n      Tagging method         : Disabled\n      SA Rekey\n         Remaining Lifetime  : 3529 secs\n         Time to Rekey       : 3143 secs\n      ACL Configured         : access-list CAP-GDOI-ACL\n\n     Group Server list       : Local\n                               \n",
+      "expected": {
+        "groups": {
+          "CAP-GDOI": {
+            "re_auth_on_new_crl": "Disabled",
+            "group_identity": "1234",
+            "group_type": "GDOI (ISAKMP)",
+            "crypto_path": "ipv4",
+            "key_management_path": "ipv4",
+            "group_members": 1,
+            "ipsec_sa_direction": "Both",
+            "ip_d3p_window": "Disabled",
+            "pfs": "Disabled",
+            "split_resiliency_factor": 0,
+            "ckm_status": "Disabled",
+            "group_rekey_lifetime_seconds": 86400,
+            "rekey_transport_type": "Unicast",
+            "group_rekey": {
+              "remaining_lifetime_seconds": 86328,
+              "time_to_rekey_seconds": 43128,
+              "acknowledgement_cfg": "Cisco"
+            },
+            "rekey_retransmit_period_seconds": 10,
+            "rekey_retransmit_attempts": 2,
+            "group_retransmit": {
+              "remaining_lifetime_seconds": 0
+            },
+            "ipsec_sas": {
+              "1": {
+                "ipsec_sa_rekey_lifetime_seconds": 3600,
+                "profile_name": "CAP-GDOI-P",
+                "replay_method": "Time Based",
+                "replay_window_size": 5,
+                "tagging_method": "Disabled",
+                "sa_rekey": {
+                  "remaining_lifetime_seconds": 3529,
+                  "time_to_rekey_seconds": 3143
+                },
+                "acl_configured": "CAP-GDOI-ACL"
+              }
+            },
+            "group_server_list": [
+              "Local"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Registered group member with no rekey received yet",
+      "input": "GROUP INFORMATION\n\n    Group Name               : CAP-GDOI\n    Group Identity           : 1234\n    Group Type               : GDOI (ISAKMP)\n    Crypto Path              : ipv4\n    Key Management Path      : ipv4\n    Rekeys received          : 0\n    IPSec SA Direction       : Both\n\n     Group Server list       : 10.50.0.1\n                               \nGroup Member Information For Group CAP-GDOI:\n    IPSec SA Direction       : Both\n    ACL Received From KS     : gdoi_group_CAP-GDOI_temp_acl\n\n    Group member             : 10.50.0.11      vrf: None\n       Local addr/port       : 10.50.0.11/848\n       Remote addr/port      : 10.50.0.1/848\n       fvrf/ivrf             : None/None\n       Version               : 1.0.26\n       Registration status   : Registered\n       Registered with       : 10.50.0.1\n       Re-registers in       : 3264 sec\n       Succeeded registration: 1\n       Attempted registration: 1\n       Last rekey from       : UNKNOWN\n       Last rekey seq num    : 0\n       Unicast rekey received: 0\n       Rekey ACKs sent       : 0\n       Rekey Received        : never\n       PFS Rekey received    : 0\n       DP Error Monitoring   : OFF\n       IPSEC init reg executed    : 0\n       IPSEC init reg postponed   : 0\n       Active TEK Number     : 1\n       SA Track (OID/status) : disabled\n       Fail-Close Revert : Disabled\n\n       allowable rekey cipher: any\n       allowable rekey hash  : any\n       allowable transformtag: any ESP\n\n    Rekeys cumulative\n       Total received        : 0\n       After latest register : 0\n       Rekey Acks sents      : 0\n\n ACL Downloaded From KS 10.50.0.1:\n   access-list   permit ip 10.130.0.0 0.0.0.255 10.140.0.0 0.0.0.255\n   access-list   permit ip 10.140.0.0 0.0.0.255 10.130.0.0 0.0.0.255\n\nKEK POLICY:\n    Rekey Transport Type     : Unicast\n    Lifetime (secs)          : 86311\n    Encrypt Algorithm        : 3DES\n    Key Size                 : 192     \n    Sig Hash Algorithm       : HMAC_AUTH_SHA\n    Sig Key Length (bits)    : 2352    \n\nTEK POLICY for the current KS-Policy ACEs Downloaded:\n  GigabitEthernet2.50:\n    IPsec SA:\n        spi: 0xC66E990D(3329136909)\n        transform: esp-256-aes esp-sha256-hmac \n        sa timing:remaining key lifetime (sec): (3512)\n        Anti-Replay(Time Based) : 5 sec interval\n        tag method : disabled\n        alg key size: 32 (bytes)\n        sig key size: 32 (bytes)\n        encaps: ENCAPS_TUNNEL\n\n\nKGS POLICY:\n  REG_GM: local_addr 10.50.0.11  \n\nP2P POLICY:\n  REG_GM: local_addr 10.50.0.11  \n",
+      "expected": {
+        "groups": {
+          "CAP-GDOI": {
+            "group_identity": "1234",
+            "group_type": "GDOI (ISAKMP)",
+            "crypto_path": "ipv4",
+            "key_management_path": "ipv4",
+            "rekeys_received": 0,
+            "ipsec_sa_direction": "Both",
+            "group_server_list": [
+              "10.50.0.1"
+            ],
+            "member_information": {
+              "ipsec_sa_direction": "Both",
+              "acl_received_from_ks": "gdoi_group_CAP-GDOI_temp_acl",
+              "members": {
+                "10.50.0.11": {
+                  "local_address": "10.50.0.11",
+                  "local_port": 848,
+                  "remote_address": "10.50.0.1",
+                  "remote_port": 848,
+                  "version": "1.0.26",
+                  "registration_status": "Registered",
+                  "registered_with": "10.50.0.1",
+                  "re_registers_in_seconds": 3264,
+                  "succeeded_registration": 1,
+                  "attempted_registration": 1,
+                  "last_rekey_seq_num": 0,
+                  "unicast_rekey_received": 0,
+                  "rekey_acks_sent": 0,
+                  "rekey_received": "never",
+                  "pfs_rekey_received": 0,
+                  "dp_error_monitoring": "OFF",
+                  "ipsec_init_reg_executed": 0,
+                  "ipsec_init_reg_postponed": 0,
+                  "active_tek_number": 1,
+                  "sa_track": "disabled",
+                  "fail_close_revert": "Disabled",
+                  "allowable_rekey_cipher": "any",
+                  "allowable_rekey_hash": "any",
+                  "allowable_transformtag": "any ESP"
+                }
+              }
+            },
+            "rekeys_cumulative": {
+              "total_received": 0,
+              "after_latest_register": 0,
+              "rekey_acks_sent": 0
+            },
+            "downloaded": {
+              "10.50.0.1": {
+                "policy": "permit ip 10.130.0.0 0.0.0.255 10.140.0.0 0.0.0.255\npermit ip 10.140.0.0 0.0.0.255 10.130.0.0 0.0.0.255"
+              }
+            },
+            "kek_policy": {
+              "rekey_transport_type": "Unicast",
+              "lifetime_seconds": 86311,
+              "encrypt_algorithm": "3DES",
+              "key_size": 192,
+              "sig_hash_algorithm": "HMAC_AUTH_SHA",
+              "sig_key_length_bits": 2352
+            },
+            "tek_policy": {
+              "interfaces": {
+                "GigabitEthernet2.50": {
+                  "0xC66E990D": {
+                    "spi_decimal": 3329136909,
+                    "transform": "esp-256-aes esp-sha256-hmac",
+                    "remaining_key_lifetime_seconds": 3512,
+                    "replay_method": "Time Based",
+                    "replay_interval_seconds": 5,
+                    "tag_method": "disabled",
+                    "alg_key_size_bytes": 32,
+                    "sig_key_size_bytes": 32,
+                    "encaps": "ENCAPS_TUNNEL"
+                  }
+                }
+              }
+            },
+            "kgs_policy": {
+              "reg_gm_local_addr": "10.50.0.11"
+            },
+            "p2p_policy": {
+              "reg_gm_local_addr": "10.50.0.11"
             }
           }
         }

@@ -574,6 +574,243 @@
           }
         }
       }
+    },
+    {
+      "name": "Active tunnel peers and an idle session without uptime or flows",
+      "input": "Crypto session current status\n\nCode: C - IKE Configuration mode, D - Dead Peer Detection     \nK - Keepalives, N - NAT-traversal, T - cTCP encapsulation     \nX - IKE Extended Authentication, F - IKE Fragmentation\nR - IKE Auto Reconnect, U - IKE Dynamic Route Update\nS - SIP VPN, E - Stronger IKE Encryption Enforced\n\nInterface: Tunnel0\nUptime: 00:02:44\nSession status: UP-ACTIVE     \nPeer: 10.20.0.3 port 500 fvrf: (none) ivrf: (none)\n      Phase1_id: 10.20.0.3\n      Desc: (none)\n  Session ID: 0  \n  IKEv1 SA: local 10.20.0.1/500 remote 10.20.0.3/500 Active \n          Capabilities:(none) connid:1002 lifetime:23:57:15\n  IPSEC FLOW: permit 47   host 10.20.0.1 host 10.20.0.3 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 3 drop 0 life (KB/Sec) 4607999/3435\n        Outbound: #pkts enc'ed 2 drop 0 life (KB/Sec) 4607999/3435\n\nInterface: Tunnel0\nUptime: 00:03:17\nSession status: UP-ACTIVE     \nPeer: 10.20.0.2 port 500 fvrf: (none) ivrf: (none)\n      Phase1_id: 10.20.0.2\n      Desc: (none)\n  Session ID: 0  \n  IKEv1 SA: local 10.20.0.1/500 remote 10.20.0.2/500 Active \n          Capabilities:(none) connid:1001 lifetime:23:56:42\n  IPSEC FLOW: permit 47   host 10.20.0.1 host 10.20.0.2 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 1 drop 0 life (KB/Sec) 4607999/3403\n        Outbound: #pkts enc'ed 1 drop 0 life (KB/Sec) 4607999/3403\n\nInterface: GigabitEthernet2.50\nSession status: UP-IDLE\nPeer: 10.50.0.11 port 848 fvrf: (none) ivrf: (none)\n      Phase1_id: 10.50.0.11\n      Desc: (none)\n  Session ID: 0  \n  IKEv1 SA: local 10.50.0.1/848 remote 10.50.0.11/848 Active \n          Capabilities:(none) connid:1003 lifetime:23:58:50\n",
+      "expected": {
+        "sessions": {
+          "10.20.0.3": {
+            "peer_address": "10.20.0.3",
+            "peer_port": 500,
+            "interface": "Tunnel0",
+            "uptime": "00:02:44",
+            "status": "UP-ACTIVE",
+            "phase1_id": "10.20.0.3",
+            "session_id": 0,
+            "ike_sa": {
+              "10.20.0.1": {
+                "500": {
+                  "10.20.0.3": {
+                    "500": {
+                      "local_address": "10.20.0.1",
+                      "local_port": 500,
+                      "remote_address": "10.20.0.3",
+                      "remote_port": 500,
+                      "sa_status": "Active",
+                      "version": "v1",
+                      "connid": 1002,
+                      "lifetime": "23:57:15"
+                    }
+                  }
+                }
+              }
+            },
+            "ipsec_flow": {
+              "permit 47   host 10.20.0.1 host 10.20.0.3": {
+                "active_sas": 2,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 3,
+                  "drops": 0,
+                  "lifetime_seconds": 3435,
+                  "lifetime_kb": 4607999
+                },
+                "outbound": {
+                  "packets": 2,
+                  "drops": 0,
+                  "lifetime_seconds": 3435,
+                  "lifetime_kb": 4607999
+                }
+              }
+            }
+          },
+          "10.20.0.2": {
+            "peer_address": "10.20.0.2",
+            "peer_port": 500,
+            "interface": "Tunnel0",
+            "uptime": "00:03:17",
+            "status": "UP-ACTIVE",
+            "phase1_id": "10.20.0.2",
+            "session_id": 0,
+            "ike_sa": {
+              "10.20.0.1": {
+                "500": {
+                  "10.20.0.2": {
+                    "500": {
+                      "local_address": "10.20.0.1",
+                      "local_port": 500,
+                      "remote_address": "10.20.0.2",
+                      "remote_port": 500,
+                      "sa_status": "Active",
+                      "version": "v1",
+                      "connid": 1001,
+                      "lifetime": "23:56:42"
+                    }
+                  }
+                }
+              }
+            },
+            "ipsec_flow": {
+              "permit 47   host 10.20.0.1 host 10.20.0.2": {
+                "active_sas": 2,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 1,
+                  "drops": 0,
+                  "lifetime_seconds": 3403,
+                  "lifetime_kb": 4607999
+                },
+                "outbound": {
+                  "packets": 1,
+                  "drops": 0,
+                  "lifetime_seconds": 3403,
+                  "lifetime_kb": 4607999
+                }
+              }
+            }
+          },
+          "10.50.0.11": {
+            "peer_address": "10.50.0.11",
+            "peer_port": 848,
+            "interface": "GigabitEthernet2.50",
+            "status": "UP-IDLE",
+            "phase1_id": "10.50.0.11",
+            "session_id": 0,
+            "ike_sa": {
+              "10.50.0.1": {
+                "848": {
+                  "10.50.0.11": {
+                    "848": {
+                      "local_address": "10.50.0.1",
+                      "local_port": 848,
+                      "remote_address": "10.50.0.11",
+                      "remote_port": 848,
+                      "sa_status": "Active",
+                      "version": "v1",
+                      "connid": 1003,
+                      "lifetime": "23:58:50"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Group peer with two flows and volume rekey disabled in both directions",
+      "input": "Crypto session current status\n\nCode: C - IKE Configuration mode, D - Dead Peer Detection     \nK - Keepalives, N - NAT-traversal, T - cTCP encapsulation     \nX - IKE Extended Authentication, F - IKE Fragmentation\nR - IKE Auto Reconnect, U - IKE Dynamic Route Update\nS - SIP VPN, E - Stronger IKE Encryption Enforced\n\nInterface: Tunnel0\nUptime: 00:03:01\nSession status: UP-ACTIVE     \nPeer: 10.20.0.1 port 500 fvrf: (none) ivrf: (none)\n      Phase1_id: 10.20.0.1\n      Desc: (none)\n  Session ID: 0  \n  IKEv1 SA: local 10.20.0.3/500 remote 10.20.0.1/500 Active \n          Capabilities:(none) connid:1001 lifetime:23:56:58\n  IPSEC FLOW: permit 47   host 10.20.0.3 host 10.20.0.1 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 1 drop 0 life (KB/Sec) 4607999/3418\n        Outbound: #pkts enc'ed 1 drop 0 life (KB/Sec) 4607999/3418\n\nInterface: GigabitEthernet2.50\nSession status: UP-ACTIVE     \nPeer: 0.0.0.0 port 848 fvrf: (none) ivrf: (none)\n      Phase1_id: 10.50.0.1\n      Desc: (none)\n  Session ID: 0  \n  IKEv1 SA: local 10.50.0.11/848 remote 10.50.0.1/848 Active \n          Capabilities:(none) connid:1002 lifetime:23:58:33\n  IPSEC FLOW: permit ip   10.140.0.0/255.255.255.0 10.130.0.0/255.255.255.0 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) KB Vol Rekey Disabled/3513\n        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) KB Vol Rekey Disabled/3513\n  IPSEC FLOW: permit ip   10.130.0.0/255.255.255.0 10.140.0.0/255.255.255.0 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) KB Vol Rekey Disabled/3513\n        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) KB Vol Rekey Disabled/3513\n",
+      "expected": {
+        "sessions": {
+          "10.20.0.1": {
+            "peer_address": "10.20.0.1",
+            "peer_port": 500,
+            "interface": "Tunnel0",
+            "uptime": "00:03:01",
+            "status": "UP-ACTIVE",
+            "phase1_id": "10.20.0.1",
+            "session_id": 0,
+            "ike_sa": {
+              "10.20.0.3": {
+                "500": {
+                  "10.20.0.1": {
+                    "500": {
+                      "local_address": "10.20.0.3",
+                      "local_port": 500,
+                      "remote_address": "10.20.0.1",
+                      "remote_port": 500,
+                      "sa_status": "Active",
+                      "version": "v1",
+                      "connid": 1001,
+                      "lifetime": "23:56:58"
+                    }
+                  }
+                }
+              }
+            },
+            "ipsec_flow": {
+              "permit 47   host 10.20.0.3 host 10.20.0.1": {
+                "active_sas": 2,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 1,
+                  "drops": 0,
+                  "lifetime_seconds": 3418,
+                  "lifetime_kb": 4607999
+                },
+                "outbound": {
+                  "packets": 1,
+                  "drops": 0,
+                  "lifetime_seconds": 3418,
+                  "lifetime_kb": 4607999
+                }
+              }
+            }
+          },
+          "0.0.0.0": {
+            "peer_address": "0.0.0.0",
+            "peer_port": 848,
+            "interface": "GigabitEthernet2.50",
+            "status": "UP-ACTIVE",
+            "phase1_id": "10.50.0.1",
+            "session_id": 0,
+            "ike_sa": {
+              "10.50.0.11": {
+                "848": {
+                  "10.50.0.1": {
+                    "848": {
+                      "local_address": "10.50.0.11",
+                      "local_port": 848,
+                      "remote_address": "10.50.0.1",
+                      "remote_port": 848,
+                      "sa_status": "Active",
+                      "version": "v1",
+                      "connid": 1002,
+                      "lifetime": "23:58:33"
+                    }
+                  }
+                }
+              }
+            },
+            "ipsec_flow": {
+              "permit ip   10.140.0.0/255.255.255.0 10.130.0.0/255.255.255.0": {
+                "active_sas": 2,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 3513,
+                  "volume_rekey_disabled": true
+                },
+                "outbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 3513,
+                  "volume_rekey_disabled": true
+                }
+              },
+              "permit ip   10.130.0.0/255.255.255.0 10.140.0.0/255.255.255.0": {
+                "active_sas": 2,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 3513,
+                  "volume_rekey_disabled": true
+                },
+                "outbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 3513,
+                  "volume_rekey_disabled": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

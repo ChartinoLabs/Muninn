@@ -245,6 +245,55 @@
           }
         }
       }
+    },
+    {
+      "name": "Router self-signed and CA certificates sharing a serial number",
+      "input": "Router Self-Signed Certificate\n  Status: Available\n  Certificate Serial Number (hex): 01\n  Certificate Usage: General Purpose\n  Issuer: \n    cn=IOS-Self-Signed-Certificate-4000000001\n  Subject:\n    Name: IOS-Self-Signed-Certificate-4000000001\n    cn=IOS-Self-Signed-Certificate-4000000001\n  Validity Date: \n    start date: 17:44:40 UTC Jan 1 2027\n    end   date: 17:44:40 UTC Dec 31 2036\n  Associated Trustpoints: TP-self-signed-4000000001 \n  Storage: nvram:IOS-Self-Sig#1.cer\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 01\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Licensing Root CA\n    o=Cisco\n  Subject: \n    cn=Cisco Licensing Root CA\n    o=Cisco\n  Validity Date: \n    start date: 19:48:47 UTC May 30 2013\n    end   date: 19:48:47 UTC May 30 2038\n  Associated Trustpoints: SLA-TrustPoint Trustpool \n  Storage: nvram:CiscoLicensi#1CA.cer\n",
+      "expected": {
+        "trustpoints": {
+          "TP-self-signed-4000000001": {
+            "Router Self-Signed Certificate": {
+              "status": "Available",
+              "serial_number": "01",
+              "usage": "General Purpose",
+              "issuer": {
+                "cn": "IOS-Self-Signed-Certificate-4000000001"
+              },
+              "subject": {
+                "cn": "IOS-Self-Signed-Certificate-4000000001"
+              },
+              "subject_name": "IOS-Self-Signed-Certificate-4000000001",
+              "associated_trustpoints": "TP-self-signed-4000000001",
+              "storage": "nvram:IOS-Self-Sig#1.cer",
+              "validity_date": {
+                "start_date": "17:44:40 UTC Jan 1 2027",
+                "end_date": "17:44:40 UTC Dec 31 2036"
+              }
+            }
+          },
+          "SLA-TrustPoint": {
+            "CA Certificate": {
+              "status": "Available",
+              "serial_number": "01",
+              "usage": "Signature",
+              "issuer": {
+                "cn": "Cisco Licensing Root CA",
+                "o": "Cisco"
+              },
+              "subject": {
+                "cn": "Cisco Licensing Root CA",
+                "o": "Cisco"
+              },
+              "associated_trustpoints": "SLA-TrustPoint Trustpool",
+              "storage": "nvram:CiscoLicensi#1CA.cer",
+              "validity_date": {
+                "start_date": "19:48:47 UTC May 30 2013",
+                "end_date": "19:48:47 UTC May 30 2038"
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

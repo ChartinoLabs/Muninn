@@ -1,0 +1,87 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi gm acl",
+  "schema": {
+    "name": "GroupAclResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "GroupAcl",
+            "fields": {
+              "downloaded": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IP address of the key server that supplied the ACL.",
+                  "value": {
+                    "name": "Download",
+                    "fields": {
+                      "policy": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "local_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "default_bypass": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "default_bypass_policy": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Downloaded ACL, empty local ACL, and interface bypass rule",
+      "input": "Group Name: CAP-GDOI\n ACL Downloaded From KS 10.50.0.1:\n   access-list   permit ip 10.130.0.0 0.0.0.255 10.140.0.0 0.0.0.255\n   access-list   permit ip 10.140.0.0 0.0.0.255 10.130.0.0 0.0.0.255\n ACL Configured Locally: \n ACL of default bypass policy for group-key management traffic:\n   GigabitEthernet2.50: deny udp host 10.50.0.11 eq 848 any eq 848\n",
+      "expected": {
+        "groups": {
+          "CAP-GDOI": {
+            "downloaded": {
+              "10.50.0.1": {
+                "policy": "permit ip 10.130.0.0 0.0.0.255 10.140.0.0 0.0.0.255\npermit ip 10.140.0.0 0.0.0.255 10.130.0.0 0.0.0.255"
+              }
+            },
+            "default_bypass_policy": {
+              "GigabitEthernet2.50": [
+                "deny udp host 10.50.0.11 eq 848 any eq 848"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -40,6 +40,19 @@
                 "type": "bool",
                 "required": false,
                 "description": null
+              },
+              "default_bypass_policy": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false,
+                "description": null
               }
             }
           }
@@ -51,14 +64,14 @@
   },
   "examples": [
     {
-      "name": "Sanitized excerpt from Cisco IOS Security Command Reference, show crypto gdoi gm acl",
-      "input": "Group Name: GETV4\n ACL Downloaded From KS 192.0.2.1:\n   access-list   permit icmp host 192.0.2.2 host 192.0.2.3\n",
+      "name": "Two access rules downloaded from one key server",
+      "input": "Group Name: CAP-GDOI\n ACL Downloaded From KS 10.50.0.1:\n   access-list   permit ip 10.130.0.0 0.0.0.255 10.140.0.0 0.0.0.255\n   access-list   permit ip 10.140.0.0 0.0.0.255 10.130.0.0 0.0.0.255\n",
       "expected": {
         "groups": {
-          "GETV4": {
+          "CAP-GDOI": {
             "downloaded": {
-              "192.0.2.1": {
-                "policy": "permit icmp host 192.0.2.2 host 192.0.2.3"
+              "10.50.0.1": {
+                "policy": "permit ip 10.130.0.0 0.0.0.255 10.140.0.0 0.0.0.255\npermit ip 10.140.0.0 0.0.0.255 10.130.0.0 0.0.0.255"
               }
             }
           }

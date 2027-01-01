@@ -64,5 +64,65 @@
       }
     }
   },
-  "examples": []
+  "examples": [
+    {
+      "name": "Three IPv4 prefix lists with minimum and maximum lengths",
+      "input": "ip prefix-list CAP-DEFAULT: 2 entries\n   seq 5 permit 0.0.0.0/0\n   seq 10 deny 0.0.0.0/0 ge 1 le 24\nip prefix-list CAP-LAN: 2 entries\n   seq 5 permit 10.20.0.0/16 ge 24 le 28\n   seq 10 permit 10.50.0.0/24\nip prefix-list CAP-LOOPBACKS: 2 entries\n   seq 5 permit 10.255.0.0/16 ge 32\n   seq 10 deny 0.0.0.0/0 le 32\n",
+      "expected": {
+        "prefix_lists": {
+          "CAP-DEFAULT": {
+            "count": 2,
+            "entries": {
+              "5": {
+                "seq": 5,
+                "action": "permit",
+                "network": "0.0.0.0/0"
+              },
+              "10": {
+                "seq": 10,
+                "action": "deny",
+                "network": "0.0.0.0/0",
+                "ge": 1,
+                "le": 24
+              }
+            }
+          },
+          "CAP-LAN": {
+            "count": 2,
+            "entries": {
+              "5": {
+                "seq": 5,
+                "action": "permit",
+                "network": "10.20.0.0/16",
+                "ge": 24,
+                "le": 28
+              },
+              "10": {
+                "seq": 10,
+                "action": "permit",
+                "network": "10.50.0.0/24"
+              }
+            }
+          },
+          "CAP-LOOPBACKS": {
+            "count": 2,
+            "entries": {
+              "5": {
+                "seq": 5,
+                "action": "permit",
+                "network": "10.255.0.0/16",
+                "ge": 32
+              },
+              "10": {
+                "seq": 10,
+                "action": "deny",
+                "network": "0.0.0.0/0",
+                "le": 32
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

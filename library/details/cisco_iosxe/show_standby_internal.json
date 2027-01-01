@@ -9,6 +9,11 @@
         "required": true,
         "description": null
       },
+      "global_config": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "msgq_size": {
         "type": "int",
         "required": false,
@@ -193,21 +198,23 @@
         "hsrp_ipv6_process_state": "not running",
         "hsrp_timer_wheel_state": "running",
         "hsrp_ha_state": "capable",
-        "v3_to_v4_transform": "disabled"
+        "v3_to_v4_transform": "disabled",
+        "global_config": "0000",
+        "mac_address_table": {}
       }
     },
     {
-      "name": "Minimal output with only process status lines and no tables",
-      "input": "HSRP common process running\n  MsgQ size 5, max 128\nHSRP IPv4 process running\nHSRP IPv6 process running\nHSRP Timer wheel running\nHSRP HA capable, v3 to v4 transform enabled\n",
+      "name": "Inactive HSRP processes with global configuration and an empty MAC table",
+      "input": "HSRP common process not running\nHSRP IPv4 process not running\nHSRP IPv6 process not running\nHSRP Timer wheel running\nHSRP HA capable, v3 to v4 transform disabled\n\nGlobal           Confg: 0000\n\nHSRP MAC Address Table\n",
       "expected": {
-        "hsrp_common_process_state": "running",
-        "hsrp_ha_state": "capable",
-        "hsrp_ipv4_process_state": "running",
-        "hsrp_ipv6_process_state": "running",
+        "hsrp_common_process_state": "not running",
+        "hsrp_ipv4_process_state": "not running",
+        "hsrp_ipv6_process_state": "not running",
         "hsrp_timer_wheel_state": "running",
-        "msgq_max_size": 128,
-        "msgq_size": 5,
-        "v3_to_v4_transform": "enabled"
+        "hsrp_ha_state": "capable",
+        "v3_to_v4_transform": "disabled",
+        "global_config": "0000",
+        "mac_address_table": {}
       }
     }
   ]
