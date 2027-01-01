@@ -66,9 +66,22 @@ def _rows(output: str) -> list[str]:
         line = raw.strip()
         if rows and raw[:1].isspace() and _continues(rows[-1], line):
             rows[-1] += " " + line
+        elif rows and _waiting_for_flags(rows[-1], line):
+            # A route tuple and its flags can be separated by informational text.
+            continue
         else:
             rows.append(line)
     return rows
+
+
+def _waiting_for_flags(previous: str, line: str) -> bool:
+    if not previous.startswith("(") or "Flags:" in previous or ")" not in previous:
+        return False
+    return (
+        not line.startswith(("(", "RPF nbr:", "Up:"))
+        and "Flags:" not in line
+        and not line.endswith(" Interface List")
+    )
 
 
 def _continues(previous: str, line: str) -> bool:

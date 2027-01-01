@@ -20,6 +20,7 @@ class DetailModel(MuninnModel):
     hello_interval: int | None = None
     dr_priority: int | None = None
     primary_address: str | None = None
+    address: str | None = None
     flags: list[str] | None = None
     bfd_state: str | None = None
     bfd_interval_ms: int | None = None

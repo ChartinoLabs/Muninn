@@ -143,19 +143,17 @@ def test_rib_wrapped_table(runtime: Muninn) -> None:
 def test_bgp_lists(runtime: Muninn) -> None:
     """Collect wrapped and repeated bracketed fields only within their block."""
     text = (
-        _capture("show_bgp_nexthops_10.4.16.16")
+        _capture("show_bgp_ipv6_unicast_nexthops_2001_db8_ff_3")
         .replace("[Not Connected]", "\n    [Not Connected]")
         .replace(
-            "[IPv4 Unicast]",
-            "[IPv4 Unicast]\n     [IPv6 Unicast]\n    Active Tables: [VPNv4 Unicast]",
+            "[IPv6 Unicast]",
+            "[IPv6 Unicast]\n     [IPv4 Unicast]\n    Active Tables: [VPNv4 Unicast]",
         )
     )
-    text = text.replace("10.4.16.16", "2001:db8::a")
-    hop = runtime.parse("ios-xr", "show bgp nexthops 2001:db8::a", text)["vrfs"][
-        "default"
-    ]["2001:db8::a"]
+    command = "show bgp ipv6 unicast nexthops 2001:db8:ff::3"
+    hop = runtime.parse("ios-xr", command, text)["vrfs"]["default"]["2001:db8:ff::3"]
     assert hop["status"] == ["Reachable", "Not Connected", "Not Local"]
-    assert hop["active_tables"] == ["IPv4 Unicast", "IPv6 Unicast", "VPNv4 Unicast"]
+    assert hop["active_tables"] == ["IPv6 Unicast", "IPv4 Unicast", "VPNv4 Unicast"]
 
 
 def test_bgp_table(runtime: Muninn) -> None:
@@ -184,14 +182,14 @@ def test_bgp_table(runtime: Muninn) -> None:
 def test_dampened_ipv6(runtime: Muninn) -> None:
     """A wrapped network and blank network column both identify the same prefix."""
     text = (
-        _capture("show_bgp_dampened-paths")
-        .replace("80.21.1.0/30", "2001:db8:abcd:1234::/64\n")
-        .replace("5000 ?", "1.20 ?\n*d                  2001:db8::2 00:05:00 2.30 i")
+        _capture("show_bgp_ipv6_unicast_dampened-paths")
+        .replace("2001:db8:30::/64", "2001:db8:abcd:1234::/64\n")
+        .replace("65003 i", "1.20 ?\n*d                  2001:db8::2 00:05:00 2.30 i")
     )
-    peers = runtime.parse("ios-xr", "show bgp dampened-paths", text)["networks"][
-        "2001:db8:abcd:1234::/64"
-    ]
-    assert peers["80.11.10.2"]["as_path"] == "1.20"
+    peers = runtime.parse("ios-xr", "show bgp ipv6 unicast dampened-paths", text)[
+        "networks"
+    ]["2001:db8:abcd:1234::/64"]
+    assert peers["2001:db8:13::3"]["as_path"] == "1.20"
     assert peers["2001:db8::2"]["as_path"] == "2.30"
 
 
@@ -199,7 +197,6 @@ def test_prefix_attributes(runtime: Muninn) -> None:
     """Keep textual labels, peer lists, and wrapped cluster and origin attributes."""
     text = (
         _capture("show_bgp_ipv4_unicast_101.0.0.1_32")
-        .replace("101.0.0.1/32", "2001:db8::/64")
         .replace("Versions:", "Local Label: implicit-null\nVersions:")
         .replace("192.168.214.2", "2001:db8::2\n    2001:db8::3")
         .replace("10.0.0.15, ", "10.0.0.15,\n          ")
@@ -207,7 +204,7 @@ def test_prefix_attributes(runtime: Muninn) -> None:
         .replace("Origin IGP", "Received Label explicit-null\n      Origin IGP")
         .replace("2 available", "7 available")
     )
-    result = runtime.parse("ios-xr", "show bgp ipv6 unicast 2001:db8::/64", text)
+    result = runtime.parse("ios-xr", "show bgp ipv4 unicast 101.0.0.1/32", text)
     assert result["paths_available"] == 7 and len(result["paths"]) == 2
     assert result["local_label"] == "implicit-null"
     path = result["paths"]["1"]
@@ -349,10 +346,9 @@ def test_bgp_path_boundaries(runtime: Muninn) -> None:
     text = text.replace(
         "Originator:", "Community: 10:1\n        10:2\n      Originator:"
     )
-    text = text.replace("101.0.0.1/32", "2001:db8::/64")
-    paths = runtime.parse(
-        "ios-xr", "show bgp vrf red ipv6 unicast 2001:db8::/64", text
-    )["paths"]
+    paths = runtime.parse("ios-xr", "show bgp vrf red ipv4 unicast 101.0.0.1/32", text)[
+        "paths"
+    ]
     assert paths["1"]["local_path_id"] == 1
     assert paths["2"]["local_path_id"] == 0
     assert paths["2"]["community"] == "10:1 10:2"

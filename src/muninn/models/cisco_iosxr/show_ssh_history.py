@@ -25,6 +25,7 @@ class ChannelModel(MuninnModel):
 class ShowSshHistoryModel(MuninnModel):
     """Channels by direction, then by session and channel ID."""
 
+    version: str | None = None
     incoming: (
         dict[
             Annotated[str, SchemaDoc(text="SSH session ID.")],

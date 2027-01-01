@@ -23,6 +23,7 @@ class ChannelWithNulls(TypedDict):
 class HistoryWithNulls(TypedDict):
     """Channels by direction, then by session and channel ID."""
 
+    version: str | None
     incoming: (
         dict[
             Annotated[str, SchemaDoc(text="SSH session ID.")],

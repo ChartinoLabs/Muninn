@@ -8,6 +8,14 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class SourceDetailsWithNulls(TypedDict):
+    """Individual columns of the extended BGP source table."""
+
+    state_last_update_received: str | None
+    nsr_state: str | None
+    gr_enabled: bool | None
+
+
 class FamilyWithNulls(TypedDict):
     """BGP address family."""
 
@@ -15,6 +23,13 @@ class FamilyWithNulls(TypedDict):
     internal_distance: int | None
     local_distance: int | None
     sourced_networks: list[str] | None
+    source_details: (
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+            SourceDetailsWithNulls,
+        ]
+        | None
+    )
     routing_information_sources: (
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")],

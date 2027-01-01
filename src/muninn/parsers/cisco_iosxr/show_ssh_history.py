@@ -9,6 +9,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._cli_lines import placeholder
+
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ssh_history import HistoryWithNulls
 
@@ -31,12 +33,21 @@ class Channel(TypedDict):
 class History(TypedDict):
     """Channels by direction, then by session and channel ID."""
 
+    version: NotRequired[str]
     incoming: NotRequired[dict[SessionId, dict[ChannelId, Channel]]]
     outgoing: NotRequired[dict[SessionId, dict[ChannelId, Channel]]]
 
 
-def _add_channel(sessions: dict[str, dict[str, Channel]], line: str) -> None:
+def history_version(output: str) -> str | None:
+    """Read the version above the history table, separate from channel versions."""
+    match = re.search(r"(?m)^[ \t]*SSH version[ \t]*:[ \t]*(\S+)\s*$", output)
+    return match[1] if match and not placeholder(match[1]) else None
+
+
+def _add_channel(sessions: dict[str, dict[str, Channel]] | None, line: str) -> None:
     """Store one channel under the current session direction."""
+    if sessions is None:
+        raise ValueError("SSH history row before direction heading")
     sid, chan, pty, location, user, host, version, auth, kind = line.split()
     channels = sessions.setdefault(sid, {})
     if chan in channels or not chan.isdigit():
@@ -80,11 +91,11 @@ class ShowSshHistoryParser(BaseParser[History, "HistoryWithNulls"]):
             elif line.strip().lower().endswith(" sessions"):
                 sessions = None
             elif header and re.match(r"\s*\d+(?:\s|$)", line):
-                if sessions is None:
-                    raise ValueError("SSH history row before direction heading")
                 _add_channel(sessions, line)
         if not header:
             raise ValueError("Missing SSH history")
         if not result:
             raise ValueError("Missing SSH history direction heading")
+        if version := history_version(output):
+            result["version"] = version
         return result

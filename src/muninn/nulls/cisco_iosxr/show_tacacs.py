@@ -21,6 +21,15 @@ class ServerWithNulls(TypedDict):
     status: str | None
     single_connect: bool | str | None
     family: str | None
+    idle_timeout: int | None
+    on_hold: bool | None
+    connection_attempted: str | None
+    connection_timeout: int | None
+    connection_failure: int | None
+    connection_disconnect: int | None
+    receive_error: int | None
+    receive_timeout: int | None
+    send_timeout: int | None
 
 
 class TacacsWithNulls(TypedDict):
