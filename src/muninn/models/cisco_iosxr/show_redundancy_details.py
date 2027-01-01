@@ -12,27 +12,23 @@ from muninn.parsers.cisco_iosxr.show_redundancy_details import (
 from muninn.schema import SchemaDoc
 
 
-class RedundancyNodeModel(MuninnModel):
-    """One node's live redundancy state, omitting unreported statuses."""
+class NsrReasonModel(MuninnModel):
+    """One job preventing NSR readiness and its optional transition time."""
 
-    role: str
-    has_partner: bool | None = None
-    partner_node: str | None = None
-    partner_role: str | None = None
-    standby_ready: bool | None = None
-    nsr_ready: bool | None = None
+    name: str | None = None
+    reason: str | None = None
+    not_ready_set: str | None = None
+    not_ready_set_ago: str | None = None
 
 
-class ShowRedundancyDetailsModel(MuninnModel):
-    """Roles as for show redundancy, plus history that only moves on events.
+class ReloadHistoryModel(MuninnModel):
+    """Event timestamps and their separately reported relative times."""
 
-    ``events`` maps each reload and boot info line to the time it
-    happened; the relative "... ago" part is left out because it moves on
-    its own.
-    """
-
-    nodes: dict[Annotated[str, SchemaDoc(text="Node location.")], RedundancyNodeModel]
     events: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    ) = None
+    event_ages: (
         dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
         | None
     ) = None
@@ -44,6 +40,54 @@ class ShowRedundancyDetailsModel(MuninnModel):
         ]
         | None
     ) = None
+
+
+class RedundancyNodeModel(MuninnModel):
+    """One node's redundancy state and any reported history."""
+
+    role: str
+    has_partner: bool | None = None
+    partner_node: str | None = None
+    partner_role: str | None = None
+    standby_ready: bool | None = None
+    nsr_ready: bool | None = None
+    standby_status: str | None = None
+    nsr_status: str | None = None
+    active_rmf_state: int | None = None
+    active_rmf_state_name: str | None = None
+    active_rmf_state_for_nsr: str | None = None
+    standby_readiness_message: str | None = None
+    nsr_not_ready_reason: str | None = None
+    standby_not_nsr_ready: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node location.")],
+            dict[Annotated[str, SchemaDoc(text="Job ID.")], NsrReasonModel],
+        ]
+        | None
+    ) = None
+    reload_and_boot_info: ReloadHistoryModel | None = None
+
+
+class ShowRedundancyDetailsModel(MuninnModel):
+    """Redundancy nodes with the reported reload history at the top level."""
+
+    events: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    ) = None
+    event_ages: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    ) = None
+    switchover_count: int | None = None
+    reload_reasons: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node role, either `Active` or `Standby`.")],
+            str,
+        ]
+        | None
+    ) = None
+    nodes: dict[Annotated[str, SchemaDoc(text="Node location.")], RedundancyNodeModel]
 
     @classmethod
     def parse(cls, output: str) -> Self:

@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._cli_lines import check_new
+from ._igp_lines import Lines
+
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_redundancy_summary import (
         ShowRedundancySummaryResultWithNulls,
@@ -61,7 +64,7 @@ _ACTIVE_RE = re.compile(
     r"|"
     r"(?P<standby_na>N/A)"
     r")"
-    r"\s+\((?P<status_block>[^)]+)\)"
+    r"(?:\s+\((?P<status_block>[^)]+)\)|$)"
 )
 # Newer releases (seen on ASR 9000 with 7.11.x) print no role letters: the
 # column headings name the roles, and the status text names the pair type.
@@ -117,90 +120,68 @@ class ShowRedundancySummaryParser(
         """
         pairs: dict[str, RedundancyPairEntry] = {}
 
-        for line in output.splitlines():
-            match = _ACTIVE_RE.search(line)
-            if not match:
-                if (bare := _NO_ROLE_RE.match(line)) and (
-                    bare["status_block"] or bare["standby_na"]
-                ):
-                    pair_type, entry = _pair_without_roles(bare)
-                    pairs[pair_type] = entry
+        lines = Lines(output)
+        while lines.line:
+            line = lines.require(r".+")[0]
+            if match := _ACTIVE_RE.match(line):
+                pair_type, entry = cls._pair_with_roles(match)
+            elif match := _NO_ROLE_RE.fullmatch(line):
+                pair_type, entry = _pair_without_roles(match)
+            elif re.match(r"\d+/(?:[A-Za-z]|\d+/)|\S+\s+\d+/\S+\([A-Z]\)", line):
+                raise ValueError(line)
+            else:
                 continue
 
-            active_role_letter = match.group("active_role")
-            pair_type = cls._PAIR_TYPE_MAP.get(active_role_letter)
-            if pair_type is None:
-                continue
-
-            entry: RedundancyPairEntry = {
-                "active_node": match.group("active_node"),
-                "active_role": cls._ROLE_MAP.get(
-                    active_role_letter, active_role_letter
-                ),
-                "ready_status": _parse_ready_status(match.group("status_block")),
-            }
-
-            if match.group("standby_node") is not None:
-                entry["standby_node"] = match.group("standby_node")
-                standby_role_letter = match.group("standby_role")
-                entry["standby_role"] = cls._ROLE_MAP.get(
-                    standby_role_letter, standby_role_letter
-                )
-
-            nsr = _parse_nsr_status(match.group("status_block"))
-            if nsr is not None:
-                entry["nsr_status"] = nsr
-
+            check_new(pairs, pair_type, line)
+            if match["status_block"]:
+                _read_status(match, entry)
             pairs[pair_type] = entry
 
         if not pairs:
-            msg = "No redundancy pairs found in output"
-            raise ValueError(msg)
-
+            raise ValueError("No redundancy pairs found in output")
         return ShowRedundancySummaryResult(pairs=pairs)
+
+    @classmethod
+    def _pair_with_roles(cls, match: re.Match[str]) -> tuple[str, RedundancyPairEntry]:
+        active = match["active_role"]
+        if active not in cls._PAIR_TYPE_MAP or any(
+            node and not re.fullmatch(r"[^()\s]+/[^()\s]+", node)
+            for node in (match["active_node"], match["standby_node"])
+        ):
+            raise ValueError(match[0])
+        entry = RedundancyPairEntry(
+            active_node=match["active_node"], active_role=cls._ROLE_MAP[active]
+        )
+        if match["standby_node"]:
+            entry["standby_node"] = match["standby_node"]
+            standby = match["standby_role"]
+            entry["standby_role"] = cls._ROLE_MAP.get(standby, standby)
+        return cls._PAIR_TYPE_MAP[active], entry
 
 
 def _pair_without_roles(match: re.Match[str]) -> tuple[str, RedundancyPairEntry]:
     """Build a pair from a row without role letters, typed by its status text."""
     status = match.group("status_block")
-    if status is None:
-        return "node", {
-            "active_node": match.group("active_node"),
-            "active_role": "Active",
-        }
-    proc_group = status.strip().lower().startswith("proc group")
+    proc_group = (status or "").strip().lower().startswith("proc group")
     active, standby = ("Primary", "Backup") if proc_group else ("Active", "Standby")
     entry: RedundancyPairEntry = {
         "active_node": match.group("active_node"),
         "active_role": active,
-        "ready_status": _parse_ready_status(status),
     }
     if match.group("standby_node") is not None:
         entry["standby_node"] = match.group("standby_node")
         entry["standby_role"] = standby
-    nsr = _parse_nsr_status(status)
-    if nsr is not None:
-        entry["nsr_status"] = nsr
     return ("proc_group" if proc_group else "node"), entry
 
 
-def _parse_ready_status(status_block: str) -> str:
-    """Return the readiness portion of the status block.
-
-    Status blocks look like ``Node Ready, NSR: Ready`` or
-    ``Proc Group Not Ready``. The readiness portion is everything before the
-    optional ``, NSR: ...`` suffix.
-    """
-    head, _, _ = status_block.partition(",")
-    return head.strip()
-
-
-def _parse_nsr_status(status_block: str) -> str | None:
-    """Return the NSR status portion, or ``None`` when absent."""
-    _, sep, tail = status_block.partition(",")
-    if not sep:
-        return None
-    nsr_match = re.match(r"\s*NSR:\s*(?P<nsr>.+)$", tail)
-    if not nsr_match:
-        return None
-    return nsr_match.group("nsr").strip()
+def _read_status(match: re.Match[str], entry: RedundancyPairEntry) -> None:
+    """Read readiness and the optional NSR suffix without losing a partial row."""
+    head, sep, tail = match["status_block"].partition(",")
+    if not head.strip():
+        raise ValueError(match[0])
+    entry["ready_status"] = head.strip()
+    if sep and tail.lstrip().startswith("NSR:"):
+        nsr = re.fullmatch(r"\s*NSR:\s*(\S.*)", tail)
+        if not nsr:
+            raise ValueError(match[0])
+        entry["nsr_status"] = nsr[1].strip()

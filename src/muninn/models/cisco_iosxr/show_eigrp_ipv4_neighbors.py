@@ -15,13 +15,13 @@ from muninn.schema import SchemaDoc
 class NeighborModel(MuninnModel):
     """Neighbor timers and optional detail."""
 
-    handle: int
-    hold_seconds: int
+    handle: int | None = None
+    hold_seconds: int | None = None
     uptime: str
-    srtt_ms: int
-    rto: int
-    queue_count: int
-    sequence: int
+    srtt_ms: int | None = None
+    rto: int | None = None
+    queue_count: int | None = None
+    sequence: int | None = None
     bfd: str | None = None
     version: str | None = None
     retransmissions: int | None = None
@@ -33,7 +33,9 @@ class ShowEigrpIpv4NeighborsModel(MuninnModel):
     """VRF, virtual router, AS, neighbor address and interface."""
 
     vrfs: dict[
-        Annotated[str, SchemaDoc(text="VRF name.")],
+        Annotated[
+            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
+        ],
         dict[
             Annotated[
                 str,
@@ -42,7 +44,12 @@ class ShowEigrpIpv4NeighborsModel(MuninnModel):
                 ),
             ],
             dict[
-                Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+                Annotated[
+                    str,
+                    SchemaDoc(
+                        text="EIGRP autonomous system number or legacy process number."
+                    ),
+                ],
                 dict[
                     Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
                     dict[

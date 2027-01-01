@@ -11,13 +11,13 @@ from muninn.schema import SchemaDoc
 class NeighborWithNulls(TypedDict):
     """Neighbor timers and optional detail."""
 
-    handle: int
-    hold_seconds: int
+    handle: int | None
+    hold_seconds: int | None
     uptime: str
-    srtt_ms: int
-    rto: int
-    queue_count: int
-    sequence: int
+    srtt_ms: int | None
+    rto: int | None
+    queue_count: int | None
+    sequence: int | None
     bfd: str | None
     version: str | None
     retransmissions: int | None
@@ -29,7 +29,9 @@ class ResultWithNulls(TypedDict):
     """VRF, virtual router, AS, neighbor address and interface."""
 
     vrfs: dict[
-        Annotated[str, SchemaDoc(text="VRF name.")],
+        Annotated[
+            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
+        ],
         dict[
             Annotated[
                 str,
@@ -38,7 +40,12 @@ class ResultWithNulls(TypedDict):
                 ),
             ],
             dict[
-                Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+                Annotated[
+                    str,
+                    SchemaDoc(
+                        text="EIGRP autonomous system number or legacy process number."
+                    ),
+                ],
                 dict[
                     Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
                     dict[
