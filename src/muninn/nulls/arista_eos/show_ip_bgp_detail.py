@@ -21,6 +21,7 @@ class BgpPathEntryWithNulls(TypedDict):
     """Schema for a single BGP path within a prefix."""
 
     as_path: str
+    as_path_annotation: str | None
     next_hop: str
     peer: str
     router_id: str
@@ -34,8 +35,10 @@ class BgpPathEntryWithNulls(TypedDict):
     best_path: bool | None
     communities: str | None
     extended_communities: str | None
+    large_communities: str | None
     rx_path_id: str | None
     rx_safi: str | None
+    contributing_route_count: int | None
     contributing_routes: (
         dict[
             Annotated[
@@ -64,6 +67,7 @@ class BgpVrfEntryWithNulls(TypedDict):
 
     router_id: str | None
     local_as: int | None
+    local_as_asdot: str | None
     prefixes: (
         dict[
             Annotated[

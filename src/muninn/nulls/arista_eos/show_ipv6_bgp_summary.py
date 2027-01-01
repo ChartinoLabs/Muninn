@@ -11,6 +11,7 @@ from muninn.schema import SchemaDoc
 class NeighborEntryWithNulls(TypedDict):
     """Schema for a single BGP neighbor in the summary table."""
 
+    description: str | None
     version: int
     remote_as: str
     msg_rcvd: int

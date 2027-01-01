@@ -23,6 +23,7 @@ class BgpPathEntryModel(MuninnModel):
     """Schema for a single BGP path within a prefix."""
 
     as_path: str
+    as_path_annotation: str | None = None
     next_hop: str
     peer: str
     router_id: str
@@ -36,8 +37,10 @@ class BgpPathEntryModel(MuninnModel):
     best_path: bool | None = None
     communities: str | None = None
     extended_communities: str | None = None
+    large_communities: str | None = None
     rx_path_id: str | None = None
     rx_safi: str | None = None
+    contributing_route_count: int | None = None
     contributing_routes: (
         dict[
             Annotated[
@@ -66,6 +69,7 @@ class BgpVrfEntryModel(MuninnModel):
 
     router_id: str | None = None
     local_as: int | None = None
+    local_as_asdot: str | None = None
     prefixes: (
         dict[
             Annotated[

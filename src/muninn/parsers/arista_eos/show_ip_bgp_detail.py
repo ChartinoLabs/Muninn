@@ -1,10 +1,13 @@
 """Parser for 'show ip bgp detail' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
+from ipaddress import IPv4Interface, ip_address
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers._fields import cli_lines, populated
+from muninn.parsers.arista_eos.show_ip_bgp import _parse_local_as
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import SchemaDoc, VrfName
@@ -33,6 +36,7 @@ class BgpPathEntry(TypedDict):
     """Schema for a single BGP path within a prefix."""
 
     as_path: str
+    as_path_annotation: NotRequired[str]
     next_hop: str
     peer: str
     router_id: str
@@ -46,8 +50,10 @@ class BgpPathEntry(TypedDict):
     best_path: NotRequired[bool]
     communities: NotRequired[str]
     extended_communities: NotRequired[str]
+    large_communities: NotRequired[str]
     rx_path_id: NotRequired[str]
     rx_safi: NotRequired[str]
+    contributing_route_count: NotRequired[int]
     contributing_routes: NotRequired[dict[BgpNetwork, ContributingRoute]]
 
 
@@ -63,6 +69,7 @@ class BgpVrfEntry(TypedDict):
 
     router_id: NotRequired[str]
     local_as: NotRequired[int]
+    local_as_asdot: NotRequired[str]
     prefixes: NotRequired[dict[BgpNetwork, BgpPrefixEntry]]
 
 
@@ -79,32 +86,33 @@ _VRF_HEADER_RE = re.compile(
 )
 _ROUTER_ID_RE = re.compile(
     rf"^Router identifier\s+(?P<router_id>{IPV4_ADDRESS}),\s+"
-    r"local AS number\s+(?P<local_as>\d+)\s*$"
+    r"local AS number\s+(?P<local_as>\d+(?:\.\d+)?)\s*$"
 )
 _PREFIX_RE = re.compile(
     rf"^BGP routing table entry for\s+(?P<prefix>{IPV4_PREFIX}|{IPV4_ADDRESS})\s*$"
 )
-_PATHS_COUNT_RE = re.compile(r"^\s*Paths:\s+(?P<count>\d+)\s+available\s*$")
+_PATHS_COUNT_RE = re.compile(r"^\s*Paths:\s+(?P<count>.+?)\s+available\s*$")
 _ORIGIN_LINE_RE = re.compile(
     r"^\s+Origin\s+(?P<origin>\S+),\s+"
-    r"metric\s+(?P<metric>\d+),\s+"
-    r"localpref\s+(?P<localpref>\d+),\s+"
-    r"IGP metric\s+(?P<igp_metric>\d+),\s+"
-    r"weight\s+(?P<weight>\d+),\s+"
+    r"metric\s+(?P<metric>[^,]+),\s+"
+    r"localpref\s+(?P<local_preference>[^,]+),\s+"
+    r"IGP metric\s+(?P<igp_metric>[^,]+),\s+"
+    r"weight\s+(?P<weight>[^,]+),\s+"
     r"received\s+(?P<received>\S+)\s+ago,\s+"
     r"(?P<flags>.+?)\s*$"
 )
 _NEXT_HOP_RE = re.compile(
-    rf"^\s+(?P<next_hop>{IPV4_ADDRESS})\s+from\s+(?P<peer>{IPV4_ADDRESS})\s+"
+    r"^\s+(?P<next_hop>\S+)\s+from\s+(?P<peer>\S+)\s+"
     rf"\((?P<router_id>{IPV4_ADDRESS})\)\s*$"
 )
-_COMMUNITY_RE = re.compile(r"^\s+Community:\s+(?P<communities>.+?)\s*$")
-_EXT_COMMUNITY_RE = re.compile(
-    r"^\s+Extended Community:\s+(?P<ext_communities>.+?)\s*$"
+_ATTRIBUTE_RE = re.compile(
+    r"^\s+(?:Community:\s+(?P<communities>.+)"
+    r"|Extended Community:\s+(?P<extended_communities>.+)"
+    r"|Large Community:\s+(?P<large_communities>.+)"
+    r"|Rx path id:\s+(?P<rx_path_id>\S+)"
+    r"|Rx SAFI:\s+(?P<rx_safi>\S+))$"
 )
-_RX_PATH_ID_RE = re.compile(r"^\s+Rx path id:\s+(?P<rx_path_id>\S+)\s*$")
-_RX_SAFI_RE = re.compile(r"^\s+Rx SAFI:\s+(?P<rx_safi>\S+)\s*$")
-_CONTRIBUTING_ROUTES_RE = re.compile(r"^\s+\d+\s+Contributing routes:")
+_CONTRIBUTING_ROUTES_RE = re.compile(r"^\s+(\S+)\s+Contributing routes:$")
 _CONTRIBUTING_ROUTE_RE = re.compile(
     rf"^\s{{8}}(?P<prefix>{IPV4_PREFIX}|{IPV4_ADDRESS})\s+"
     r"Proto:\s+(?P<proto>\S+)\s+"
@@ -114,258 +122,214 @@ _CONTRIBUTING_ROUTE_RE = re.compile(
 _CONTRIBUTING_ROUTE_COMMUNITY_RE = re.compile(
     r"^\s{10}Community:\s+(?P<communities>.+?)\s*$"
 )
-# AS path line: indented line that is not a known attribute line
-_AS_PATH_LINE_RE = re.compile(r"^  (?P<as_path>\S.*)$")
+_ASN = r"\d+(?:\.\d+)?"
+_AS_GROUP = rf"{_ASN}(?:[, ]+{_ASN})*"
+_AS_SEGMENT = rf"(?:{_ASN}|\{{{_AS_GROUP}\}}|\({_AS_GROUP}\)|\[{_AS_GROUP}\])"
+_AS_PATH_LINE_RE = re.compile(
+    rf"^  (?P<as_path>Local|{_AS_SEGMENT}(?: +{_AS_SEGMENT})*?)"
+    r"(?: +(?P<annotation>\(.+\)))?$"
+)
+# Keep only known labels and path rows before grouping by indentation.
+# An unrelated line at any indent must not end a contributing route block.
+_DETAIL_LABEL_RE = re.compile(
+    r"^(?:BGP routing table (?:entry for|information for VRF)\b|"
+    r"Router identifier\s+\S+,\s+local AS number\b|Paths:|Origin\s+\S+,|"
+    r"(?:Extended |Large )?Community:|Rx (?:path id|SAFI):|\S+\s+Contributing routes:|"
+    rf"\S+\s+Proto:|\S+\s+from\s+\S+\s+\({IPV4_ADDRESS}\))"
+)
 
 
-def _split_flags(flags: str) -> list[str]:
-    """Split a comma-separated flags string into a list of trimmed flags."""
-    return [f.strip() for f in flags.split(",") if f.strip()]
+def _prefix(m: re.Match[str]) -> str:
+    try:
+        IPv4Interface(m["prefix"])
+    except ValueError as exc:
+        raise ValueError(f"Invalid BGP prefix: {m.string}") from exc
+    return m["prefix"]
 
 
-class _PathAccumulator:
-    """Mutable accumulator for fields parsed from a single path block."""
-
-    __slots__ = (
-        "as_path",
-        "next_hop",
-        "peer",
-        "router_id",
-        "origin",
-        "metric",
-        "local_preference",
-        "igp_metric",
-        "weight",
-        "received",
-        "flags",
-        "best_path",
-        "communities",
-        "ext_communities",
-        "rx_path_id",
-        "rx_safi",
-        "contributing_routes",
-    )
-
-    def __init__(self) -> None:
-        self.as_path: str | None = None
-        self.next_hop: str | None = None
-        self.peer: str | None = None
-        self.router_id: str | None = None
-        self.origin: str | None = None
-        self.metric: int | None = None
-        self.local_preference: int | None = None
-        self.igp_metric: int | None = None
-        self.weight: int | None = None
-        self.received: str | None = None
-        self.flags: list[str] | None = None
-        self.best_path: bool | None = None
-        self.communities: str | None = None
-        self.ext_communities: str | None = None
-        self.rx_path_id: str | None = None
-        self.rx_safi: str | None = None
-        self.contributing_routes: dict[str, ContributingRoute] = {}
-
-    def to_entry(self) -> BgpPathEntry:
-        """Build a BgpPathEntry from accumulated state."""
-        # Only paths with an AS path and a matched next-hop line reach here.
-        fields = {
-            "as_path": self.as_path,
-            "next_hop": self.next_hop,
-            "peer": self.peer,
-            "router_id": self.router_id,
-            "origin": self.origin,
-            "metric": self.metric,
-            "local_preference": self.local_preference,
-            "igp_metric": self.igp_metric,
-            "weight": self.weight,
-            "received": self.received,
-            "flags": self.flags,
-            "best_path": self.best_path,
-            "communities": self.communities,
-            "extended_communities": self.ext_communities,
-            "rx_path_id": self.rx_path_id,
-            "rx_safi": self.rx_safi,
-        }
-        entry = cast(BgpPathEntry, {k: v for k, v in fields.items() if v is not None})
-        if self.contributing_routes:
-            entry["contributing_routes"] = self.contributing_routes
-        return entry
-
-
-def _try_parse_origin(line: str, acc: _PathAccumulator) -> bool:
-    """Parse an Origin attributes line. Returns True if matched."""
-    m = _ORIGIN_LINE_RE.match(line)
-    if not m:
-        return False
-    acc.origin = m.group("origin")
-    acc.metric = int(m.group("metric"))
-    acc.local_preference = int(m.group("localpref"))
-    acc.igp_metric = int(m.group("igp_metric"))
-    acc.weight = int(m.group("weight"))
-    acc.received = m.group("received")
-    acc.flags = _split_flags(m.group("flags"))
-    # The flags on a matched Origin line report whether this path is best.
-    acc.best_path = "best" in acc.flags
-    return True
-
-
-def _try_parse_next_hop(line: str, acc: _PathAccumulator) -> bool:
-    """Parse a next-hop line. Returns True if matched."""
-    m = _NEXT_HOP_RE.match(line)
-    if not m:
-        return False
-    acc.next_hop = m.group("next_hop")
-    acc.peer = m.group("peer")
-    acc.router_id = m.group("router_id")
-    return True
-
-
-def _try_parse_attributes(line: str, acc: _PathAccumulator) -> bool:
-    """Parse community, extended community, Rx path id, or Rx SAFI lines.
-
-    Returns True if matched.
-    """
-    m = _COMMUNITY_RE.match(line)
-    if m:
-        acc.communities = m.group("communities")
-        return True
-    m = _EXT_COMMUNITY_RE.match(line)
-    if m:
-        acc.ext_communities = m.group("ext_communities")
-        return True
-    m = _RX_PATH_ID_RE.match(line)
-    if m:
-        acc.rx_path_id = m.group("rx_path_id")
-        return True
-    m = _RX_SAFI_RE.match(line)
-    if m:
-        acc.rx_safi = m.group("rx_safi")
-        return True
-    return False
-
-
-def _is_known_attribute_line(line: str) -> bool:
-    """Return True if the line matches a known path attribute pattern."""
-    return bool(
-        _ORIGIN_LINE_RE.match(line)
-        or _NEXT_HOP_RE.match(line)
-        or _COMMUNITY_RE.match(line)
-        or _EXT_COMMUNITY_RE.match(line)
-        or _RX_PATH_ID_RE.match(line)
-        or _RX_SAFI_RE.match(line)
-        or _CONTRIBUTING_ROUTES_RE.match(line)
-    )
-
-
-def _extract_as_path(raw_as: str) -> str:
-    """Extract AS path from a raw AS path string, stripping annotations."""
-    # Remove parenthetical annotations like "(aggregated by ...)"
-    # or "(Received from a RR-client)"
-    paren_idx = raw_as.find(" (")
-    if paren_idx >= 0:
-        return raw_as[:paren_idx].strip()
-    return raw_as
-
-
-def _try_start_new_path(
-    line: str,
-    acc: _PathAccumulator | None,
-    paths: list[_PathAccumulator],
-) -> _PathAccumulator | None:
-    """Try to detect an AS path line that starts a new path block.
-
-    Returns a new accumulator if a new path started, otherwise None.
-    """
-    m = _AS_PATH_LINE_RE.match(line)
-    if not m or _is_known_attribute_line(line):
+def _number(value: str, line: str) -> int | None:
+    if not populated(value):
         return None
-
-    # Flush previous path if it has a next hop
-    if acc is not None and acc.next_hop is not None:
-        paths.append(acc)
-
-    new_acc = _PathAccumulator()
-    new_acc.as_path = _extract_as_path(m.group("as_path").strip())
-    return new_acc
+    if not value.isdecimal():
+        raise ValueError(f"Invalid BGP number: {line}")
+    return int(value)
 
 
-def _parse_contributing_block(
-    lines: list[str], start: int
-) -> tuple[dict[str, ContributingRoute], int]:
-    """Parse a contributing routes block starting at lines[start].
+def _router(vrf: BgpVrfEntry, router: re.Match[str]) -> None:
+    vrf["router_id"] = router["router_id"]
+    vrf["local_as"], asdot = _parse_local_as(router["local_as"])
+    if asdot is not None:
+        vrf["local_as_asdot"] = asdot
 
-    Returns (parsed routes, index of first line past the block).
-    """
+
+def _start_path(as_line: re.Match[str], hop: re.Match[str]) -> BgpPathEntry:
+    """Validate both addresses independently and keep their original spelling."""
+    try:
+        ip_address(hop["next_hop"])
+        ip_address(hop["peer"])
+        ip_address(hop["router_id"])
+    except ValueError as exc:
+        raise ValueError(f"Invalid BGP next hop: {hop.string}") from exc
+    path = BgpPathEntry(
+        as_path=as_line["as_path"].strip(),
+        next_hop=hop["next_hop"],
+        peer=hop["peer"],
+        router_id=hop["router_id"],
+    )
+    if as_line["annotation"]:
+        path["as_path_annotation"] = as_line["annotation"]
+    return path
+
+
+def _origin(path: BgpPathEntry, m: re.Match[str]) -> None:
+    if "flags" in path:
+        raise ValueError(f"Duplicate BGP origin: {m.string}")
+    flags = [flag.strip() for flag in m["flags"].split(",") if flag.strip()]
+    path.update(flags=flags, best_path="best" in flags)
+    for field in ("origin", "received"):
+        if populated(m[field]):
+            path[field] = m[field]
+    for key in ("metric", "local_preference", "igp_metric", "weight"):
+        if (value := _number(m[key], m.string)) is not None:
+            path[key] = value
+
+
+def _contributing_routes(
+    path: BgpPathEntry, lines: list[str], start: int, count: str
+) -> int:
+    """Keep route communities scoped to the preceding contributing route."""
     routes: dict[str, ContributingRoute] = {}
-    i = start
-    last_prefix: str | None = None
-    while i < len(lines):
+    expected = _number(count, lines[start])
+    route = None
+    i = start + 1
+    while i < len(lines) and lines[i].startswith("        "):
         line = lines[i]
-        if not line.startswith("        "):
-            break
-        m = _CONTRIBUTING_ROUTE_RE.match(line)
-        if m:
-            prefix = m.group("prefix")
-            route: ContributingRoute = {
-                "proto": m.group("proto"),
-                "origin": m.group("origin"),
-                "as_path": m.group("as_path").strip(),
-            }
-            routes[prefix] = route
-            last_prefix = prefix
-            i += 1
-            continue
-        cm = _CONTRIBUTING_ROUTE_COMMUNITY_RE.match(line)
-        if cm and last_prefix is not None:
-            cast(dict[str, Any], routes[last_prefix])["communities"] = cm.group(
-                "communities"
+        if m := _CONTRIBUTING_ROUTE_RE.fullmatch(line):
+            prefix = _prefix(m)
+            if prefix in routes:
+                raise ValueError(f"Duplicate contributing route: {line}")
+            route = ContributingRoute(
+                proto=m["proto"], origin=m["origin"], as_path=m["as_path"]
             )
-            i += 1
-            continue
-        # Indented line that doesn't match a contributing-route shape — stop.
-        break
-    return routes, i
+            routes[prefix] = route
+        elif community := _CONTRIBUTING_ROUTE_COMMUNITY_RE.fullmatch(line):
+            if route is None or "communities" in route:
+                raise ValueError(f"Unexpected route community: {line}")
+            if populated(community["communities"]):
+                route["communities"] = community["communities"]
+        else:
+            raise ValueError(f"Invalid contributing route: {line}")
+        i += 1
+    if expected is not None:
+        if len(routes) != expected:
+            raise ValueError(f"Incorrect contributing route count: {lines[start]}")
+        path["contributing_route_count"] = expected
+    path["contributing_routes"] = routes
+    return i
 
 
-def _parse_path_lines(lines: list[str]) -> list[_PathAccumulator]:
-    """Parse path lines for a single prefix into accumulators."""
-    paths: list[_PathAccumulator] = []
-    acc: _PathAccumulator | None = None
+def _attributes(path: BgpPathEntry, lines: list[str], i: int) -> int:
+    """Consume one path attribute or contributing route block."""
+    line = lines[i]
+    if origin := _ORIGIN_LINE_RE.fullmatch(line):
+        _origin(path, origin)
+    elif attr := _ATTRIBUTE_RE.fullmatch(line):
+        if _CONTRIBUTING_ROUTE_COMMUNITY_RE.fullmatch(line):
+            raise ValueError(f"Unexpected route community: {line}")
+        if attr.lastgroup in path:
+            raise ValueError(f"Duplicate BGP attribute: {line}")
+        for field in (
+            "communities",
+            "extended_communities",
+            "large_communities",
+            "rx_path_id",
+            "rx_safi",
+        ):
+            if populated(attr[field]):
+                path[field] = attr[field]
+    elif count := _CONTRIBUTING_ROUTES_RE.fullmatch(line):
+        if "contributing_routes" in path:
+            raise ValueError(f"Duplicate contributing routes: {line}")
+        return _contributing_routes(path, lines, i, count[1])
+    else:
+        raise ValueError(f"Invalid BGP path attribute: {line}")
+    return i + 1
+
+
+def _parse_prefix(prefix: str, lines: list[str]) -> BgpPrefixEntry:
+    """Only attach attributes once a path has both an AS line and a next hop."""
+    entry = BgpPrefixEntry(paths=[])
+    pending = None
+    count_line = None
     i = 0
     while i < len(lines):
         line = lines[i]
-        if _CONTRIBUTING_ROUTES_RE.match(line):
-            if acc is not None:
-                routes, next_i = _parse_contributing_block(lines, i + 1)
-                acc.contributing_routes = routes
-                i = next_i
-            else:
-                i += 1
+        if count := _PATHS_COUNT_RE.fullmatch(line):
+            if count_line or pending or entry["paths"]:
+                raise ValueError(f"Unexpected BGP path count: {line}")
+            count_line = count
+        elif as_line := _AS_PATH_LINE_RE.fullmatch(line):
+            if pending:
+                raise ValueError(f"Missing next hop for BGP path: {pending.string}")
+            pending = as_line
+        elif hop := _NEXT_HOP_RE.fullmatch(line):
+            if not pending:
+                raise ValueError(f"Missing AS path before BGP next hop: {line}")
+            entry["paths"].append(_start_path(pending, hop))
+            pending = None
+        elif entry["paths"] and not pending:
+            i = _attributes(entry["paths"][-1], lines, i)
             continue
-
-        new_acc = _try_start_new_path(line, acc, paths)
-        if new_acc is not None:
-            acc = new_acc
-            i += 1
-            continue
-
-        if acc is None:
-            i += 1
-            continue
-
-        if _try_parse_next_hop(line, acc):
-            i += 1
-            continue
-        if _try_parse_origin(line, acc):
-            i += 1
-            continue
-        _try_parse_attributes(line, acc)
+        else:
+            raise ValueError(f"Unexpected BGP path data: {line}")
         i += 1
+    _check_paths(prefix, entry, pending, count_line)
+    return entry
 
-    if acc is not None and acc.next_hop is not None:
-        paths.append(acc)
 
-    return paths
+def _check_paths(
+    prefix: str,
+    entry: BgpPrefixEntry,
+    pending: re.Match[str] | None,
+    count: re.Match[str] | None,
+) -> None:
+    if pending:
+        raise ValueError(f"Missing next hop for BGP path: {pending.string}")
+    if count and (value := _number(count["count"], count.string)) is not None:
+        entry["path_count"] = value
+    if not entry["paths"] and "path_count" not in entry:
+        raise ValueError(f"Missing BGP paths for {prefix}")
+    if "path_count" in entry and len(entry["paths"]) < entry["path_count"]:
+        raise ValueError(
+            f"Incomplete paths for {prefix}: Paths: {entry['path_count']} available, "
+            f"parsed {len(entry['paths'])}"
+        )
+
+
+def _parse_vrf(lines: list[str]) -> BgpVrfEntry:
+    """Keep each prefix's path count and attributes inside its block."""
+    vrf = BgpVrfEntry()
+    prefix = None
+    rows: list[str] = []
+    for line in lines:
+        if match := _PREFIX_RE.fullmatch(line.strip()):
+            if prefix:
+                vrf["prefixes"][prefix] = _parse_prefix(prefix, rows)
+            prefix = _prefix(match)
+            if prefix in vrf.setdefault("prefixes", {}):
+                raise ValueError(f"Duplicate BGP prefix: {line}")
+            rows = []
+        elif router := _ROUTER_ID_RE.fullmatch(line.strip()):
+            if prefix or "router_id" in vrf:
+                raise ValueError(f"Unexpected BGP router identifier: {line}")
+            _router(vrf, router)
+        elif prefix:
+            rows.append(line)
+        else:
+            raise ValueError(f"Missing BGP prefix before: {line}")
+    if prefix:
+        vrf["prefixes"][prefix] = _parse_prefix(prefix, rows)
+    return vrf
 
 
 @register(OS.ARISTA_EOS, "show ip bgp detail")
@@ -393,106 +357,18 @@ class ShowIpBgpDetailParser(
         Raises:
             ValueError: If no VRF data found in output.
         """
-        vrfs: dict[str, BgpVrfEntry] = {}
-        current_vrf: str | None = None
-        current_router_id: str | None = None
-        current_local_as: int | None = None
-        current_prefix: str | None = None
-        current_path_count: int | None = None
-        path_lines: list[str] = []
-
-        lines = output.splitlines()
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                continue
-
-            m = _VRF_HEADER_RE.match(stripped)
-            if m:
-                _flush_prefix(
-                    vrfs,
-                    current_vrf,
-                    current_router_id,
-                    current_local_as,
-                    current_prefix,
-                    current_path_count,
-                    path_lines,
-                )
-                current_vrf = m.group("vrf")
-                current_router_id = None
-                current_local_as = None
-                current_prefix = None
-                path_lines = []
-                continue
-
-            m = _ROUTER_ID_RE.match(stripped)
-            if m:
-                current_router_id = m.group("router_id")
-                current_local_as = int(m.group("local_as"))
-                continue
-
-            m = _PREFIX_RE.match(stripped)
-            if m:
-                _flush_prefix(
-                    vrfs,
-                    current_vrf,
-                    current_router_id,
-                    current_local_as,
-                    current_prefix,
-                    current_path_count,
-                    path_lines,
-                )
-                current_prefix = m.group("prefix")
-                current_path_count = None
-                path_lines = []
-                continue
-
-            m = _PATHS_COUNT_RE.match(line)
-            if m:
-                current_path_count = int(m.group("count"))
-                continue
-
-            if current_prefix is not None:
-                path_lines.append(line)
-
-        _flush_prefix(
-            vrfs,
-            current_vrf,
-            current_router_id,
-            current_local_as,
-            current_prefix,
-            current_path_count,
-            path_lines,
-        )
-
-        if not vrfs:
-            msg = "No VRF data found in 'show ip bgp detail' output"
-            raise ValueError(msg)
-
+        sections: dict[str, list[str]] = {}
+        rows = None
+        for line in cli_lines(output, cls.command):
+            if match := _VRF_HEADER_RE.fullmatch(line.strip()):
+                if match["vrf"] in sections:
+                    raise ValueError(f"Duplicate BGP VRF: {line}")
+                rows = sections[match["vrf"]] = []
+            elif _DETAIL_LABEL_RE.match(line.strip()) or _AS_PATH_LINE_RE.match(line):
+                if rows is None:
+                    raise ValueError(f"Missing BGP VRF before: {line}")
+                rows.append(line)
+        vrfs = {name: _parse_vrf(lines) for name, lines in sections.items()}
+        if not any("prefixes" in vrf for vrf in vrfs.values()):
+            raise ValueError("No VRF data found in 'show ip bgp detail' output")
         return {"vrfs": vrfs}
-
-
-def _flush_prefix(
-    vrfs: dict[str, BgpVrfEntry],
-    vrf_name: str | None,
-    router_id: str | None,
-    local_as: int | None,
-    prefix: str | None,
-    path_count: int | None,
-    lines: list[str],
-) -> None:
-    """Parse accumulated prefix lines and add to the vrfs dict."""
-    if not (vrf_name and prefix and lines):
-        return
-
-    vrf = vrfs.setdefault(vrf_name, {})
-    if router_id is not None and local_as is not None and "router_id" not in vrf:
-        vrf["router_id"] = router_id
-        vrf["local_as"] = local_as
-
-    paths = [acc.to_entry() for acc in _parse_path_lines(lines)]
-    if paths:
-        entry = BgpPrefixEntry(paths=paths)
-        if path_count is not None:
-            entry["path_count"] = path_count
-        vrf.setdefault("prefixes", {})[prefix] = entry
