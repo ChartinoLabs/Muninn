@@ -1,0 +1,219 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip ospf database external",
+  "schema": {
+    "name": "ShowIpOspfDatabaseResult",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "process_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "vrf": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "areas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF area ID, as a number or dotted decimal.",
+          "value": {
+            "name": "AreaEntry",
+            "fields": {
+              "router": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF link state ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising router's OSPF router ID.",
+                    "value": {
+                      "name": "LsaEntry",
+                      "fields": {
+                        "age": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "seq": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "checksum": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "link_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tag": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "network": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF link state ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising router's OSPF router ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "LsaEntry"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "summary": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF link state ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising router's OSPF router ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "LsaEntry"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "asbr_summary": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF link state ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising router's OSPF router ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "LsaEntry"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "opaque_area": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF link state ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising router's OSPF router ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "LsaEntry"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "opaque_link": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF link state ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising router's OSPF router ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "LsaEntry"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "external": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF link state ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Advertising router's OSPF router ID.",
+            "value": {
+              "type": "ref",
+              "name": "LsaEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two Type-5 external LSAs with zero tags",
+      "input": "        OSPF Router with ID (10.255.1.1) (Process ID 1 VRF default)\n\n                Type-5 AS External Link States \n\nLink ID         ADV Router      Age        Seq#       Checksum Tag\n192.168.201.0   10.255.1.1      174        0x80000002 0xe499    0\n192.168.202.0   10.255.1.1      174        0x80000002 0xd9a3    0\n",
+      "expected": {
+        "router_id": "10.255.1.1",
+        "process_id": "1",
+        "vrf": "default",
+        "external": {
+          "192.168.201.0": {
+            "10.255.1.1": {
+              "age": 174,
+              "seq": "0x80000002",
+              "checksum": "0xe499",
+              "tag": 0
+            }
+          },
+          "192.168.202.0": {
+            "10.255.1.1": {
+              "age": 174,
+              "seq": "0x80000002",
+              "checksum": "0xd9a3",
+              "tag": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

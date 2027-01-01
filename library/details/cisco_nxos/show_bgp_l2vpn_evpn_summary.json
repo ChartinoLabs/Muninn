@@ -144,6 +144,21 @@
                           "value": {
                             "name": "NeighborEntry",
                             "fields": {
+                              "neighbor_type": {
+                                "type": "str",
+                                "required": false,
+                                "description": "T column in the EVPN route type table."
+                              },
+                              "route_types": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "EVPN route type as printed, such as Type-12.",
+                                  "value": "int"
+                                },
+                                "required": false,
+                                "description": null
+                              },
                               "version": {
                                 "type": "int",
                                 "required": false,
@@ -200,6 +215,14 @@
                 },
                 "required": true,
                 "description": null
+              },
+              "address_families_without_summary": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
               }
             }
           }
@@ -211,85 +234,87 @@
   },
   "examples": [
     {
-      "name": "Standard L2VPN EVPN BGP summary with multiple neighbors and mixed states",
-      "input": "BGP summary information for VRF default, address family L2VPN EVPN\nBGP router identifier 10.1.0.1, local AS number 65000\nBGP table version is 128456, L2VPN EVPN config peers 4, capable peers 3\n52 network entries and 104 paths using 18512 bytes of memory\nBGP attribute entries [48/7680], BGP AS path entries [3/26]\nBGP community entries [2/64], BGP clusterlist entries [0/0]\nNeighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n10.1.0.2        4 65000  524176  523842   128456    0    0 5w2d     26\n10.1.0.3        4 65000  524089  523790   128456    0    0 5w2d     26\n10.1.0.4        4 65001  312456  298712   128456    0    0 3w1d     52\n10.1.0.5        4 65002       0       0        0    0    0 2d10h    Idle\n",
+      "name": "EVPN route counts for an idle peer and a peer with Type-2 and Type-3 routes",
+      "input": "BGP summary information for VRF default, address family L2VPN EVPN\nBGP router identifier 10.255.1.2, local AS number 65000\nBGP table version is 8, L2VPN EVPN config peers 2, capable peers 1\n5 network entries and 5 paths using 1612 bytes of memory\nBGP attribute entries [5/1840], BGP AS path entries [0/0]\nBGP community entries [0/0], BGP clusterlist entries [0/0]\n\nNeighbor        V    AS    MsgRcvd    MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n10.99.2.99      4 65099          0          0        0    0    0 00:02:15 Idle     \n10.255.1.1      4 65000         25         23        8    0    0 00:02:06 2         \n\nNeighbor        T    AS Type-1     Type-2     Type-3     Type-4     Type-5     Type-6     Type-7     Type-8     Type-12   \n10.99.2.99      I 65099 0          0          0          0          0          0          0          0          0         \n10.255.1.1      I 65000 0          1          1          0          0          0          0          0          0         \n",
       "expected": {
         "vrfs": {
           "default": {
             "address_families": {
               "L2VPN EVPN": {
-                "capable_peers": 3,
-                "config_peers": 4,
+                "router_id": "10.255.1.2",
                 "local_as": "65000",
+                "table_version": 8,
+                "config_peers": 2,
+                "capable_peers": 1,
                 "memory": {
-                  "as_path_entries": {
-                    "bytes": 26,
-                    "count": 3
-                  },
+                  "network_entries": 5,
+                  "paths": 5,
+                  "bytes_used": 1612,
                   "attribute_entries": {
-                    "bytes": 7680,
-                    "count": 48
+                    "count": 5,
+                    "bytes": 1840
                   },
-                  "bytes_used": 18512,
-                  "clusterlist_entries": {
-                    "bytes": 0,
-                    "count": 0
+                  "as_path_entries": {
+                    "count": 0,
+                    "bytes": 0
                   },
                   "community_entries": {
-                    "bytes": 64,
-                    "count": 2
+                    "count": 0,
+                    "bytes": 0
                   },
-                  "network_entries": 52,
-                  "paths": 104
-                },
-                "neighbors": {
-                  "10.1.0.2": {
-                    "in_queue": 0,
-                    "msg_rcvd": 524176,
-                    "msg_sent": 523842,
-                    "out_queue": 0,
-                    "remote_as": "65000",
-                    "state_pfxrcd": "26",
-                    "tbl_ver": 128456,
-                    "up_down": "5w2d",
-                    "version": 4
-                  },
-                  "10.1.0.3": {
-                    "in_queue": 0,
-                    "msg_rcvd": 524089,
-                    "msg_sent": 523790,
-                    "out_queue": 0,
-                    "remote_as": "65000",
-                    "state_pfxrcd": "26",
-                    "tbl_ver": 128456,
-                    "up_down": "5w2d",
-                    "version": 4
-                  },
-                  "10.1.0.4": {
-                    "in_queue": 0,
-                    "msg_rcvd": 312456,
-                    "msg_sent": 298712,
-                    "out_queue": 0,
-                    "remote_as": "65001",
-                    "state_pfxrcd": "52",
-                    "tbl_ver": 128456,
-                    "up_down": "3w1d",
-                    "version": 4
-                  },
-                  "10.1.0.5": {
-                    "in_queue": 0,
-                    "msg_rcvd": 0,
-                    "msg_sent": 0,
-                    "out_queue": 0,
-                    "remote_as": "65002",
-                    "state_pfxrcd": "Idle",
-                    "tbl_ver": 0,
-                    "up_down": "2d10h",
-                    "version": 4
+                  "clusterlist_entries": {
+                    "count": 0,
+                    "bytes": 0
                   }
                 },
-                "router_id": "10.1.0.1",
-                "table_version": 128456
+                "neighbors": {
+                  "10.99.2.99": {
+                    "version": 4,
+                    "msg_rcvd": 0,
+                    "msg_sent": 0,
+                    "tbl_ver": 0,
+                    "in_queue": 0,
+                    "out_queue": 0,
+                    "remote_as": "65099",
+                    "up_down": "00:02:15",
+                    "state_pfxrcd": "Idle",
+                    "neighbor_type": "I",
+                    "route_types": {
+                      "Type-1": 0,
+                      "Type-2": 0,
+                      "Type-3": 0,
+                      "Type-4": 0,
+                      "Type-5": 0,
+                      "Type-6": 0,
+                      "Type-7": 0,
+                      "Type-8": 0,
+                      "Type-12": 0
+                    }
+                  },
+                  "10.255.1.1": {
+                    "version": 4,
+                    "msg_rcvd": 25,
+                    "msg_sent": 23,
+                    "tbl_ver": 8,
+                    "in_queue": 0,
+                    "out_queue": 0,
+                    "remote_as": "65000",
+                    "up_down": "00:02:06",
+                    "state_pfxrcd": "2",
+                    "neighbor_type": "I",
+                    "route_types": {
+                      "Type-1": 0,
+                      "Type-2": 1,
+                      "Type-3": 1,
+                      "Type-4": 0,
+                      "Type-5": 0,
+                      "Type-6": 0,
+                      "Type-7": 0,
+                      "Type-8": 0,
+                      "Type-12": 0
+                    }
+                  }
+                }
               }
             }
           }

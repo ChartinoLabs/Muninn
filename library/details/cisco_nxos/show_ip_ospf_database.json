@@ -14,6 +14,11 @@
         "required": true,
         "description": null
       },
+      "vrf": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "areas": {
         "type": {
           "type": "dict",
@@ -274,122 +279,201 @@
       }
     },
     {
-      "name": "OSPF database with multiple areas, ASBR summary, and Type-5 external LSAs",
-      "input": "OSPF Router with ID (10.1.1.1) (Process ID 100)\n\nRouter Link States (Area 0.0.0.0)\n\nLink ID ADV Router Age Seq# Checksum Link Count\n10.1.1.1 10.1.1.1 456 0x80000012 0xab34 4\n10.2.2.2 10.2.2.2 789 0x80000008 0xcd56 3\n\nNetwork Link States (Area 0.0.0.0)\n\nLink ID ADV Router Age Seq# Checksum\n10.0.0.1 10.1.1.1 456 0x80000003 0xef78\n\nSummary Network Link States (Area 0.0.0.0)\n\nLink ID ADV Router Age Seq# Checksum\n172.16.1.0 10.1.1.1 300 0x80000001 0x1234\n172.16.2.0 10.2.2.2 400 0x80000002 0x5678\n\nSummary ASB Link States (Area 0.0.0.0)\n\nLink ID ADV Router Age Seq# Checksum\n10.3.3.3 10.1.1.1 500 0x80000001 0x9abc\n\nRouter Link States (Area 0.0.0.1)\n\nLink ID ADV Router Age Seq# Checksum Link Count\n10.1.1.1 10.1.1.1 456 0x80000010 0xde01 2\n10.4.4.4 10.4.4.4 123 0x80000005 0xf234 1\n\nSummary Network Link States (Area 0.0.0.1)\n\nLink ID ADV Router Age Seq# Checksum\n10.0.0.0 10.1.1.1 300 0x80000001 0x4567\n\nType-5 AS External Link States\n\nLink ID ADV Router Age Seq# Checksum Tag\n0.0.0.0 10.3.3.3 600 0x80000001 0xaaaa 0\n192.168.1.0 10.3.3.3 600 0x80000002 0xbbbb 100\n192.168.2.0 10.3.3.3 500 0x80000001 0xcccc 200\n",
+      "name": "Three OSPF areas with repeated link IDs, ASBR summaries, and two external routes",
+      "input": "        OSPF Router with ID (10.255.1.2) (Process ID 1 VRF default)\n\n                Router Link States (Area 0.0.0.0)\n\nLink ID         ADV Router      Age        Seq#       Checksum Link Count\n10.255.1.2      10.255.1.2      149        0x80000002 0xab60   2   \n\n                Summary Network Link States (Area 0.0.0.0)\n\nLink ID         ADV Router      Age        Seq#       Checksum \n10.1.12.0       10.255.1.2      149        0x80000002 0x68aa\n10.2.12.0       10.255.1.2      149        0x80000002 0x6ea0\n10.254.1.1      10.255.1.2      137        0x80000002 0x0c0f\n10.255.1.1      10.255.1.2      138        0x80000002 0xff1a\n\n                Summary ASBR Link States (Area 0.0.0.0)\n\nLink ID         ADV Router      Age        Seq#       Checksum \n10.255.1.1      10.255.1.2      138        0x80000002 0xe732\n\n                Router Link States (Area 0.0.0.1)\n\nLink ID         ADV Router      Age        Seq#       Checksum Link Count\n10.255.1.1      10.255.1.1      144        0x80000004 0x0879   3   \n10.255.1.2      10.255.1.2      144        0x80000004 0x9ffd   2   \n\n                Summary Network Link States (Area 0.0.0.1)\n\nLink ID         ADV Router      Age        Seq#       Checksum \n10.2.12.0       10.255.1.2      149        0x80000002 0x6ea0\n10.254.1.1      10.255.1.2      137        0x80000002 0x0c0f\n10.254.1.2      10.255.1.2      149        0x80000002 0x70d1\n10.255.1.2      10.255.1.2      149        0x80000002 0x64dc\n\n                Summary ASBR Link States (Area 0.0.0.1)\n\nLink ID         ADV Router      Age        Seq#       Checksum \n10.255.1.1      10.255.1.2      137        0x80000002 0xe732\n\n                Router Link States (Area 0.0.0.2)\n\nLink ID         ADV Router      Age        Seq#       Checksum Link Count\n10.255.1.1      10.255.1.1      144        0x80000004 0xf0cf   2   \n10.255.1.2      10.255.1.2      143        0x80000003 0x8a51   1   \n\n                Network Link States (Area 0.0.0.2)\n\nLink ID         ADV Router      Age        Seq#       Checksum \n10.2.12.1       10.255.1.1      144        0x80000002 0xdf3b\n\n                Summary Network Link States (Area 0.0.0.2)\n\nLink ID         ADV Router      Age        Seq#       Checksum \n10.1.12.0       10.255.1.2      149        0x80000002 0x68aa\n10.254.1.2      10.255.1.2      149        0x80000002 0x70d1\n10.255.1.1      10.255.1.2      138        0x80000002 0xff1a\n10.255.1.2      10.255.1.2      149        0x80000002 0x64dc\n\n                Type-5 AS External Link States \n\nLink ID         ADV Router      Age        Seq#       Checksum Tag\n192.168.201.0   10.255.1.1      196        0x80000002 0xe499    0\n192.168.202.0   10.255.1.1      196        0x80000002 0xd9a3    0\n",
       "expected": {
+        "router_id": "10.255.1.2",
+        "process_id": "1",
+        "vrf": "default",
         "areas": {
           "0.0.0.0": {
-            "asbr_summary": {
-              "10.3.3.3": {
-                "10.1.1.1": {
-                  "age": 500,
-                  "checksum": "0x9abc",
-                  "seq": "0x80000001"
-                }
-              }
-            },
-            "network": {
-              "10.0.0.1": {
-                "10.1.1.1": {
-                  "age": 456,
-                  "checksum": "0xef78",
-                  "seq": "0x80000003"
-                }
-              }
-            },
             "router": {
-              "10.1.1.1": {
-                "10.1.1.1": {
-                  "age": 456,
-                  "checksum": "0xab34",
-                  "link_count": 4,
-                  "seq": "0x80000012"
-                }
-              },
-              "10.2.2.2": {
-                "10.2.2.2": {
-                  "age": 789,
-                  "checksum": "0xcd56",
-                  "link_count": 3,
-                  "seq": "0x80000008"
+              "10.255.1.2": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0xab60",
+                  "link_count": 2
                 }
               }
             },
             "summary": {
-              "172.16.1.0": {
-                "10.1.1.1": {
-                  "age": 300,
-                  "checksum": "0x1234",
-                  "seq": "0x80000001"
+              "10.1.12.0": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x68aa"
                 }
               },
-              "172.16.2.0": {
-                "10.2.2.2": {
-                  "age": 400,
-                  "checksum": "0x5678",
-                  "seq": "0x80000002"
+              "10.2.12.0": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x6ea0"
+                }
+              },
+              "10.254.1.1": {
+                "10.255.1.2": {
+                  "age": 137,
+                  "seq": "0x80000002",
+                  "checksum": "0x0c0f"
+                }
+              },
+              "10.255.1.1": {
+                "10.255.1.2": {
+                  "age": 138,
+                  "seq": "0x80000002",
+                  "checksum": "0xff1a"
+                }
+              }
+            },
+            "asbr_summary": {
+              "10.255.1.1": {
+                "10.255.1.2": {
+                  "age": 138,
+                  "seq": "0x80000002",
+                  "checksum": "0xe732"
                 }
               }
             }
           },
           "0.0.0.1": {
             "router": {
-              "10.1.1.1": {
-                "10.1.1.1": {
-                  "age": 456,
-                  "checksum": "0xde01",
-                  "link_count": 2,
-                  "seq": "0x80000010"
+              "10.255.1.1": {
+                "10.255.1.1": {
+                  "age": 144,
+                  "seq": "0x80000004",
+                  "checksum": "0x0879",
+                  "link_count": 3
                 }
               },
-              "10.4.4.4": {
-                "10.4.4.4": {
-                  "age": 123,
-                  "checksum": "0xf234",
-                  "link_count": 1,
-                  "seq": "0x80000005"
+              "10.255.1.2": {
+                "10.255.1.2": {
+                  "age": 144,
+                  "seq": "0x80000004",
+                  "checksum": "0x9ffd",
+                  "link_count": 2
                 }
               }
             },
             "summary": {
-              "10.0.0.0": {
-                "10.1.1.1": {
-                  "age": 300,
-                  "checksum": "0x4567",
-                  "seq": "0x80000001"
+              "10.2.12.0": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x6ea0"
+                }
+              },
+              "10.254.1.1": {
+                "10.255.1.2": {
+                  "age": 137,
+                  "seq": "0x80000002",
+                  "checksum": "0x0c0f"
+                }
+              },
+              "10.254.1.2": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x70d1"
+                }
+              },
+              "10.255.1.2": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x64dc"
+                }
+              }
+            },
+            "asbr_summary": {
+              "10.255.1.1": {
+                "10.255.1.2": {
+                  "age": 137,
+                  "seq": "0x80000002",
+                  "checksum": "0xe732"
+                }
+              }
+            }
+          },
+          "0.0.0.2": {
+            "router": {
+              "10.255.1.1": {
+                "10.255.1.1": {
+                  "age": 144,
+                  "seq": "0x80000004",
+                  "checksum": "0xf0cf",
+                  "link_count": 2
+                }
+              },
+              "10.255.1.2": {
+                "10.255.1.2": {
+                  "age": 143,
+                  "seq": "0x80000003",
+                  "checksum": "0x8a51",
+                  "link_count": 1
+                }
+              }
+            },
+            "network": {
+              "10.2.12.1": {
+                "10.255.1.1": {
+                  "age": 144,
+                  "seq": "0x80000002",
+                  "checksum": "0xdf3b"
+                }
+              }
+            },
+            "summary": {
+              "10.1.12.0": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x68aa"
+                }
+              },
+              "10.254.1.2": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x70d1"
+                }
+              },
+              "10.255.1.1": {
+                "10.255.1.2": {
+                  "age": 138,
+                  "seq": "0x80000002",
+                  "checksum": "0xff1a"
+                }
+              },
+              "10.255.1.2": {
+                "10.255.1.2": {
+                  "age": 149,
+                  "seq": "0x80000002",
+                  "checksum": "0x64dc"
                 }
               }
             }
           }
         },
         "external": {
-          "0.0.0.0": {
-            "10.3.3.3": {
-              "age": 600,
-              "checksum": "0xaaaa",
-              "seq": "0x80000001",
+          "192.168.201.0": {
+            "10.255.1.1": {
+              "age": 196,
+              "seq": "0x80000002",
+              "checksum": "0xe499",
               "tag": 0
             }
           },
-          "192.168.1.0": {
-            "10.3.3.3": {
-              "age": 600,
-              "checksum": "0xbbbb",
+          "192.168.202.0": {
+            "10.255.1.1": {
+              "age": 196,
               "seq": "0x80000002",
-              "tag": 100
-            }
-          },
-          "192.168.2.0": {
-            "10.3.3.3": {
-              "age": 500,
-              "checksum": "0xcccc",
-              "seq": "0x80000001",
-              "tag": 200
+              "checksum": "0xd9a3",
+              "tag": 0
             }
           }
-        },
-        "process_id": "100",
-        "router_id": "10.1.1.1"
+        }
       }
     }
   ]
