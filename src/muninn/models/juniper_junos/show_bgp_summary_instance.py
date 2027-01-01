@@ -12,6 +12,13 @@ from muninn.parsers.juniper_junos.show_bgp_summary_instance import (
 from muninn.schema import SchemaDoc
 
 
+class DefaultEbgpModeModel(MuninnModel):
+    """Default eBGP policy actions for each direction."""
+
+    advertise: str | None = None
+    receive: str | None = None
+
+
 class TableEntryModel(MuninnModel):
     """Path totals for a routing table."""
 
@@ -56,6 +63,7 @@ class ShowBgpSummaryInstanceModel(MuninnModel):
     """
 
     threading_mode: str | None = None
+    default_ebgp_mode: DefaultEbgpModeModel | None = None
     groups: int | None = None
     peers: int | None = None
     down_peers: int | None = None

@@ -42,8 +42,9 @@ def test_section_boundaries(runtime: Muninn, command: str) -> None:
     output = _capture(command)
     terminal = f"{{master}}\n{output}\n{{primary:node0}}"
     assert runtime.parse(_OS, command, terminal) == runtime.parse(_OS, command, output)
+    row = "192.0.2.2 bad-row" if command == _INSTANCE else "bad-row"
     with pytest.raises(ParseError, match="ValueError: .*bad-row"):
-        runtime.parse(_OS, command, output + "\nbad-row")
+        runtime.parse(_OS, command, output + "\n" + row)
 
 
 def test_down_peer(runtime: Muninn) -> None:
