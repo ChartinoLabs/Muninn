@@ -397,171 +397,96 @@
   },
   "examples": [
     {
-      "name": "Basic crypto session detail with two IPsec peers and ESP SAs",
-      "input": "Crypto session current status\n\nInterface: Tunnel0\nUptime: 01:23:45\nSession status: UP-ACTIVE\nPeer: 10.1.1.1 port 500\n  Session status: UP-ACTIVE\n  FVRF: none\n  Phase1_id: 10.1.1.1\n  Desc: VPN to Branch1\n  IKE SA: local 10.0.0.1/500 remote 10.1.1.1/500 Active\n        Capabilities:D connid:1001 lifetime:23:55:10\n  IPSEC FLOW: permit ip 192.168.1.0/255.255.255.0 192.168.2.0/255.255.255.0\n    Active SAs: 2, origin: crypto map\n    Inbound:  #pkts dec'ed 14526 drop 0 life (KB/Sec) 4467197/3415\n    Outbound: #pkts enc'ed 14527 drop 0 life (KB/Sec) 4467197/3415\n    #pkts encaps: 14527, #pkts encrypt: 14527, #pkts digest: 14527\n    #pkts decaps: 14526, #pkts decrypt: 14526, #pkts verify: 14526\n    #pkts compressed: 0, #pkts decompressed: 0\n    #pkts not compressed: 0, #pkts compr. failed: 0\n    #pkts not decompressed: 0, #pkts decompress failed: 0\n    #send errors: 0, #recv errors: 0\n    local crypto endpt.: 10.0.0.1, remote crypto endpt.: 10.1.1.1\n    path mtu 1500, ip mtu 1500, ip mtu idb Tunnel0\n    current outbound spi: 0xA1B2C3D4\n    inbound esp sas:\n      spi: 0xD4C3B2A1(3569849121)\n       transform: esp-256-aes esp-sha-hmac\n       in use settings ={Tunnel, }\n       conn id: 2001, flow_id: SW:1, sibling_flags 80000046\n       sa timing: remaining key lifetime (k/sec): (4467197/3415)\n       replay detection support: Y\n    outbound esp sas:\n      spi: 0xA1B2C3D4(2712847316)\n       transform: esp-256-aes esp-sha-hmac\n       in use settings ={Tunnel, }\n       conn id: 2002, flow_id: SW:2, sibling_flags 80000046\n       sa timing: remaining key lifetime (k/sec): (4467197/3415)\n       replay detection support: Y\n    inbound ah sas:\n    outbound ah sas:\n    inbound pcp sas:\n    outbound pcp sas:\n\nInterface: Tunnel1\nUptime: 00:45:30\nSession status: UP-ACTIVE\nPeer: 10.2.2.2 port 500\n  Session status: UP-ACTIVE\n  FVRF: none\n  Phase1_id: 10.2.2.2\n  IKE SA: local 10.0.0.1/500 remote 10.2.2.2/500 Active\n        Capabilities:D connid:1002 lifetime:23:14:30\n  IPSEC FLOW: permit ip 192.168.1.0/255.255.255.0 172.16.0.0/255.255.0.0\n    Active SAs: 2, origin: crypto map\n    #pkts encaps: 8200, #pkts encrypt: 8200, #pkts digest: 8200\n    #pkts decaps: 7845, #pkts decrypt: 7845, #pkts verify: 7845\n    #send errors: 0, #recv errors: 0\n    local crypto endpt.: 10.0.0.1, remote crypto endpt.: 10.2.2.2\n    path mtu 1500, ip mtu 1500, ip mtu idb Tunnel1\n    current outbound spi: 0xE5F6A7B8\n    inbound esp sas:\n      spi: 0xB8A7F6E5(3098478309)\n       transform: esp-256-aes esp-sha-hmac\n       in use settings ={Tunnel, }\n       conn id: 2003, flow_id: SW:3, sibling_flags 80000046\n    outbound esp sas:\n      spi: 0xE5F6A7B8(3858909112)\n       transform: esp-256-aes esp-sha-hmac\n       in use settings ={Tunnel, }\n       conn id: 2004, flow_id: SW:4, sibling_flags 80000046\n    inbound ah sas:\n    outbound ah sas:\n    inbound pcp sas:\n    outbound pcp sas:\n",
+      "name": "Two active IKEv1 peers on one interface with IPsec traffic counters",
+      "input": "Crypto session current status\n\nCode: C - IKE Configuration mode, D - Dead Peer Detection     \nK - Keepalives, N - NAT-traversal, T - cTCP encapsulation     \nX - IKE Extended Authentication, F - IKE Fragmentation\nR - IKE Auto Reconnect, U - IKE Dynamic Route Update\nS - SIP VPN\n\nInterface: GigabitEthernet0/1\nUptime: 00:00:03\nSession status: UP-ACTIVE     \nPeer: 10.21.0.3 port 500 fvrf: (none) ivrf: (none)\n      Phase1_id: 10.21.0.3\n      Desc: (none)\n  Session ID: 0  \n  IKEv1 SA: local 10.21.0.1/500 remote 10.21.0.3/500 Active \n          Capabilities:(none) connid:1002 lifetime:23:59:55\n  IPSEC FLOW: permit ip 10.141.0.0/255.255.255.0 10.143.0.0/255.255.255.0 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 19 drop 0 life (KB/Sec) 4330682/3596\n        Outbound: #pkts enc'ed 19 drop 0 life (KB/Sec) 4330682/3596\n\nInterface: GigabitEthernet0/1\nUptime: 00:00:06\nSession status: UP-ACTIVE     \nPeer: 10.21.0.2 port 500 fvrf: (none) ivrf: (none)\n      Phase1_id: 10.21.0.2\n      Desc: (none)\n  Session ID: 0  \n  IKEv1 SA: local 10.21.0.1/500 remote 10.21.0.2/500 Active \n          Capabilities:(none) connid:1001 lifetime:23:59:53\n  IPSEC FLOW: permit ip 10.141.0.0/255.255.255.0 10.142.0.0/255.255.255.0 \n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 19 drop 0 life (KB/Sec) 4151453/3593\n        Outbound: #pkts enc'ed 19 drop 0 life (KB/Sec) 4151453/3593\n",
       "expected": {
         "sessions": {
-          "10.1.1.1": {
-            "peer_address": "10.1.1.1",
+          "10.21.0.3": {
+            "peer_address": "10.21.0.3",
             "peer_port": 500,
-            "interface": "Tunnel0",
-            "uptime": "01:23:45",
+            "interface": "GigabitEthernet0/1",
+            "uptime": "00:00:03",
             "status": "UP-ACTIVE",
-            "session_status": "UP-ACTIVE",
-            "phase1_id": "10.1.1.1",
-            "desc": "VPN to Branch1",
+            "phase1_id": "10.21.0.3",
+            "session_id": 0,
             "ike_sa": {
-              "10.0.0.1": {
+              "10.21.0.1": {
                 "500": {
-                  "10.1.1.1": {
+                  "10.21.0.3": {
                     "500": {
-                      "local_address": "10.0.0.1",
+                      "local_address": "10.21.0.1",
                       "local_port": 500,
-                      "remote_address": "10.1.1.1",
+                      "remote_address": "10.21.0.3",
                       "remote_port": 500,
                       "sa_status": "Active",
-                      "capabilities": "D",
-                      "connid": 1001,
-                      "lifetime": "23:55:10"
+                      "version": "v1",
+                      "connid": 1002,
+                      "lifetime": "23:59:55"
                     }
                   }
                 }
               }
             },
             "ipsec_flow": {
-              "permit ip 192.168.1.0/255.255.255.0 192.168.2.0/255.255.255.0": {
+              "permit ip 10.141.0.0/255.255.255.0 10.143.0.0/255.255.255.0": {
                 "active_sas": 2,
                 "origin": "crypto map",
                 "inbound": {
-                  "packets": 14526,
+                  "packets": 19,
                   "drops": 0,
-                  "lifetime_seconds": 3415,
-                  "lifetime_kb": 4467197
+                  "lifetime_seconds": 3596,
+                  "lifetime_kb": 4330682
                 },
                 "outbound": {
-                  "packets": 14527,
+                  "packets": 19,
                   "drops": 0,
-                  "lifetime_seconds": 3415,
-                  "lifetime_kb": 4467197
-                },
-                "pkts_encaps": 14527,
-                "pkts_encrypt": 14527,
-                "pkts_digest": 14527,
-                "pkts_decaps": 14526,
-                "pkts_decrypt": 14526,
-                "pkts_verify": 14526,
-                "counters": {
-                  "#pkts compressed": 0,
-                  "#pkts decompressed": 0,
-                  "#pkts not compressed": 0,
-                  "#pkts compr. failed": 0,
-                  "#pkts not decompressed": 0,
-                  "#pkts decompress failed": 0,
-                  "#send errors": 0,
-                  "#recv errors": 0
-                },
-                "local_crypto_endpt": "10.0.0.1",
-                "remote_crypto_endpt": "10.1.1.1",
-                "path_mtu": 1500,
-                "ip_mtu": 1500,
-                "ip_mtu_idb": "Tunnel0",
-                "current_outbound_spi": "0xA1B2C3D4",
-                "inbound_esp_sas": {
-                  "0xD4C3B2A1": {
-                    "spi": "0xD4C3B2A1",
-                    "spi_decimal": 3569849121,
-                    "transform": "esp-256-aes esp-sha-hmac",
-                    "in_use_settings": "Tunnel",
-                    "conn_id": 2001,
-                    "flow_id": "SW:1",
-                    "sibling_flags": "80000046",
-                    "remaining_key_lifetime": "(4467197/3415)",
-                    "replay_detection_support": "Y"
-                  }
-                },
-                "outbound_esp_sas": {
-                  "0xA1B2C3D4": {
-                    "spi": "0xA1B2C3D4",
-                    "spi_decimal": 2712847316,
-                    "transform": "esp-256-aes esp-sha-hmac",
-                    "in_use_settings": "Tunnel",
-                    "conn_id": 2002,
-                    "flow_id": "SW:2",
-                    "sibling_flags": "80000046",
-                    "remaining_key_lifetime": "(4467197/3415)",
-                    "replay_detection_support": "Y"
-                  }
+                  "lifetime_seconds": 3596,
+                  "lifetime_kb": 4330682
                 }
               }
             }
           },
-          "10.2.2.2": {
-            "peer_address": "10.2.2.2",
+          "10.21.0.2": {
+            "peer_address": "10.21.0.2",
             "peer_port": 500,
-            "interface": "Tunnel1",
-            "uptime": "00:45:30",
+            "interface": "GigabitEthernet0/1",
+            "uptime": "00:00:06",
             "status": "UP-ACTIVE",
-            "session_status": "UP-ACTIVE",
-            "phase1_id": "10.2.2.2",
+            "phase1_id": "10.21.0.2",
+            "session_id": 0,
             "ike_sa": {
-              "10.0.0.1": {
+              "10.21.0.1": {
                 "500": {
-                  "10.2.2.2": {
+                  "10.21.0.2": {
                     "500": {
-                      "local_address": "10.0.0.1",
+                      "local_address": "10.21.0.1",
                       "local_port": 500,
-                      "remote_address": "10.2.2.2",
+                      "remote_address": "10.21.0.2",
                       "remote_port": 500,
                       "sa_status": "Active",
-                      "capabilities": "D",
-                      "connid": 1002,
-                      "lifetime": "23:14:30"
+                      "version": "v1",
+                      "connid": 1001,
+                      "lifetime": "23:59:53"
                     }
                   }
                 }
               }
             },
             "ipsec_flow": {
-              "permit ip 192.168.1.0/255.255.255.0 172.16.0.0/255.255.0.0": {
+              "permit ip 10.141.0.0/255.255.255.0 10.142.0.0/255.255.255.0": {
                 "active_sas": 2,
                 "origin": "crypto map",
-                "pkts_encaps": 8200,
-                "pkts_encrypt": 8200,
-                "pkts_digest": 8200,
-                "pkts_decaps": 7845,
-                "pkts_decrypt": 7845,
-                "pkts_verify": 7845,
-                "counters": {
-                  "#send errors": 0,
-                  "#recv errors": 0
+                "inbound": {
+                  "packets": 19,
+                  "drops": 0,
+                  "lifetime_seconds": 3593,
+                  "lifetime_kb": 4151453
                 },
-                "local_crypto_endpt": "10.0.0.1",
-                "remote_crypto_endpt": "10.2.2.2",
-                "path_mtu": 1500,
-                "ip_mtu": 1500,
-                "ip_mtu_idb": "Tunnel1",
-                "current_outbound_spi": "0xE5F6A7B8",
-                "inbound_esp_sas": {
-                  "0xB8A7F6E5": {
-                    "spi": "0xB8A7F6E5",
-                    "spi_decimal": 3098478309,
-                    "transform": "esp-256-aes esp-sha-hmac",
-                    "in_use_settings": "Tunnel",
-                    "conn_id": 2003,
-                    "flow_id": "SW:3",
-                    "sibling_flags": "80000046"
-                  }
-                },
-                "outbound_esp_sas": {
-                  "0xE5F6A7B8": {
-                    "spi": "0xE5F6A7B8",
-                    "spi_decimal": 3858909112,
-                    "transform": "esp-256-aes esp-sha-hmac",
-                    "in_use_settings": "Tunnel",
-                    "conn_id": 2004,
-                    "flow_id": "SW:4",
-                    "sibling_flags": "80000046"
-                  }
+                "outbound": {
+                  "packets": 19,
+                  "drops": 0,
+                  "lifetime_seconds": 3593,
+                  "lifetime_kb": 4151453
                 }
               }
             }

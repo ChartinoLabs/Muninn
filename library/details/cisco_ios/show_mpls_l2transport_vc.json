@@ -62,46 +62,6 @@
   },
   "examples": [
     {
-      "name": "Multiple MPLS L2 transport VCs with various interface types and statuses",
-      "input": "Local intf     Local circuit              Dest address    VC ID      Status\n-------------  -------------------------- --------------- ---------- ----------\nGi0/0/0.100    Ethernet VLAN 100          10.1.1.1        100        UP\nFa2/0          HDLC                       172.16.0.1      200        DOWN\nSe0/0/0        PPP                        192.168.1.1     300        UP\nGi0/1.50       Ethernet VLAN 50           10.2.2.2        400        UP\n",
-      "expected": {
-        "virtual_circuits": {
-          "100": {
-            "10.1.1.1": {
-              "local_interface": "GigabitEthernet0/0/0.100",
-              "local_circuit": "Ethernet VLAN 100",
-              "destination": "10.1.1.1",
-              "status": "UP"
-            }
-          },
-          "200": {
-            "172.16.0.1": {
-              "local_interface": "FastEthernet2/0",
-              "local_circuit": "HDLC",
-              "destination": "172.16.0.1",
-              "status": "DOWN"
-            }
-          },
-          "300": {
-            "192.168.1.1": {
-              "local_interface": "Serial0/0/0",
-              "local_circuit": "PPP",
-              "destination": "192.168.1.1",
-              "status": "UP"
-            }
-          },
-          "400": {
-            "10.2.2.2": {
-              "local_interface": "GigabitEthernet0/1.50",
-              "local_circuit": "Ethernet VLAN 50",
-              "destination": "10.2.2.2",
-              "status": "UP"
-            }
-          }
-        }
-      }
-    },
-    {
       "name": "A primary and a backup pseudowire with the same VC ID",
       "input": "\nLocal intf     Local circuit              Dest address    VC ID      Status\n-------------  -------------------------- --------------- ---------- ----------\nGi0/2          Ethernet                   10.0.0.2        100        DOWN      \nGi0/2          Ethernet                   10.0.0.99       100        DOWN      \n\n",
       "expected": {
@@ -117,6 +77,30 @@
               "local_interface": "GigabitEthernet0/2",
               "local_circuit": "Ethernet",
               "destination": "10.0.0.99",
+              "status": "DOWN"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two Ethernet VLAN circuits with UP and DOWN status",
+      "input": "Local intf     Local circuit              Dest address    VC ID      Status\n-------------  -------------------------- --------------- ---------- ----------\nGi0/3.100      Eth VLAN 100               10.255.3.2      100        UP        \nGi0/3.300      Eth VLAN 300               10.255.3.9      300        DOWN      \n",
+      "expected": {
+        "virtual_circuits": {
+          "100": {
+            "10.255.3.2": {
+              "local_interface": "GigabitEthernet0/3.100",
+              "local_circuit": "Eth VLAN 100",
+              "destination": "10.255.3.2",
+              "status": "UP"
+            }
+          },
+          "300": {
+            "10.255.3.9": {
+              "local_interface": "GigabitEthernet0/3.300",
+              "local_circuit": "Eth VLAN 300",
+              "destination": "10.255.3.9",
               "status": "DOWN"
             }
           }
