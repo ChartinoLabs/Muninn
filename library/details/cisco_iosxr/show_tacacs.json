@@ -71,6 +71,51 @@
                   "type": "str",
                   "required": false,
                   "description": null
+                },
+                "idle_timeout": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "on_hold": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "connection_attempted": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "connection_timeout": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "connection_failure": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "connection_disconnect": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "receive_error": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "receive_timeout": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "send_timeout": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
                 }
               }
             }
@@ -132,6 +177,34 @@
             "status": "up",
             "single_connect": false,
             "family": "IPv4"
+          }
+        }
+      }
+    },
+    {
+      "name": "TACACS server with no connection attempts and zero error counters",
+      "input": "Fri Jan  1 17:14:31.359 UTC\n\nServer: 192.0.2.49/49 opens=0 closes=0 aborts=0 errors=0\n\tpackets in=0 packets out=0\n\tstatus=up single-connect=false family=IPv4\n\tidle-timeout=0 on-hold=false\n\tconnection-attempted=never\n\tconnection-timeout=0\n\tconnection-failure=0\n\tconnection-disconnect=0\n\treceive-error=0\n\treceive-timeout=0\n\tsend-timeout=0\n",
+      "expected": {
+        "servers": {
+          "192.0.2.49/49": {
+            "opens": 0,
+            "closes": 0,
+            "aborts": 0,
+            "errors": 0,
+            "packets_in": 0,
+            "packets_out": 0,
+            "status": "up",
+            "family": "IPv4",
+            "single_connect": false,
+            "idle_timeout": 0,
+            "on_hold": false,
+            "connection_attempted": "never",
+            "connection_timeout": 0,
+            "connection_failure": 0,
+            "connection_disconnect": 0,
+            "receive_error": 0,
+            "receive_timeout": 0,
+            "send_timeout": 0
           }
         }
       }

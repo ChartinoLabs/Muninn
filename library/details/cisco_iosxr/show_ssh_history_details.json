@@ -1,0 +1,152 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ssh history details",
+  "schema": {
+    "name": "History",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "incoming": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SSH session ID.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "key_exchange": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "public_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "in_cipher": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "out_cipher": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "in_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "out_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "start_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "end_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "outgoing": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SSH session ID.",
+          "value": {
+            "type": "ref",
+            "name": "Session"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SSH session algorithms and start and end times",
+      "input": "Fri Jan  1 17:13:50.119 UTC\nSSH version : Cisco-2.0 \n\nid   key-exchange           pubkey                  incipher               outcipher              inmac               outmac              start_time          end_time\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- \nIncoming Session \n1     ecdh-sha2-nistp256    ssh-ed25519             aes128-gcm@openssh.co  aes128-gcm@openssh.co  aes-gcm             aes-gcm             01-01-27 16:48:04   01-01-27 16:48:05   \n2     ecdh-sha2-nistp256    ssh-ed25519             aes128-gcm@openssh.co  aes128-gcm@openssh.co  aes-gcm             aes-gcm             01-01-27 16:50:38   01-01-27 16:51:10   \n3     ecdh-sha2-nistp256    ssh-ed25519             aes128-gcm@openssh.co  aes128-gcm@openssh.co  aes-gcm             aes-gcm             01-01-27 16:54:01   01-01-27 16:54:08   \n4     ecdh-sha2-nistp256    ssh-ed25519             aes128-gcm@openssh.co  aes128-gcm@openssh.co  aes-gcm             aes-gcm             01-01-27 16:56:04   01-01-27 16:56:21   \n5     ecdh-sha2-nistp256    ssh-ed25519             aes128-gcm@openssh.co  aes128-gcm@openssh.co  aes-gcm             aes-gcm             01-01-27 16:57:03   01-01-27 16:57:16   \n6     ecdh-sha2-nistp256    ssh-ed25519             aes128-gcm@openssh.co  aes128-gcm@openssh.co  aes-gcm             aes-gcm             01-01-27 16:57:43   01-01-27 16:57:48   \n",
+      "expected": {
+        "incoming": {
+          "1": {
+            "key_exchange": "ecdh-sha2-nistp256",
+            "public_key": "ssh-ed25519",
+            "in_cipher": "aes128-gcm@openssh.co",
+            "out_cipher": "aes128-gcm@openssh.co",
+            "in_mac": "aes-gcm",
+            "out_mac": "aes-gcm",
+            "start_time": "01-01-27 16:48:04",
+            "end_time": "01-01-27 16:48:05"
+          },
+          "2": {
+            "key_exchange": "ecdh-sha2-nistp256",
+            "public_key": "ssh-ed25519",
+            "in_cipher": "aes128-gcm@openssh.co",
+            "out_cipher": "aes128-gcm@openssh.co",
+            "in_mac": "aes-gcm",
+            "out_mac": "aes-gcm",
+            "start_time": "01-01-27 16:50:38",
+            "end_time": "01-01-27 16:51:10"
+          },
+          "3": {
+            "key_exchange": "ecdh-sha2-nistp256",
+            "public_key": "ssh-ed25519",
+            "in_cipher": "aes128-gcm@openssh.co",
+            "out_cipher": "aes128-gcm@openssh.co",
+            "in_mac": "aes-gcm",
+            "out_mac": "aes-gcm",
+            "start_time": "01-01-27 16:54:01",
+            "end_time": "01-01-27 16:54:08"
+          },
+          "4": {
+            "key_exchange": "ecdh-sha2-nistp256",
+            "public_key": "ssh-ed25519",
+            "in_cipher": "aes128-gcm@openssh.co",
+            "out_cipher": "aes128-gcm@openssh.co",
+            "in_mac": "aes-gcm",
+            "out_mac": "aes-gcm",
+            "start_time": "01-01-27 16:56:04",
+            "end_time": "01-01-27 16:56:21"
+          },
+          "5": {
+            "key_exchange": "ecdh-sha2-nistp256",
+            "public_key": "ssh-ed25519",
+            "in_cipher": "aes128-gcm@openssh.co",
+            "out_cipher": "aes128-gcm@openssh.co",
+            "in_mac": "aes-gcm",
+            "out_mac": "aes-gcm",
+            "start_time": "01-01-27 16:57:03",
+            "end_time": "01-01-27 16:57:16"
+          },
+          "6": {
+            "key_exchange": "ecdh-sha2-nistp256",
+            "public_key": "ssh-ed25519",
+            "in_cipher": "aes128-gcm@openssh.co",
+            "out_cipher": "aes128-gcm@openssh.co",
+            "in_mac": "aes-gcm",
+            "out_mac": "aes-gcm",
+            "start_time": "01-01-27 16:57:43",
+            "end_time": "01-01-27 16:57:48"
+          }
+        },
+        "version": "Cisco-2.0"
+      }
+    }
+  ]
+}

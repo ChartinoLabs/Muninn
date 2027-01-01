@@ -121,42 +121,112 @@
                     "key": "str",
                     "key_description": "Routing table ID in hexadecimal, or `null` when the row does not print one.",
                     "value": {
-                      "name": "Hop",
-                      "fields": {
-                        "status": {
-                          "type": {
-                            "type": "list",
-                            "items": "str"
-                          },
-                          "required": false,
-                          "description": null
+                      "type": "union",
+                      "options": [
+                        {
+                          "name": "Hop",
+                          "fields": {
+                            "status": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "metric": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "notifications": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "last_rib_event": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "event_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "reference_count": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "colors": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Next-hop color following the C: marker.",
+                                "value": {
+                                  "name": "HopRow",
+                                  "fields": {
+                                    "status": {
+                                      "type": {
+                                        "type": "list",
+                                        "items": "str"
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "metric": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "notifications": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "last_rib_event": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "event_type": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "reference_count": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
                         },
-                        "metric": {
-                          "type": "int",
-                          "required": false,
-                          "description": null
-                        },
-                        "notifications": {
-                          "type": "str",
-                          "required": false,
-                          "description": null
-                        },
-                        "last_rib_event": {
-                          "type": "str",
-                          "required": false,
-                          "description": null
-                        },
-                        "event_type": {
-                          "type": "str",
-                          "required": false,
-                          "description": null
-                        },
-                        "reference_count": {
-                          "type": "str",
-                          "required": true,
-                          "description": null
+                        {
+                          "name": "ColoredOnly",
+                          "fields": {
+                            "colors": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Next-hop color following the C: marker.",
+                                "value": {
+                                  "type": "ref",
+                                  "name": "HopRow"
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
                         }
-                      }
+                      ]
                     }
                   }
                 },
