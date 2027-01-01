@@ -10,6 +10,10 @@ from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
+from ._columns import NUMBER
+from ._dmvpn import Tunnel, ipv6_tunnel, summary_sections
+from ._security import IP_ADDRESS
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_dmvpn import ShowDmvpnResultWithNulls
 
@@ -34,6 +38,7 @@ class DmvpnInterfaceEntry(TypedDict):
     nhrp_peer_count: NotRequired[int]
     peers: NotRequired[dict[PeerTunnelAddress, list[DmvpnPeerEntry]]]
     address_family: NotRequired[str]
+    IPv6: NotRequired[Tunnel]
 
 
 class ShowDmvpnResult(TypedDict):
@@ -42,50 +47,20 @@ class ShowDmvpnResult(TypedDict):
     interfaces: dict[InterfaceName, DmvpnInterfaceEntry]
 
 
-# Interface section header: "Interface: Tunnel100, IPv4 NHRP Details"
-_INTERFACE_PATTERN = re.compile(
-    r"^Interface:\s*(?P<interface>\S+),\s*(?P<af>\S+)\s+NHRP\s+Details"
-)
-
 # Type line: "Type:Spoke, NHRP Peers:2,"
 _TYPE_PATTERN = re.compile(
-    r"^Type:\s*(?P<type>\S+),\s*NHRP\s+Peers:\s*(?P<peer_count>\d+)"
+    rf"^Type:\s*(?P<type>\S+),\s*NHRP\s+Peers:\s*(?P<peer_count>{NUMBER})(?=,|\s|$)"
 )
 
-# Full peer row with entry count, NBMA, tunnel addr, state, uptime, attrb
+# A continuation omits the entry count and NBMA address.
 _PEER_ROW_PATTERN = re.compile(
-    r"^\s*(?P<ent>\d+)\s+"
-    r"(?P<nbma>\S+)\s+"
+    rf"^(?:(?P<ent>{NUMBER})\s+(?P<nbma>\S+)\s+)?"
     rf"(?P<tunnel>{IPV4_ADDRESS})\s+"
-    r"(?P<state>\S+)\s+"
-    r"(?P<uptime>\S+)\s+"
-    r"(?P<attrb>\S+)\s*$"
-)
-
-# Continuation row (no entry count, starts with tunnel IP after stripping)
-_CONTINUATION_PATTERN = re.compile(
-    rf"^(?P<tunnel>{IPV4_ADDRESS})\s+"
-    r"(?P<state>\S+)\s+"
-    r"(?P<uptime>\S+)\s+"
-    r"(?P<attrb>\S+)\s*$"
+    r"(?P<state>\S+)\s+(?P<uptime>\S+)\s+(?P<attrb>\S+)$"
 )
 
 # NBMA-only line (long address like IPv6 that wraps to next line)
-_NBMA_ONLY_PATTERN = re.compile(r"^\s*(?P<ent>\d+)\s+(?P<nbma>\S+)\s*$")
-
-# Separator and header lines to skip
-_SKIP_PATTERN = re.compile(r"^[-=]+$|^#\s*Ent|^Ent\s+Peer|^Legend:|^\s+[A-Z#]")
-
-
-def _is_skip_line(line: str) -> bool:
-    """Return True for legend, header, separator, and decoration lines."""
-    if not line:
-        return True
-    if line.startswith(("Legend:", "=", "-")):
-        return True
-    if _SKIP_PATTERN.match(line):
-        return True
-    return False
+_NBMA_ONLY_PATTERN = re.compile(rf"^(?P<ent>{NUMBER})\s+(?P<nbma>{IP_ADDRESS})$")
 
 
 @register(OS.CISCO_IOSXE, "show dmvpn")
@@ -118,15 +93,16 @@ class ShowDmvpnParser(BaseParser[ShowDmvpnResult, "ShowDmvpnResultWithNulls"]):
             ValueError: If no DMVPN interfaces found in output.
         """
         interfaces: dict[str, DmvpnInterfaceEntry] = {}
-        lines = output.splitlines()
-        idx = 0
-        while idx < len(lines):
-            line = lines[idx].strip()
-            intf_match = _INTERFACE_PATTERN.match(line)
-            if intf_match:
-                idx = _parse_interface_section(lines, idx, intf_match, interfaces)
+        for name, family, rows in summary_sections(output):
+            previous = name in interfaces
+            entry = interfaces.setdefault(name, DmvpnInterfaceEntry())
+            if family == "IPv6":
+                entry["IPv6"] = ipv6_tunnel(rows)
+                entry["address_family"] = "IPv4" if previous else "IPv6"
             else:
-                idx += 1
+                _parse_peer_table(rows, entry)
+                if "IPv6" in entry or family != "IPv4":
+                    entry["address_family"] = family
 
         if not interfaces:
             msg = "No DMVPN interfaces found in output"
@@ -135,133 +111,56 @@ class ShowDmvpnParser(BaseParser[ShowDmvpnResult, "ShowDmvpnResultWithNulls"]):
         return ShowDmvpnResult(interfaces=interfaces)
 
 
-def _parse_interface_section(
-    lines: list[str],
-    idx: int,
-    intf_match: re.Match[str],
-    interfaces: dict[str, DmvpnInterfaceEntry],
-) -> int:
-    """Parse a single interface section. Returns the next line index."""
-    interface_name = intf_match.group("interface")
-    af = intf_match.group("af")
-    idx += 1
-
-    # Look for the Type line
-    entry = DmvpnInterfaceEntry()
-    while idx < len(lines):
-        stripped = lines[idx].strip()
-        type_match = _TYPE_PATTERN.match(stripped)
-        if type_match:
-            entry["type"] = type_match.group("type")
-            entry["nhrp_peer_count"] = int(type_match.group("peer_count"))
-            idx += 1
-            break
-        if _INTERFACE_PATTERN.match(stripped):
-            break
-        idx += 1
-
+def _parse_peer_table(rows: list[str], entry: DmvpnInterfaceEntry) -> None:
+    """Read IPv4 rows, retaining the NBMA address across wrapped tunnel lines."""
     peers: dict[str, list[DmvpnPeerEntry]] = {}
-    pending_nbma: str | None = None
-    pending_ent: int | None = None
-
-    while idx < len(lines):
-        stripped = lines[idx].strip()
-
-        if _INTERFACE_PATTERN.match(stripped):
-            break
-
-        if _is_skip_line(stripped):
-            idx += 1
-            continue
-
-        idx, pending_nbma, pending_ent = _parse_peer_line(
-            stripped,
-            peers,
-            pending_nbma,
-            pending_ent,
-            idx,
-        )
-
+    nbma = None
+    count = None
+    for line in rows:
+        if info := _TYPE_PATTERN.match(line):
+            if "type" in entry:
+                raise ValueError(f"Duplicate DMVPN type: {line}")
+            entry["type"] = info["type"]
+            if info["peer_count"].isdecimal():
+                entry["nhrp_peer_count"] = int(info["peer_count"])
+        elif wrapped := _NBMA_ONLY_PATTERN.match(line):
+            nbma = wrapped["nbma"]
+            count = int(wrapped["ent"]) if wrapped["ent"].isdecimal() else None
+        elif match := _PEER_ROW_PATTERN.match(line):
+            if match["ent"]:
+                nbma = match["nbma"]
+                count = int(match["ent"]) if match["ent"].isdecimal() else None
+            _add_peer(peers, match, nbma, count)
+        elif _INVALID_ROW.match(line):
+            raise ValueError(f"Invalid DMVPN peer row: {line}")
     if peers or entry.get("nhrp_peer_count") == 0:
         entry["peers"] = peers
-    if af != "IPv4":
-        entry["address_family"] = af
-
-    interfaces[interface_name] = entry
-    return idx
 
 
-def _parse_peer_line(
-    line: str,
-    peers: dict[str, list[DmvpnPeerEntry]],
-    pending_nbma: str | None,
-    pending_ent: int | None,
-    idx: int,
-) -> tuple[int, str | None, int | None]:
-    """Parse a single peer data line.
-
-    Returns (next_idx, pending_nbma, pending_ent).
-    """
-    # Full peer row
-    peer_match = _PEER_ROW_PATTERN.match(line)
-    if peer_match:
-        _add_peer(peers, peer_match)
-        nbma = peer_match.group("nbma")
-        ent = int(peer_match.group("ent"))
-        return idx + 1, nbma, ent
-
-    # Continuation row (additional tunnel for same NBMA, or tunnel after wrapped NBMA)
-    cont_match = _CONTINUATION_PATTERN.match(line)
-    if cont_match:
-        _add_continuation_peer(peers, cont_match, pending_nbma, pending_ent)
-        return idx + 1, pending_nbma, pending_ent
-
-    # NBMA-only line (long address wraps)
-    nbma_match = _NBMA_ONLY_PATTERN.match(line)
-    if nbma_match:
-        return (
-            idx + 1,
-            nbma_match.group("nbma"),
-            int(nbma_match.group("ent")),
-        )
-
-    return idx + 1, None, None
+# Restrict errors to recognizable rows. Short messages can also start with
+# an address or a number, and the released schema requires all three tail cells.
+_INVALID_ROW = re.compile(
+    rf"(?:\S+\s+{IP_ADDRESS}\s+{IPV4_ADDRESS}|\d+\s+{IP_ADDRESS}\s+\S+"
+    rf"|{IPV4_ADDRESS})(?:\s+\S+){{3}}|Type:.*NHRP Peers:"
+)
 
 
 def _add_peer(
     peers: dict[str, list[DmvpnPeerEntry]],
     match: re.Match[str],
-) -> None:
-    """Add a peer entry from a full row match."""
-    tunnel = match.group("tunnel")
-    peers.setdefault(tunnel, []).append(
-        DmvpnPeerEntry(
-            peer_nbma_address=match.group("nbma"),
-            peer_tunnel_address=tunnel,
-            state=match.group("state"),
-            uptime=match.group("uptime"),
-            attribute=match.group("attrb"),
-            entry_count=int(match.group("ent")),
-        )
-    )
-
-
-def _add_continuation_peer(
-    peers: dict[str, list[DmvpnPeerEntry]],
-    match: re.Match[str],
     nbma: str | None,
-    ent: int | None,
+    count: int | None,
 ) -> None:
-    """Add a peer entry from a continuation line."""
-    tunnel = match.group("tunnel")
+    """Store a full or continued peer row under its tunnel address."""
+    tunnel = match["tunnel"]
     peer = DmvpnPeerEntry(
         peer_tunnel_address=tunnel,
-        state=match.group("state"),
-        uptime=match.group("uptime"),
-        attribute=match.group("attrb"),
+        state=match["state"],
+        uptime=match["uptime"],
+        attribute=match["attrb"],
     )
     if nbma is not None:
         peer["peer_nbma_address"] = nbma
-    if ent is not None:
-        peer["entry_count"] = ent
+    if count is not None:
+        peer["entry_count"] = count
     peers.setdefault(tunnel, []).append(peer)

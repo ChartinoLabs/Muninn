@@ -12,21 +12,35 @@ class VrrpBriefEntryWithNulls(TypedDict):
     """Schema for a single VRRP brief entry."""
 
     group: int
-    priority: int
-    time: int
-    owner: bool
-    preempt: bool
+    priority: int | None
+    time: int | None
+    owner: bool | None
+    preempt: bool | None
     state: str
-    master_address: str
-    group_address: str
+    master_address: str | None
+    master_router_is_local: bool | None
+    group_address: str | None
     address_family: str | None
+
+
+class VrrpGroupContainerWithNulls(TypedDict):
+    """VRRP address families sharing a group number."""
+
+    address_families: dict[
+        Annotated[
+            str,
+            SchemaDoc(text="Address family or `IPv4` when the group heading omits it."),
+        ],
+        VrrpBriefEntryWithNulls,
+    ]
 
 
 class VrrpInterfaceEntryWithNulls(TypedDict):
     """Schema for VRRP groups under a single interface."""
 
     groups: dict[
-        Annotated[str, SchemaDoc(text="VRRP group number.")], VrrpBriefEntryWithNulls
+        Annotated[str, SchemaDoc(text="VRRP group number.")],
+        VrrpGroupContainerWithNulls,
     ]
 
 

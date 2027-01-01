@@ -21,6 +21,34 @@ class DmvpnPeerEntryModel(MuninnModel):
     entry_count: int | None = None
 
 
+class TargetModel(MuninnModel):
+    """Tunnel and cache information for one IPv6 target."""
+
+    peer_tunnel_address: str | None = None
+    entry_count: int | None = None
+    state: str | None = None
+    uptime: str | None = None
+    attribute: str | None = None
+
+
+class PeerModel(MuninnModel):
+    """Numbered peer and its target networks."""
+
+    peer_number: int
+    targets: dict[
+        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+        TargetModel,
+    ]
+
+
+class TunnelModel(MuninnModel):
+    """NBMA peers on the tunnel."""
+
+    type: str
+    total_nbma_peers: int | None = None
+    peers: dict[Annotated[str, SchemaDoc(text="Peer NBMA address.")], PeerModel]
+
+
 class DmvpnInterfaceEntryModel(MuninnModel):
     """Schema for a DMVPN tunnel interface."""
 
@@ -34,6 +62,7 @@ class DmvpnInterfaceEntryModel(MuninnModel):
         | None
     ) = None
     address_family: str | None = None
+    IPv6: TunnelModel | None = None
 
 
 class ShowDmvpnModel(MuninnModel):

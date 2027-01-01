@@ -4,9 +4,10 @@ IOS: IOSv 15.9(3)M8, except the multicast routes, from an
 IOSvL2 switch. IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the
 NVE headings, whose release and blank lines were not recorded, the switch tables,
 whose release was not recorded, and the tracker headings and multicast, MPLS, EVPN, VRRP
-and HSRP delay replies, from an SD-WAN edge on 17.15.4c. IGMP snooping groups and
-table maps: Catalyst 9000v 17.18.2, and snooping groups with sources, VLAN MTU and
-license usage from the SD-WAN edge.
+and HSRP delay replies, from an SD-WAN edge on 17.15.4c.
+The MPLS L2 transport and VRRPv2 headings are from a C8000V on 17.15.1a.
+IGMP snooping groups and table maps: Catalyst 9000v 17.18.2, and snooping groups
+with sources, VLAN MTU and license usage from the SD-WAN edge.
 The first eleven replies are captures from Genie and ntc-templates.
 """
 
@@ -401,6 +402,20 @@ REPLIES = [
         "IP Address                              EVI   BD    MAC Address    N"
         "ext Hop(s)\n"
         "--------------------------------------- ----- ----- -------------- -"
+        "----------\n",
+    ),
+    (
+        "ios-xe",
+        "show vrrp brief",
+        EmptyOutputError,
+        "Interface          Grp Pri Time  Own Pre State   Master addr     Group addr\n",
+    ),
+    (
+        "ios-xe",
+        "show mpls l2transport vc",
+        EmptyOutputError,
+        "Local intf     Local circuit              Dest address    VC ID      Status\n"
+        "-------------  -------------------------- --------------- ---------- "
         "----------\n",
     ),
     (

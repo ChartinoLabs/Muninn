@@ -135,10 +135,11 @@ _UPTIME_RE = re.compile(r"^\s*Uptime:\s+(.+?)\s*$")
 _PEER_RE = re.compile(
     r"^\s*Peer:\s+(\S+)\s+port\s+(\d+)(?:\s+fvrf: (\S+) ivrf: (\S+))?\s*$"
 )
-_TRAFFIC_RE = re.compile(
-    r"^\s*(Inbound|Outbound):\s+#pkts (?:dec|enc)'ed (\d+) drop (\d+) "
-    r"life \(KB/Sec\) (\d+|KB Vol Rekey Disabled)/(\d+)\s*$"
+TRAFFIC_PATTERN = (
+    r"^\s*(Inbound|Outbound):\s+#pkts (?:dec|enc)'ed ({number}) drop ({number}) "
+    r"life \(KB/Sec\) ({number}|KB Vol Rekey Disabled)/({number})\s*$"
 )
+_TRAFFIC_RE = re.compile(TRAFFIC_PATTERN.format(number=r"\d+"))
 
 _STATUS_RE = re.compile(r"^\s*Status:\s+(.+?)\s*$")
 
@@ -157,7 +158,7 @@ _USERNAME_RE = re.compile(r"^\s*Username:\s+(.+?)\s*$")
 _PROFILE_RE = re.compile(r"^\s*Profile:\s+(.+?)\s*$")
 
 # IKE SA: local 10.0.0.1/500 remote 10.1.1.1/500 Active
-_IKE_SA_RE = re.compile(
+IKE_SA_RE = re.compile(
     r"^\s*IKE(v\d+)?\s+SA:\s+local\s+(\S+)/(\d+)"
     r"\s+remote\s+(\S+)/(\d+)\s+(.+?)\s*$",
     re.IGNORECASE,
@@ -169,7 +170,7 @@ _IKE_DETAIL_RE = re.compile(
 )
 
 # IPSEC FLOW: permit ip ...
-_IPSEC_FLOW_RE = re.compile(r"^\s*IPSEC FLOW:\s+(.+?)\s*$", re.IGNORECASE)
+IPSEC_FLOW_RE = re.compile(r"^\s*IPSEC FLOW:\s+(.+?)\s*$", re.IGNORECASE)
 
 _ACTIVE_SAS_RE = re.compile(r"^\s*Active SAs:\s+(\d+),\s+origin:\s+(.+?)\s*$")
 
@@ -315,8 +316,8 @@ def _parse_ipsec_sa_block(
         line = lines[idx]
         if (
             _is_sa_section_header(line)
-            or _IKE_SA_RE.match(line)
-            or _IPSEC_FLOW_RE.match(line)
+            or IKE_SA_RE.match(line)
+            or IPSEC_FLOW_RE.match(line)
         ):
             break
         if match := _SPI_RE.match(line):
@@ -335,23 +336,39 @@ def _parse_ipsec_sa_block(
     return idx
 
 
+class ReportedTraffic(TypedDict, total=False):
+    """DMVPN can omit individual values in the directional counters."""
+
+    packets: int
+    drops: int
+    lifetime_seconds: int
+    lifetime_kb: int
+    volume_rekey_disabled: bool
+
+
+def flow_traffic(traffic: re.Match[str]) -> ReportedTraffic:
+    """Read packet counts and lifetime from one directional IPsec row."""
+    values = ReportedTraffic()
+    if traffic[2].isdecimal():
+        values["packets"] = int(traffic[2])
+    if traffic[3].isdecimal():
+        values["drops"] = int(traffic[3])
+    if traffic[5].isdecimal():
+        values["lifetime_seconds"] = int(traffic[5])
+    if traffic[4].isdecimal():
+        values["lifetime_kb"] = int(traffic[4])
+    elif traffic[4] == "KB Vol Rekey Disabled":
+        values["volume_rekey_disabled"] = True
+    return values
+
+
 def _try_parse_flow_counters(line: str, flow: dict) -> bool:
     """Attempt to parse packet/byte counter lines into flow dict.
 
     Returns True if the line was consumed.
     """
     if traffic := _TRAFFIC_RE.match(line):
-        values = FlowTraffic(
-            packets=int(traffic[2]),
-            drops=int(traffic[3]),
-            lifetime_seconds=int(traffic[5]),
-        )
-        if traffic[4].isdigit():
-            values["lifetime_kb"] = int(traffic[4])
-        else:
-            values["volume_rekey_disabled"] = True
-        direction = traffic[1].lower()
-        flow[direction] = values
+        flow[traffic[1].lower()] = flow_traffic(traffic)
         return True
     counters = re.findall(r"(#(?:pkts |send |recv )[^#:,]+):\s*(\d+)", line)
     for name, value in counters:
@@ -420,7 +437,7 @@ def _parse_ipsec_flow(lines: list[str], start: int) -> tuple[IpsecFlowEntry, int
     while idx < len(lines):
         line = lines[idx]
 
-        if _IKE_SA_RE.match(line) or _IPSEC_FLOW_RE.match(line):
+        if IKE_SA_RE.match(line) or IPSEC_FLOW_RE.match(line):
             break
 
         m = _ACTIVE_SAS_RE.match(line)
@@ -496,30 +513,30 @@ def _try_parse_peer_field(line: str, entry: dict, *, inline_vrfs: bool) -> bool:
     return False
 
 
-def _store_ike_sa(
-    ike_sas: IkeSaTree,
-    local_addr: str,
-    local_port: int,
-    remote_addr: str,
-    remote_port: int,
-    ike_entry: IkeSaEntry,
-) -> None:
+def _store_ike_sa(ike_sas: IkeSaTree, ike_entry: IkeSaEntry) -> None:
     """Store an IKE SA using nested endpoint hierarchy keys."""
-    local_port_key = str(local_port)
-    remote_port_key = str(remote_port)
-
-    if local_addr not in ike_sas:
-        ike_sas[local_addr] = {}
-    if local_port_key not in ike_sas[local_addr]:
-        ike_sas[local_addr][local_port_key] = {}
-    if remote_addr not in ike_sas[local_addr][local_port_key]:
-        ike_sas[local_addr][local_port_key][remote_addr] = {}
-
-    ports = ike_sas[local_addr][local_port_key][remote_addr]
+    local = ike_sas.setdefault(ike_entry["local_address"], {})
+    remotes = local.setdefault(str(ike_entry["local_port"]), {})
+    ports = remotes.setdefault(ike_entry["remote_address"], {})
+    remote_port_key = str(ike_entry["remote_port"])
     if previous := ports.get(remote_port_key):
         statuses = previous.get("preceding_sa_statuses", [])
         ike_entry["preceding_sa_statuses"] = [*statuses, previous["sa_status"]]
     ports[remote_port_key] = ike_entry
+
+
+def ike_sa_entry(m: re.Match[str]) -> IkeSaEntry:
+    """Read IKE endpoints, version, and status."""
+    entry = IkeSaEntry(
+        local_address=m[2],
+        local_port=int(m[3]),
+        remote_address=m[4],
+        remote_port=int(m[5]),
+        sa_status=m[6],
+    )
+    if m[1]:
+        entry["version"] = m[1]
+    return entry
 
 
 def _parse_ike_sa(
@@ -529,30 +546,14 @@ def _parse_ike_sa(
 
     Returns the next line index.
     """
-    m = _IKE_SA_RE.match(lines[idx])
+    m = IKE_SA_RE.match(lines[idx])
     if not m:
         return idx + 1
 
-    local_addr = m.group(2)
-    local_port = int(m.group(3))
-    remote_addr = m.group(4)
-    remote_port = int(m.group(5))
-    sa_status = m.group(6)
-
-    ike_entry: IkeSaEntry = {
-        "local_address": local_addr,
-        "local_port": local_port,
-        "remote_address": remote_addr,
-        "remote_port": remote_port,
-        "sa_status": sa_status,
-    }
-
-    # Check next line for capabilities/connid/lifetime
-    if m[1]:
-        ike_entry["version"] = m[1]
+    ike_entry = ike_sa_entry(m)
     while idx + 1 < len(lines):
         following = lines[idx + 1]
-        if _IKE_SA_RE.match(following) or _IPSEC_FLOW_RE.match(following):
+        if IKE_SA_RE.match(following) or IPSEC_FLOW_RE.match(following):
             break
         if dm := _IKE_DETAIL_RE.match(following):
             if not inline_vrfs or dm[1] not in {"", "(none)"}:
@@ -567,14 +568,7 @@ def _parse_ike_sa(
             break
         idx += 1
 
-    _store_ike_sa(
-        ike_sas,
-        local_addr,
-        local_port,
-        remote_addr,
-        remote_port,
-        ike_entry,
-    )
+    _store_ike_sa(ike_sas, ike_entry)
     return idx + 1
 
 
@@ -593,11 +587,11 @@ def _parse_peer_body(
             idx += 1
             continue
 
-        if _IKE_SA_RE.match(line):
+        if IKE_SA_RE.match(line):
             idx = _parse_ike_sa(lines, idx, ike_sas, inline_vrfs=inline_vrfs)
             continue
 
-        m = _IPSEC_FLOW_RE.match(line)
+        m = IPSEC_FLOW_RE.match(line)
         if m:
             flow_entry, idx = _parse_ipsec_flow(lines, idx + 1)
             if flow_entry:
@@ -612,19 +606,19 @@ def _parse_peer_body(
         entry["ipsec_flow"] = ipsec_flows
 
 
-def _join_wrapped_endpoints(lines: list[str]) -> None:
+def join_wrapped_endpoints(lines: list[str]) -> None:
     """Join IPv6 endpoints even when a log interrupts the pair."""
     pending = None
     for i, line in enumerate(lines):
         if line.lstrip().startswith("IKE"):
-            pending = i if not _IKE_SA_RE.match(line) else None
+            pending = i if not IKE_SA_RE.match(line) else None
         elif pending is not None and line.lstrip().startswith("remote "):
             joined = lines[pending] + " " + line.strip()
-            if _IKE_SA_RE.match(joined):
+            if IKE_SA_RE.match(joined):
                 lines[pending] = joined
                 lines[i] = ""
             pending = None
-        elif _IPSEC_FLOW_RE.match(line):
+        elif IPSEC_FLOW_RE.match(line):
             pending = None
 
 
@@ -655,7 +649,7 @@ def _parse_session_block(
             entry[key] = value
 
     _parse_context_lines(lines, peer_idx, entry)
-    _join_wrapped_endpoints(lines)
+    join_wrapped_endpoints(lines)
     # The original peer format retained literal placeholders in peer and IKE fields.
     _parse_peer_body(lines, peer_idx + 1, entry, inline_vrfs=header[3] is not None)
 
