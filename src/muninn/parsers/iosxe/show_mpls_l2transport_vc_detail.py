@@ -1,4 +1,4 @@
-"""Parse IOS-XE show mpls l2transport vc detail."""
+"""Parse show mpls l2transport vc detail on IOS and IOS-XE."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
@@ -143,10 +143,58 @@ _STATUS = {
     "Last remote LDP TLV status rcvd": "last_remote_ldp_tlv_status_received",
     "Last remote LDP ADJ status rcvd": "last_remote_ldp_adjacency_status_received",
 }
+_TOTALS_LABEL = r"(?:transit )?(?:packet totals|byte totals|packet drops)"
 _TOTALS = (
-    r"((?:transit )?(?:packet totals|byte totals|packet drops)):\s+"
+    rf"({_TOTALS_LABEL}):\s+"
     rf"receive {NUMBER}, (?:seq error {NUMBER}, )?send {NUMBER}"
 )
+
+# Keep recognizable rows even when their values are malformed. Unrelated
+# messages must not interrupt the ordered lookahead between optional sections.
+_VC_LABELS = {
+    "Local interface",
+    "Destination address",
+    "Last error",
+    "Output interface",
+    "Preferred path",
+    "Default path",
+    "Tunnel label",
+    "Next hop",
+    "Create time",
+    "Last label FSM state change time",
+    "Signaling protocol",
+    "Targeted Hello",
+    "Graceful restart",
+    "Non stop routing",
+    "Status TLV support (local/remote)",
+    *_STATUS,
+    "MPLS VC labels",
+    "Group ID",
+    "MTU",
+    "Remote interface description",
+    "Sequencing",
+    "Control Word",
+    "SSO Descriptor",
+    "Dataplane",
+    "SSM segment/switch IDs",
+    "VC statistics",
+}
+_VC_PREFIXES = tuple(label + " " for label in _VC_LABELS)
+
+
+def _is_vc_row(line: str) -> bool:
+    label, separator, value = line.partition(":")
+    label = " ".join(label.split())
+    if label in _VC_LABELS or re.match(
+        rf"(?:Interworking type is|{_TOTALS_LABEL})\b", label
+    ):
+        return True
+    if separator:
+        # Counter values still identify a statistics row if its label is damaged.
+        return bool(re.match(r"\s*receive .+, .*send ", value))
+    return label in {"ip cef distributed", "No adjacency"} or label.startswith(
+        _VC_PREFIXES
+    )
 
 
 def _local(lines: MplsLines) -> tuple[str, str, VirtualCircuit]:
@@ -341,6 +389,7 @@ def _statistics(lines: MplsLines) -> Statistics:
     return cast(Statistics, result)
 
 
+@register(OS.CISCO_IOS, "show mpls l2transport vc detail")
 @register(
     OS.CISCO_IOSXE,
     r"show mpls l2transport vc (?P<vc_id>\d+) detail",
@@ -359,7 +408,7 @@ class ShowMplsL2transportVcDetailParser(
     @classmethod
     def parse(cls, output: str) -> ShowMplsL2transportVcDetailResult:
         """Read show mpls l2transport vc detail output."""
-        lines = MplsLines(output)
+        lines = MplsLines("\n".join(filter(_is_vc_row, output.splitlines())))
         lines.accept("ip cef distributed")
         circuits: dict[str, dict[str, VirtualCircuit]] = {}
         while lines.line:

@@ -1,4 +1,4 @@
-"""Parser for 'show crypto pki trustpoints' command on IOS-XE."""
+"""Parser for 'show crypto pki trustpoints' on IOS and IOS-XE."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
@@ -105,20 +105,30 @@ def _try_detail_line(
     # Status line (e.g. "Certificate configured.",
     # "Persistent self-signed certificate trust point")
     stripped = line.strip()
-    if stripped:
+    if not stripped or ":" in stripped or stripped.endswith(("#", ">")):
+        return False
+    if stripped.startswith("Certificate ") or stripped.endswith(
+        "certificate trust point"
+    ):
         state.current_entry["status"] = stripped
         return True
 
+    # Preserve free-form status text, but let a certificate description take
+    # precedence. An interruption between DN attributes must not end the DN.
+    entry = state.current_entry
+    if "key_label" not in entry and ("serial_number" in entry or state.subject_dn):
+        entry.setdefault("status", stripped)
     return False
 
 
+@register(OS.CISCO_IOS, "show crypto pki trustpoints")
 @register(OS.CISCO_IOSXE, "show crypto pki trustpoints")
 class ShowCryptoPkiTrustpointsParser(
     BaseParser[
         "ShowCryptoPkiTrustpointsResult", "ShowCryptoPkiTrustpointsResultWithNulls"
     ],
 ):
-    """Parser for 'show crypto pki trustpoints' on IOS-XE."""
+    """Parser for 'show crypto pki trustpoints' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})
 
@@ -155,9 +165,9 @@ class ShowCryptoPkiTrustpointsParser(
                 if dn_m:
                     state.subject_dn[dn_m.group(1)] = dn_m.group(2)
                     continue
-                state.in_subject_name = False
 
-            _try_detail_line(line, state)
+            if _try_detail_line(line, state):
+                state.in_subject_name = False
 
         # Finalize last entry
         _finalize_entry(state)

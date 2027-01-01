@@ -359,7 +359,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "ios/show_dmvpn/001_spoke/expected.json",
         "ios/show_ip_bgp/001_multiple_paths/expected.json",
         "iosxe/show_ip_bgp_neighbors_advertised-routes/001_local_routes/expected.json",
-        "ios/show_ip_bgp_neighbors_advertised-routes/001_basic/expected.json",
+        "ios/show_ip_bgp_neighbors_advertised-routes/010_iosv/expected.json",
         "ios/show_ip_bgp_neighbors_advertised-routes/002_same_next_hop/expected.json",
         # EIGRP paths include redistributed successors with no address or interface.
         "ios/show_ip_eigrp_topology/001_basic/expected.json",
