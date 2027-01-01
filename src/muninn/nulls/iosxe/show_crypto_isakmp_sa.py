@@ -23,6 +23,7 @@ class IsakmpSaEntryWithNulls(TypedDict):
     conn_id: int
     status: str
     deleted: bool | None
+    isakmp_profile_name: str | None
 
 
 class ShowCryptoIsakmpSaResultWithNulls(TypedDict):

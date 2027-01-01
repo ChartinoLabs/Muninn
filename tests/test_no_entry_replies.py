@@ -7,7 +7,7 @@ whose release was not recorded, and the tracker headings and multicast, MPLS, EV
 and HSRP delay replies, from an SD-WAN edge on 17.15.4c. IGMP snooping groups and
 table maps: Catalyst 9000v 17.18.2, and snooping groups with sources, VLAN MTU and
 license usage from the SD-WAN edge.
-The first ten replies are captures from Genie and ntc-templates.
+The first eleven replies are captures from Genie and ntc-templates.
 """
 
 import time
@@ -23,6 +23,13 @@ from muninn import (
 )
 
 REPLIES = [
+    (
+        "iosxe",
+        "show platform hardware qfp active feature alg statistics sip l7data "
+        "callid call-id-1",
+        EmptyOutputError,
+        "Cannot find any l7data match this callid\n",
+    ),
     (
         "eos",
         "show environment power",
