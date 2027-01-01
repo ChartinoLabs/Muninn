@@ -12,6 +12,8 @@ class TunnelStatisticsEntryWithNulls(TypedDict):
     """Schema for a single tunnel statistics entry."""
 
     protocol: str
+    source_ip: str
+    dest_ip: str
     source_port: int
     dest_port: int
     system_ip: str
@@ -31,15 +33,25 @@ class TunnelStatisticsEntryWithNulls(TypedDict):
     tx_ipv4_mcast_octets: int
     rx_ipv4_mcast_pkts: int
     rx_ipv4_mcast_octets: int
+    tx_ipv6_mcast_pkts: int | None
+    tx_ipv6_mcast_octets: int | None
+    rx_ipv6_mcast_pkts: int | None
+    rx_ipv6_mcast_octets: int | None
 
 
 class ShowSdwanTunnelStatisticsTableResultWithNulls(TypedDict):
-    """Schema for 'show sdwan tunnel statistics table' parsed output."""
+    """Tunnels by remote system IP, local color, remote color, and protocol."""
 
     tunnels: dict[
-        Annotated[str, SchemaDoc(text="Source IP address.")],
+        Annotated[str, SchemaDoc(text="Remote system IP address.")],
         dict[
-            Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
-            TunnelStatisticsEntryWithNulls,
+            Annotated[str, SchemaDoc(text="Local TLOC color.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Remote TLOC color.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Tunnel protocol.")],
+                    TunnelStatisticsEntryWithNulls,
+                ],
+            ],
         ],
     ]

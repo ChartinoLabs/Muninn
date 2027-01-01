@@ -11,8 +11,9 @@ from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._fhs import NUMBER
+from ._fields import CELL
 from ._sdwan import insert
-from ._sdwan_tables import missing, table_rows
+from ._sdwan_tables import cells, missing
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_bfd_sessions import (
@@ -22,6 +23,7 @@ if TYPE_CHECKING:
 SystemIp = Annotated[str, SchemaDoc("Remote system IP address.")]
 SourceColor = Annotated[str, SchemaDoc("Source TLOC color.")]
 RemoteColor = Annotated[str, SchemaDoc("Remote TLOC color.")]
+Encapsulation = Annotated[str, SchemaDoc("TLOC encapsulation.")]
 
 
 class BfdSession(TypedDict):
@@ -40,22 +42,38 @@ class BfdSession(TypedDict):
 
 
 class ShowSdwanBfdSessionsResult(TypedDict):
-    """Schema for 'show sdwan bfd sessions' parsed output.
+    """Sessions by remote system IP, source color, remote color, and encapsulation."""
 
-    Sessions are keyed by remote system IP, then local (source) TLOC color,
-    then remote TLOC color.
-    """
-
-    sessions: dict[SystemIp, dict[SourceColor, dict[RemoteColor, BfdSession]]]
+    sessions: dict[
+        SystemIp, dict[SourceColor, dict[RemoteColor, dict[Encapsulation, BfdSession]]]
+    ]
 
 
+# The transport addresses still identify a row with a damaged system or site ID.
+_ROW_START = re.compile(
+    rf"{IPV4_ADDRESS}\s+\d+(?:\s+\S+){{3,4}}\s+{IPV4_ADDRESS}(?:\s|$)|"
+    rf"(?:\S+\s+){{4,5}}{IPV4_ADDRESS}\s+{IPV4_ADDRESS}(?:\s|$)"
+)
 _ROW_RE = re.compile(
     rf"^(?P<system_ip>{IPV4_ADDRESS})\s+(?P<site_id>\d+)\s+(?P<state>\S+)\s+"
     r"(?P<source_color>\S+)\s+(?P<remote_color>\S+)\s+(?P<source_ip>\S+)\s+"
     rf"(?P<dst_ip>\S+)\s+(?P<dst_port>{NUMBER})\s+(?P<encap>\S+)\s+"
     rf"(?P<multiplier>{NUMBER})\s+"
-    rf"(?P<tx>{NUMBER})\s+(?P<uptime>\S+)(?:\s+(?P<transitions>{NUMBER}))?\s*$"
+    rf"(?P<tx>{NUMBER})\s+(?P<uptime>{CELL})(?:\s+(?P<transitions>{NUMBER}))?\s*$"
 )
+
+
+def _session_row(line: str, heading: str) -> re.Match[str] | None:
+    if match := _ROW_RE.match(line):
+        return match
+    if not _ROW_START.match(line):
+        return None
+    if heading:
+        values = cells(line, heading)
+        if len(values) == 13 and all(values[:7]) and values[8]:
+            if match := _ROW_RE.match(" ".join(value or "-" for value in values)):
+                return match
+    raise ValueError(f"Invalid BFD session: {line}")
 
 
 def _session(match: re.Match[str]) -> BfdSession:
@@ -100,29 +118,19 @@ class ShowSdwanBfdSessionsParser(
     @classmethod
     def parse(cls, output: str) -> ShowSdwanBfdSessionsResult:
         """Parse 'show sdwan bfd sessions' output."""
-        sessions: dict[str, dict[str, dict[str, BfdSession]]] = {}
-        heading = (
-            r"SYSTEM IP SITE ID STATE COLOR COLOR SOURCE IP IP PORT ENCAP "
-            r"MULTIPLIER INTERVAL\(msec\)? UPTIME TRANSITIONS"
-        )
-        # IOS-XE also accepts standalone rows and ignores unrelated lines.
-        viptela = re.search(r"(?im)^\s*(?:\S*[#>]\s*)?show bfd sessions\s*$", output)
-        rows = table_rows(output, heading) if viptela else output.splitlines()
-        for line in rows:
-            match = _ROW_RE.match(line.strip())
+        result = ShowSdwanBfdSessionsResult(sessions={})
+        heading = ""
+        for line in output.splitlines():
+            line = line.strip()
+            if line.startswith("SYSTEM IP ") and "TRANSITIONS" in line:
+                heading = line
+            match = _session_row(line, heading)
             if not match:
-                if viptela:
-                    raise ValueError(f"Invalid BFD session: {line}")
                 continue
-            by_color = sessions.setdefault(match["system_ip"], {}).setdefault(
-                match["source_color"], {}
-            )
-            session = _session(match)
-            if viptela:
-                insert(by_color, match["remote_color"], session, line)
-            else:
-                by_color[match["remote_color"]] = session
-        if not sessions:
-            msg = "No BFD sessions parsed"
-            raise ValueError(msg)
-        return ShowSdwanBfdSessionsResult(sessions=sessions)
+            sources = result["sessions"].setdefault(match["system_ip"], {})
+            remotes = sources.setdefault(match["source_color"], {})
+            sessions = remotes.setdefault(match["remote_color"], {})
+            insert(sessions, match["encap"], _session(match), line)
+        if not result["sessions"]:
+            raise ValueError("No BFD sessions parsed")
+        return result

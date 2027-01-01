@@ -26,17 +26,19 @@ class BfdSessionModel(MuninnModel):
 
 
 class ShowSdwanBfdSessionsModel(MuninnModel):
-    """Schema for 'show sdwan bfd sessions' parsed output.
-
-    Sessions are keyed by remote system IP, then local (source) TLOC color,
-    then remote TLOC color.
-    """
+    """Sessions by remote system IP, source color, remote color, and encapsulation."""
 
     sessions: dict[
         Annotated[str, SchemaDoc(text="Remote system IP address.")],
         dict[
             Annotated[str, SchemaDoc(text="Source TLOC color.")],
-            dict[Annotated[str, SchemaDoc(text="Remote TLOC color.")], BfdSessionModel],
+            dict[
+                Annotated[str, SchemaDoc(text="Remote TLOC color.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="TLOC encapsulation.")],
+                    BfdSessionModel,
+                ],
+            ],
         ],
     ]
 
