@@ -108,6 +108,7 @@ class InterfaceEntryWithNulls(TypedDict):
         dict[Annotated[str, SchemaDoc(text="Interface name.")], BundleMemberWithNulls]
         | None
     )
+    data_rate_state: str | None
     data_rate: InterfaceDataRateWithNulls | None
     counters: InterfaceCountersWithNulls | None
 

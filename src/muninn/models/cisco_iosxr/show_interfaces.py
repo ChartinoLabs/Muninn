@@ -110,6 +110,7 @@ class InterfaceEntryModel(MuninnModel):
         dict[Annotated[str, SchemaDoc(text="Interface name.")], BundleMemberModel]
         | None
     ) = None
+    data_rate_state: str | None = None
     data_rate: InterfaceDataRateModel | None = None
     counters: InterfaceCountersModel | None = None
 
