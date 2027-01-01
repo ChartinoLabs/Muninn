@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios.show_environment import ThresholdEntry, _parse_thresholds
+from muninn.parsers.iosxe._cli import TimedHeader, timed_header
 from muninn.parsers.iosxe._columns import MISSING, NUMBER, is_unset, output_lines
 from muninn.parsers.iosxe._fields import add, sparse_row
 from muninn.parsers.iosxe._security import Lines
@@ -13,6 +15,14 @@ from muninn.parsers.iosxe.show_environment_alarm_contact import (
     AlarmContact,
     ContactNumber,
     ShowEnvironmentAlarmContactParser,
+)
+from muninn.parsers.iosxe.show_environment_status import (
+    STATUS_ROW,
+    FanIndex,
+    FanTrayEntry,
+    PowerSupplyFanEntry,
+    TrayLabel,
+    read_status,
 )
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
@@ -26,7 +36,7 @@ if TYPE_CHECKING:
 
 FanNumber = Annotated[str, SchemaDoc("Fan number.")]
 SupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
-SupplySlot = Annotated[str, SchemaDoc("Power supply slot letter.")]
+SupplySlot = Annotated[str, SchemaDoc("Power supply slot letter or label such as PS1.")]
 SwitchLocation = Annotated[
     str, SchemaDoc("Switch number or sensor location, such as `P7` or `6/4`.")
 ]
@@ -62,6 +72,9 @@ class PowerSupplyEntry(TypedDict):
     status: NotRequired[str]
     type: NotRequired[str]
     voltage_volts: NotRequired[int]
+    model: NotRequired[str]
+    capacity_watts: NotRequired[int]
+    fans: NotRequired[dict[FanIndex, PowerSupplyFanEntry]]
     pid: NotRequired[str]
     serial_number: NotRequired[str]
     system_power: NotRequired[str]
@@ -80,9 +93,18 @@ class SensorEntry(TypedDict):
     unit: NotRequired[str]
     minimum: NotRequired[int]
     maximum: NotRequired[int]
+    thresholds: NotRequired[ThresholdEntry]
 
 
-class SwitchEntry(TypedDict):
+class StatusTables(TypedDict):
+    """Supply and tray tables for a chassis or a numbered member."""
+
+    power_supplies: NotRequired[dict[SupplySlot, PowerSupplyEntry]]
+    absent_power_supplies: NotRequired[list[str]]
+    fan_trays: NotRequired[dict[TrayLabel, FanTrayEntry]]
+
+
+class SwitchEntry(StatusTables):
     """Schema for a single switch entry."""
 
     system_temperature_state: NotRequired[str]
@@ -97,7 +119,6 @@ class SwitchEntry(TypedDict):
     asic_temperature: NotRequired[TemperatureEntry]
     outlet_temperature: NotRequired[TemperatureEntry]
     hotspot_temperature: NotRequired[TemperatureEntry]
-    power_supplies: NotRequired[dict[SupplySlot, PowerSupplyEntry]]
 
 
 class SupervisorTemperatureEntry(TypedDict, total=False):
@@ -110,13 +131,31 @@ class SupervisorTemperatureEntry(TypedDict, total=False):
     critical_threshold: int
 
 
-class ShowEnvironmentAllResult(TypedDict):
+class Fantray(TypedDict, total=False):
+    """Chassis fan tray readings."""
+
+    status: str
+    power_consumed_watts: int
+    airflow_direction: str
+    beacon_led: str
+    status_led: str
+
+
+class ShowEnvironmentAllResult(StatusTables, TimedHeader):
     """Schema for 'show environment all' parsed output."""
 
+    critical_alarms: NotRequired[int]
+    major_alarms: NotRequired[int]
+    minor_alarms: NotRequired[int]
+    configuration_mode: NotRequired[str]
+    operating_state: NotRequired[str]
+    active_power_supplies: NotRequired[int]
+    available_power_supplies: NotRequired[int]
+    fantray: NotRequired[Fantray]
+    system: NotRequired[str]
     switches: NotRequired[dict[SwitchLocation, SwitchEntry]]
     contacts: NotRequired[dict[ContactNumber, AlarmContact]]
     supervisor: NotRequired[SupervisorTemperatureEntry]
-    power_supplies: NotRequired[dict[SupplySlot, PowerSupplyEntry]]
 
 
 # Within a field only single spaces join words. Leave column padding untouched.
@@ -125,8 +164,9 @@ _WORDS = r"\S+(?: \S+)*"
 # ISR locations can be slots or subslots and have no range column.
 # The sign is separated from the digits on a virtual switch ("-    999").
 _SENSOR_ROW = re.compile(
-    rf"^(?P<name>{_WORDS})\s{{2,}}(?P<location>\S+)\s+(?P<state>{_WORDS})\s{{2,}}"
-    r"(?:(?P<sign>-) *)?(?P<reading>\d+)\s+(?P<unit>\S+)"
+    rf"^(?P<name>{_WORDS})(?:\s{{2,}}| (?=\d+\s))"
+    rf"(?P<location>\S+)\s+(?P<state>{_WORDS})\s{{2,}}"
+    rf"(?:(?P<sign>-) *)?(?P<reading>{NUMBER}|REDACTED)\s+(?P<unit>\S+(?: [AD]C)?)"
     r"(?:\s+(?:na|(?P<minimum>-?\d+)\s*-\s*(?P<maximum>-?\d+)))?$",
     re.IGNORECASE,
 )
@@ -225,7 +265,7 @@ def _apply_sensor(match: re.Match[str], switches: dict[str, SwitchEntry]) -> Non
         msg = f"Repeated sensor: {match[0]}"
         raise ValueError(msg)
     entry = SensorEntry(state=match["state"].lower())
-    if not is_unset(match["reading"]):
+    if match["reading"].isdecimal():
         entry["reading"] = int((match["sign"] or "") + match["reading"])
     if match["unit"] and not is_unset(match["unit"]):
         entry["unit"] = match["unit"]
@@ -247,13 +287,19 @@ def _fan_direction(line: str, switches: dict[str, SwitchEntry]) -> str | None:
     return row[1]
 
 
+def _fan_row(line: str, *, strict: bool) -> re.Match[str] | None:
+    if strict or "\t" in line:
+        return _STACK_FAN.fullmatch(line)
+    return _FAN_ROW.fullmatch(line) or _STACK_FAN.fullmatch(line)
+
+
 def _add_fan(
     line: str, switches: dict[str, SwitchEntry], *, strict: bool
 ) -> str | None:
     if match := _FAN_STATUS.fullmatch(line):
         number, key, state = match.groups()
         entry = FanEntry()
-    elif match := (_STACK_FAN if strict else _FAN_ROW).fullmatch(line):
+    elif match := _fan_row(line, strict=strict):
         number, key, speed, state, airflow = match.groups()
         entry = FanEntry()
         if speed and not is_unset(speed):
@@ -265,7 +311,7 @@ def _add_fan(
     if not strict or not is_unset(state):
         entry["state"] = state.lower()
     fans = switches.setdefault(number, SwitchEntry()).setdefault("fans", {})
-    if strict and key in fans:
+    if key in fans:
         raise ValueError(f"Repeated fan: {line}")
     fans[key] = entry
     return number
@@ -399,6 +445,134 @@ def _industrial(rows: list[str]) -> ShowEnvironmentAllResult:
     return result
 
 
+_THRESHOLD_HEADING = (
+    r"Sensor\s+Location\s+State\s+Reading\s+Threshold\(Minor,Major,Critical,Shutdown\)"
+)
+_THRESHOLD_ROW = (
+    rf"((?:\S+:\s+)?{_WORDS})\s+"
+    rf"(\S+)\s{{2,}}({_WORDS})\s{{2,}}"
+    rf"(-?\d+|{MISSING})\s+(?P<unit>[^\s()]+(?: DC)?)"
+    rf"(?:\s+({MISSING}|\([^)]+\)\s*\((?P=unit)\)))?"
+)
+
+
+def _threshold_sensor(row: re.Match[str], switches: dict[str, SwitchEntry]) -> None:
+    line = row[0]
+    name, location, state, value, unit, limits = row.groups()
+    sensor = SensorEntry(state=state.lower())
+    if not is_unset(value):
+        sensor["reading"] = int(value)
+    if not is_unset(unit):
+        sensor["unit"] = unit
+    if limits and not is_unset(limits):
+        # The shared threshold reader uses "na" for an unavailable limit.
+        limits = re.sub(rf"(?<=[(,])\s*{MISSING}\s*(?=[,)])", "na", limits)
+        try:
+            thresholds = _parse_thresholds(limits)
+        except ValueError as error:
+            raise ValueError(f"Invalid sensor thresholds: {line}") from error
+        if thresholds is None:
+            raise ValueError(f"Invalid sensor thresholds: {line}")
+        sensor["thresholds"] = thresholds
+    switch = switches.setdefault(location, SwitchEntry())
+    add(switch.setdefault("sensors", {}), name, sensor, line)
+
+
+def _status_tables(lines: Lines, target: StatusTables) -> None:
+    status = read_status(lines)
+    if "power_supplies" in status:
+        target["power_supplies"] = {
+            label: PowerSupplyEntry(**supply)
+            for label, supply in status["power_supplies"].items()
+        }
+    if "absent_power_supplies" in status:
+        target["absent_power_supplies"] = status["absent_power_supplies"]
+    if "fan_trays" in status:
+        target["fan_trays"] = status["fan_trays"]
+
+
+def _chassis_details(lines: Lines, result: ShowEnvironmentAllResult) -> None:
+    if mode := lines.value(r"PS Current Configuration Mode\s*:\s*(.+)"):
+        result["configuration_mode"] = mode
+    if state := lines.value(r"PS Current Operating State\s*:\s*(.+)"):
+        result["operating_state"] = state
+    if (
+        active := lines.number(r"Power supplies currently active\s*:\s*(\S+)")
+    ) is not None:
+        result["active_power_supplies"] = active
+    if (
+        available := lines.number(r"Power supplies currently available\s*:\s*(\S+)")
+    ) is not None:
+        result["available_power_supplies"] = available
+    if tray := _fantray(lines):
+        result["fantray"] = tray
+    if system := lines.value(r"SYSTEM\s*:\s*(.+)"):
+        result["system"] = system
+
+
+def _fantray(lines: Lines) -> Fantray:
+    tray = Fantray()
+    if status := lines.value(r"Fantray\s*:\s*(.+)"):
+        tray["status"] = status
+    if (
+        watts := lines.number(r"Power consumed by Fantray\s*:\s*(\S+) Watts")
+    ) is not None:
+        tray["power_consumed_watts"] = watts
+    if direction := lines.value(r"Fantray airflow direction\s*:\s*(.+)"):
+        tray["airflow_direction"] = direction
+    if beacon := lines.value(r"Fantray beacon LED:\s*(.+)"):
+        tray["beacon_led"] = beacon
+    if led := lines.value(r"Fantray status LED:\s*(.+)"):
+        tray["status_led"] = led
+    return tray
+
+
+_CHASSIS_LINE = re.compile(
+    r"Number of (?:Critical|Major|Minor) alarms:"
+    r"|PS Current (?:Configuration Mode|Operating State)\s*:"
+    r"|Power supplies currently (?:active|available)\s*:|Power consumed by Fantray\s*:"
+    r"|Fantray(?: airflow direction| beacon LED| status LED)?\s*:|SYSTEM\s*:"
+)
+
+
+def _threshold_report(rows: list[str]) -> ShowEnvironmentAllResult:
+    sensor = re.compile(_THRESHOLD_ROW)
+    lines = Lines.from_rows(
+        [
+            line
+            for line in _sensor_rows(rows, sensor)
+            if re.fullmatch(_THRESHOLD_HEADING, line)
+            or sensor.fullmatch(line)
+            or _CHASSIS_LINE.match(line)
+            or STATUS_ROW.match(line)
+        ]
+    )
+    result = ShowEnvironmentAllResult()
+    for severity in ("Critical", "Major", "Minor"):
+        count = lines.number(rf"Number of {severity} alarms:\s+(\S+)")
+        if count is not None:
+            cast(dict, result)[severity.lower() + "_alarms"] = count
+    location = lines.expect(_THRESHOLD_HEADING)[0].index("Location")
+    switches: dict[str, SwitchEntry] = {}
+    while row := lines.take(_THRESHOLD_ROW):
+        # A final word inside the sensor column cannot identify its location.
+        if row.end(2) <= location or is_unset(row[2]):
+            raise ValueError(f"Missing sensor location: {row[0]}")
+        _threshold_sensor(row, switches)
+    if not switches:
+        raise ValueError(f"Expected sensor reading: {lines.next_line}")
+    result["switches"] = switches
+    if lines.next_line.startswith(("Power ", "Fan ")):
+        _status_tables(lines, result)
+    _chassis_details(lines, result)
+    while header := lines.take(r"Switch:(\d+)"):
+        member = SwitchEntry()
+        add(switches, header[1], member, header[0])
+        _status_tables(lines, member)
+    lines.finish()
+    return result
+
+
 @register(OS.CISCO_IOSXE, "show env stack")
 @register(OS.CISCO_IOSXE, "show environment stack")
 @register(OS.CISCO_IOSXE, "show env all")
@@ -443,8 +617,10 @@ class ShowEnvironmentAllParser(
         Raises:
             ValueError: If no environment data is found.
         """
-        switches: dict[str, SwitchEntry] = {}
         lines = output_lines(output, r"env(?:ironment)? (?:all|stack)")
+        if any(re.fullmatch(_THRESHOLD_HEADING, line.strip()) for line in lines):
+            return _threshold_report(lines)
+        switches: dict[str, SwitchEntry] = {}
         # The released layouts ignore unrecognized lines and allow headerless
         # supply fan and temperature fragments for switch 1.
         strict = any(_NEW_LAYOUT.match(line.strip()) for line in lines)
@@ -471,13 +647,29 @@ class ShowEnvironmentAllParser(
                 number, temperature = _member_line(
                     line, switches, number, temperature, strict=strict
                 )
-        if not switches:
-            if lines and lines[0].strip().startswith(
-                ("ALARM CONTACT ", "Supervisor Temperature Value:", "Pwr Supply ")
-            ):
-                return _industrial(lines)
-            raise ValueError("Missing environment data")
-        return ShowEnvironmentAllResult(switches=switches)
+        return _switch_result(lines, switches)
+
+
+def _timing(lines: list[str]) -> TimedHeader:
+    labels = ("Load for five secs:", "for five secs:", "Time source is ")
+    header = Lines.from_rows(
+        [line.strip() for line in lines if line.strip().startswith(labels)]
+    )
+    if header.next_line.startswith("for five secs:"):
+        header.rows[0] = "Load " + header.next_line
+    return timed_header(header)
+
+
+def _switch_result(
+    lines: list[str], switches: dict[str, SwitchEntry]
+) -> ShowEnvironmentAllResult:
+    if not switches:
+        if lines and lines[0].strip().startswith(
+            ("ALARM CONTACT ", "Supervisor Temperature Value:", "Pwr Supply ")
+        ):
+            return _industrial(lines)
+        raise ValueError("Missing environment data")
+    return ShowEnvironmentAllResult(switches=switches, **_timing(lines))
 
 
 def _finish_temperature(
@@ -510,7 +702,17 @@ def _supply_columns(line: str, starts: list[int], *, asic: bool) -> str:
 
 def _rows(lines: list[str], *, strict: bool) -> Iterator[str]:
     if not strict:
-        yield from map(str.strip, lines)
+        in_fans = False
+        for line in _sensor_rows(lines, _SENSOR_ROW):
+            if " ".join(line.split()) in _HEADERS:
+                in_fans = line.startswith("Switch")
+            elif (
+                in_fans
+                and re.match(r"\d+\s+\d+\s", line)
+                and not _fan_row(line, strict=False)
+            ):
+                raise ValueError(f"Invalid fan row: {line}")
+            yield line
         return
     columns = []
     asic = any(line.strip().startswith("ASIC Temperature Value:") for line in lines)
@@ -525,25 +727,38 @@ def _rows(lines: list[str], *, strict: bool) -> Iterator[str]:
         yield line
 
 
-def _sensor_rows(lines: list[str]) -> Iterator[str]:
+def _sensor_rows(
+    lines: list[str], pattern: re.Pattern[str] = _STACK_SENSOR
+) -> Iterator[str]:
     """Join a sensor name that wraps before the location column."""
     location = None
-    rows = iter(lines)
-    for raw in rows:
+    name = None
+    for raw in lines:
         line = raw.strip()
-        if line.startswith("Sensor ") and "Location" in line:
+        if re.match(r"Sensor\s+Location\s+State\s+Reading", line):
             location = raw.index("Location")
-        elif line.startswith("Switch "):
+            name = None
+        elif (
+            line.startswith(("Switch ", "Switch\t", "SW ", "Switch:"))
+            or re.fullmatch(r"(?:Power|Fan)\s+Fan States", line)
+            or _CHASSIS_LINE.match(line)
+        ):
             location = None
-        elif location and len(raw) >= location and not _STACK_SENSOR.fullmatch(line):
-            rest = next(rows, "")
-            if rest.startswith(" " * location) and _STACK_SENSOR.fullmatch(line + rest):
-                yield line + rest
-                continue
-            yield line
-            if rest:
-                yield rest.strip()
-            continue
+        elif location and not SEPARATOR_DASH_SPACE_RE.fullmatch(line):
+            if (
+                name
+                and raw.startswith(" " * location)
+                and pattern.fullmatch(name + raw)
+            ):
+                line = name + raw
+            elif not pattern.fullmatch(line):
+                if len(re.split(r"\s{2,}", line)) >= 4:
+                    raise ValueError(f"Invalid sensor row: {line}")
+                if len(line) >= location - 1 and re.fullmatch(_WORDS, line):
+                    name = name or line
+                if name:
+                    continue
+            name = None
         yield line
 
 

@@ -10,12 +10,26 @@ from muninn.parsers.iosxe.show_ip_interface import ShowIpInterfaceParser
 from muninn.schema import SchemaDoc
 
 
+class VerifySourceModel(MuninnModel):
+    """Source verification mode, access list, and drop statistics."""
+
+    reachable_via: str | None = None
+    acl: str | None = None
+    verification_drops: int | None = None
+    suppressed_verification_drops: int | None = None
+    verification_drop_rate: int | None = None
+
+
 class InterfaceEntryModel(MuninnModel):
     """Schema for a single interface entry from 'show ip interface'."""
 
     status: str
     line_protocol: str
     vrf: str | None = None
+    tunnel_vrf: str | None = None
+    policy_route_map: str | None = None
+    outgoing_inspection_rule: str | None = None
+    inbound_ips_rule: str | None = None
     ip_address: str | None = None
     prefix_length: int | None = None
     broadcast_address: str | None = None
@@ -55,6 +69,34 @@ class InterfaceEntryModel(MuninnModel):
     ipv4_wccp_redirect_inbound: bool | None = None
     ipv4_wccp_redirect_exclude: bool | None = None
     ip_clear_dont_fragment: bool | None = None
+    ip_verify_source: VerifySourceModel | None = None
+    ip_turbo_vectors: list[str] | None = None
+    ip_route_cache_flags: list[str] | None = None
+    routing_topologies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing topology type, such as unicast.")],
+            dict[Annotated[str, SchemaDoc(text="Routing topology name.")], str],
+        ]
+        | None
+    ) = None
+    internet_protocol_processing: str | None = None
+    address_negotiation: str | None = None
+    secondary_addresses: list[str] | None = None
+    peer_address: str | None = None
+    unnumbered_interface: str | None = None
+    dialer_interface: str | None = None
+    proxy_arp_scope: str | None = None
+    local_proxy_arp_mode: str | None = None
+    nat_domain: str | None = None
+    ip_fast_switching_same_interface: str | None = None
+    ip_multicast_multilayer_switching: str | None = None
+    ip_bridged_flow_creation: str | None = None
+    ip_routed_flow_creation: str | None = None
+    sampled_netflow: str | None = None
+    post_encapsulation_features: list[str] | None = None
+    wccp_redirect_outbound: str | None = None
+    wccp_redirect_inbound: str | None = None
+    wccp_redirect_exclude: str | None = None
 
 
 class ShowIpInterfaceModel(MuninnModel):

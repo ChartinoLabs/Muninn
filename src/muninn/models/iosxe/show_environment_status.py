@@ -25,12 +25,7 @@ class PowerSupplyEntryModel(MuninnModel):
     status: str
     fans: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="Fan position in the list of fan states, starting at 0."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
             PowerSupplyFanEntryModel,
         ]
         | None
@@ -43,12 +38,7 @@ class FanTrayEntryModel(MuninnModel):
     status: str
     fans: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="Fan position in the list of fan states, starting at 0."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
             PowerSupplyFanEntryModel,
         ]
         | None
@@ -74,6 +64,7 @@ class SwitchEnvironmentModel(MuninnModel):
         ]
         | None
     ) = None
+    absent_power_supplies: list[str] | None = None
 
 
 class ShowEnvironmentStatusModel(MuninnModel):

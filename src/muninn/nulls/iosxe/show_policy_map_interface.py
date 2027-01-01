@@ -9,8 +9,9 @@ from muninn.schema import SchemaDoc
 
 
 class PoliceEntryWithNulls(TypedDict):
-    """Schema for police configuration and statistics."""
+    """Policer configuration with the reported counters and actions."""
 
+    rate_percent: int | None
     rate_bps: int | None
     burst_bytes: int | None
     cir_percent: int | None
@@ -31,6 +32,20 @@ class PoliceEntryWithNulls(TypedDict):
     violated_bytes: int | None
     violated_action: str | None
     violated_bps: int | None
+
+
+class PoliceConfigWithNulls(TypedDict):
+    """Configured rates and bursts, also printed without statistics."""
+
+    rate_percent: int | None
+    rate_bps: int | None
+    burst_bytes: int | None
+    cir_percent: int | None
+    pir_percent: int | None
+    cir_bps: int | None
+    bc_bytes: int | None
+    pir_bps: int | None
+    be_bytes: int | None
 
 
 class QueueingEntryWithNulls(TypedDict):
@@ -86,6 +101,7 @@ class ClassMapEntryWithNulls(TypedDict):
     drop_rate_bps: int | None
     match: list[str] | None
     police: PoliceEntryWithNulls | None
+    police_config: PoliceConfigWithNulls | None
     queueing: QueueingEntryWithNulls | None
     shape: ShapeEntryWithNulls | None
     qos_set: (

@@ -23,12 +23,7 @@ class PowerSupplyEntryWithNulls(TypedDict):
     status: str
     fans: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="Fan position in the list of fan states, starting at 0."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
             PowerSupplyFanEntryWithNulls,
         ]
         | None
@@ -41,12 +36,7 @@ class FanTrayEntryWithNulls(TypedDict):
     status: str
     fans: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="Fan position in the list of fan states, starting at 0."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
             PowerSupplyFanEntryWithNulls,
         ]
         | None
@@ -72,6 +62,7 @@ class SwitchEnvironmentWithNulls(TypedDict):
         ]
         | None
     )
+    absent_power_supplies: list[str] | None
 
 
 class ShowEnvironmentStatusResultWithNulls(TypedDict):

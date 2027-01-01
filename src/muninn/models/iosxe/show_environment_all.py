@@ -10,6 +10,78 @@ from muninn.parsers.iosxe.show_environment_all import ShowEnvironmentAllParser
 from muninn.schema import SchemaDoc
 
 
+class PowerSupplyFanEntryModel(MuninnModel):
+    """Schema for a fan state within a power supply or fan tray."""
+
+    status: str
+
+
+class PowerSupplyEntryModel(MuninnModel):
+    """Schema for a power supply entry."""
+
+    status: str | None = None
+    type: str | None = None
+    voltage_volts: int | None = None
+    model: str | None = None
+    capacity_watts: int | None = None
+    fans: (
+        dict[
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
+            PowerSupplyFanEntryModel,
+        ]
+        | None
+    ) = None
+    pid: str | None = None
+    serial_number: str | None = None
+    system_power: str | None = None
+    poe_power: str | None = None
+    watts: int | None = None
+    watts_pair: Annotated[
+        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
+    ] = None
+
+
+class FanTrayEntryModel(MuninnModel):
+    """Schema for a single fan tray entry."""
+
+    status: str
+    fans: (
+        dict[
+            Annotated[str, SchemaDoc(text="Fan number in the Fan States heading.")],
+            PowerSupplyFanEntryModel,
+        ]
+        | None
+    ) = None
+
+
+class CpuLoadModel(MuninnModel):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None = None
+    five_seconds_interrupt_percent: int | None = None
+    one_minute_percent: int | None = None
+    five_minutes_percent: int | None = None
+
+
+class FantrayModel(MuninnModel):
+    """Chassis fan tray readings."""
+
+    status: str | None = None
+    power_consumed_watts: int | None = None
+    airflow_direction: str | None = None
+    beacon_led: str | None = None
+    status_led: str | None = None
+
+
+class ThresholdEntryModel(MuninnModel):
+    """Threshold values for a sensor."""
+
+    minor: int | None
+    major: int | None
+    critical: int | None
+    shutdown: int | None
+
+
 class SensorEntryModel(MuninnModel):
     """Environmental monitor reading and optional operating range."""
 
@@ -18,6 +90,7 @@ class SensorEntryModel(MuninnModel):
     unit: str | None = None
     minimum: int | None = None
     maximum: int | None = None
+    thresholds: ThresholdEntryModel | None = None
 
 
 class FanEntryModel(MuninnModel):
@@ -44,25 +117,28 @@ class TemperatureEntryModel(MuninnModel):
     red_threshold: int | None = None
 
 
-class PowerSupplyEntryModel(MuninnModel):
-    """Schema for a power supply entry."""
-
-    status: str | None = None
-    type: str | None = None
-    voltage_volts: int | None = None
-    pid: str | None = None
-    serial_number: str | None = None
-    system_power: str | None = None
-    poe_power: str | None = None
-    watts: int | None = None
-    watts_pair: Annotated[
-        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
-    ] = None
-
-
 class SwitchEntryModel(MuninnModel):
     """Schema for a single switch entry."""
 
+    power_supplies: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power supply slot letter or label such as PS1.")
+            ],
+            PowerSupplyEntryModel,
+        ]
+        | None
+    ) = None
+    absent_power_supplies: list[str] | None = None
+    fan_trays: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Fan tray or module label, such as `FT1` or `FM0`.")
+            ],
+            FanTrayEntryModel,
+        ]
+        | None
+    ) = None
     system_temperature_state: str | None = None
     sensors: (
         dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryModel] | None
@@ -76,7 +152,13 @@ class SwitchEntryModel(MuninnModel):
     ) = None
     system_temperature: TemperatureEntryModel | None = None
     power_supply_temperature: (
-        dict[Annotated[str, SchemaDoc(text="Power supply slot letter.")], str] | None
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power supply slot letter or label such as PS1.")
+            ],
+            str,
+        ]
+        | None
     ) = None
     rps_status: str | None = None
     temperature: TemperatureEntryModel | None = None
@@ -84,13 +166,6 @@ class SwitchEntryModel(MuninnModel):
     asic_temperature: TemperatureEntryModel | None = None
     outlet_temperature: TemperatureEntryModel | None = None
     hotspot_temperature: TemperatureEntryModel | None = None
-    power_supplies: (
-        dict[
-            Annotated[str, SchemaDoc(text="Power supply slot letter.")],
-            PowerSupplyEntryModel,
-        ]
-        | None
-    ) = None
 
 
 class AlarmContactModel(MuninnModel):
@@ -115,6 +190,37 @@ class SupervisorTemperatureEntryModel(MuninnModel):
 class ShowEnvironmentAllModel(MuninnModel):
     """Schema for 'show environment all' parsed output."""
 
+    power_supplies: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power supply slot letter or label such as PS1.")
+            ],
+            PowerSupplyEntryModel,
+        ]
+        | None
+    ) = None
+    absent_power_supplies: list[str] | None = None
+    fan_trays: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Fan tray or module label, such as `FT1` or `FM0`.")
+            ],
+            FanTrayEntryModel,
+        ]
+        | None
+    ) = None
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
+    time: str | None = None
+    critical_alarms: int | None = None
+    major_alarms: int | None = None
+    minor_alarms: int | None = None
+    configuration_mode: str | None = None
+    operating_state: str | None = None
+    active_power_supplies: int | None = None
+    available_power_supplies: int | None = None
+    fantray: FantrayModel | None = None
+    system: str | None = None
     switches: (
         dict[
             Annotated[
@@ -135,13 +241,6 @@ class ShowEnvironmentAllModel(MuninnModel):
         | None
     ) = None
     supervisor: SupervisorTemperatureEntryModel | None = None
-    power_supplies: (
-        dict[
-            Annotated[str, SchemaDoc(text="Power supply slot letter.")],
-            PowerSupplyEntryModel,
-        ]
-        | None
-    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
