@@ -9,6 +9,25 @@
         "required": false,
         "description": null
       },
+      "default_ebgp_mode": {
+        "type": {
+          "name": "DefaultEbgpMode",
+          "fields": {
+            "advertise": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "receive": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "groups": {
         "type": "int",
         "required": true,
@@ -77,7 +96,13 @@
             "name": "PeerEntry",
             "fields": {
               "peer_as": {
-                "type": "int",
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
                 "required": true,
                 "description": null
               },
@@ -131,7 +156,7 @@
                       },
                       "accepted": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "damped": {
@@ -393,6 +418,308 @@
                 "active": 1,
                 "received": 70,
                 "accepted": 70,
+                "damped": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Full set of 19 IPv4 and IPv6 peers with multiple routing tables",
+      "input": "\n        Threading mode: BGP I/O\n        Groups: 14 Peers: 19 Down peers: 15\n        Table          Tot Paths  Act Paths Suppressed    History Damp State    Pending\n        inet.0\n                            1366        682          0          0          0          0\n        inet.3\n                               2          2          0          0          0          0\n        inet6.0\n                               0          0          0          0          0          0\n        Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn State|#Active/Received/Accepted/Damped...\n        10.49.216.179         65171          0          0       0       0 29w5d 22:42:36 Connect\n        10.169.14.240        65151     280414     221573       0     127 3w2d 4:19:15 Establ\n          inet.0: 682/684/684/0\n          inet.3: 2/2/2/0\n        10.169.14.249        65151          0          0       0       0 29w5d 22:42:36 Active\n        10.189.5.240          65171          0          0       0       0 29w5d 22:42:36 Connect\n        10.189.5.241          65171          0          0       0       0 29w5d 22:42:36 Connect\n        10.189.5.242          65171          0          0       0       0 29w5d 22:42:36 Active\n        10.189.5.243          65171          0          0       0       0 29w5d 22:42:36 Active\n        10.189.5.245          65171          0          0       0       0 29w5d 22:42:36 Active\n        10.189.5.253          65171     110832     172140       0      44 3w2d 4:18:45 Establ\n          inet.0: 0/682/682/0\n        10.189.6.250          65181          0          0       0       0 29w5d 22:42:36 Active\n        2001:db8:6be:89bb::1:140       65171          0          0       0       0 29w5d 22:42:36 Connect\n        2001:db8:eb18:ca45::1       65151     218994     221571       0     133 3w2d 4:19:10 Establ\n          inet6.0: 0/0/0/0\n        2001:db8:eb18:ca45::11       65151          0          0       0       0 29w5d 22:42:36 Connect\n        2001:db8:223c:ca45::7       65171          0          0       0       0 29w5d 22:42:36 Active\n        2001:db8:223c:ca45::8       65171          0          0       0       0 29w5d 22:42:36 Connect\n        2001:db8:223c:ca45::9       65171          0          0       0       0 29w5d 22:42:36 Connect\n        2001:db8:223c:ca45::a       65171          0          0       0       0 29w5d 22:42:36 Connect\n        2001:db8:223c:ca45::c       65171     110861     110862       0      55 3w2d 4:27:54 Establ\n          inet6.0: 0/0/0/0\n        2001:db8:5961:ca45::1       65181          0          0       0       0 29w5d 22:42:36 Connect\n\n    ",
+      "expected": {
+        "threading_mode": "BGP I/O",
+        "groups": 14,
+        "peers": 19,
+        "down_peers": 15,
+        "tables": {
+          "inet.0": {
+            "total_paths": 1366,
+            "active_paths": 682,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          },
+          "inet.3": {
+            "total_paths": 2,
+            "active_paths": 2,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          },
+          "inet6.0": {
+            "total_paths": 0,
+            "active_paths": 0,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          }
+        },
+        "neighbors": {
+          "10.49.216.179": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "10.169.14.240": {
+            "in_pkt": 280414,
+            "out_pkt": 221573,
+            "out_queue": 0,
+            "flaps": 127,
+            "peer_as": 65151,
+            "state": "Establ",
+            "last_up_down": "3w2d 4:19:15",
+            "ribs": {
+              "inet.0": {
+                "active": 682,
+                "received": 684,
+                "accepted": 684,
+                "damped": 0
+              },
+              "inet.3": {
+                "active": 2,
+                "received": 2,
+                "accepted": 2,
+                "damped": 0
+              }
+            }
+          },
+          "10.169.14.249": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65151,
+            "state": "Active",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "10.189.5.240": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "10.189.5.241": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "10.189.5.242": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Active",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "10.189.5.243": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Active",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "10.189.5.245": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Active",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "10.189.5.253": {
+            "in_pkt": 110832,
+            "out_pkt": 172140,
+            "out_queue": 0,
+            "flaps": 44,
+            "peer_as": 65171,
+            "state": "Establ",
+            "last_up_down": "3w2d 4:18:45",
+            "ribs": {
+              "inet.0": {
+                "active": 0,
+                "received": 682,
+                "accepted": 682,
+                "damped": 0
+              }
+            }
+          },
+          "10.189.6.250": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65181,
+            "state": "Active",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "2001:db8:6be:89bb::1:140": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "2001:db8:eb18:ca45::1": {
+            "in_pkt": 218994,
+            "out_pkt": 221571,
+            "out_queue": 0,
+            "flaps": 133,
+            "peer_as": 65151,
+            "state": "Establ",
+            "last_up_down": "3w2d 4:19:10",
+            "ribs": {
+              "inet6.0": {
+                "active": 0,
+                "received": 0,
+                "accepted": 0,
+                "damped": 0
+              }
+            }
+          },
+          "2001:db8:eb18:ca45::11": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65151,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "2001:db8:223c:ca45::7": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Active",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "2001:db8:223c:ca45::8": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "2001:db8:223c:ca45::9": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "2001:db8:223c:ca45::a": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65171,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          },
+          "2001:db8:223c:ca45::c": {
+            "in_pkt": 110861,
+            "out_pkt": 110862,
+            "out_queue": 0,
+            "flaps": 55,
+            "peer_as": 65171,
+            "state": "Establ",
+            "last_up_down": "3w2d 4:27:54",
+            "ribs": {
+              "inet6.0": {
+                "active": 0,
+                "received": 0,
+                "accepted": 0,
+                "damped": 0
+              }
+            }
+          },
+          "2001:db8:5961:ca45::1": {
+            "in_pkt": 0,
+            "out_pkt": 0,
+            "out_queue": 0,
+            "flaps": 0,
+            "peer_as": 65181,
+            "state": "Connect",
+            "last_up_down": "29w5d 22:42:36"
+          }
+        }
+      }
+    },
+    {
+      "name": "Two inline prefix count groups and a named IPv6 routing table",
+      "input": "show bgp summary \nGroups: 2 Peers: 2 Down peers: 0\nTable          Tot Paths  Act Paths Suppressed    History Damp State    Pending\ninet.0               \n                       0          0          0          0          0          0\ninet6.0              \n                       0          0          0          0          0          0\nPeer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn State|#Active/Received/Accepted/Damped...\n10.145.0.2                  3          2          3       0       1           9 0/0/0/0              0/0/0/0\n2001:20::2                3          2          3       0       1           5 Establ\n  inet6.0: 0/0/0/0",
+      "expected": {
+        "groups": 2,
+        "peers": 2,
+        "down_peers": 0,
+        "tables": {
+          "inet.0": {
+            "total_paths": 0,
+            "active_paths": 0,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          },
+          "inet6.0": {
+            "total_paths": 0,
+            "active_paths": 0,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          }
+        },
+        "neighbors": {
+          "10.145.0.2": {
+            "in_pkt": 2,
+            "out_pkt": 3,
+            "out_queue": 0,
+            "flaps": 1,
+            "peer_as": 3,
+            "state": "0/0/0/0",
+            "last_up_down": "9 0/0/0/0"
+          },
+          "2001:20::2": {
+            "in_pkt": 2,
+            "out_pkt": 3,
+            "out_queue": 0,
+            "flaps": 1,
+            "peer_as": 3,
+            "state": "Establ",
+            "last_up_down": "5",
+            "ribs": {
+              "inet6.0": {
+                "active": 0,
+                "received": 0,
+                "accepted": 0,
                 "damped": 0
               }
             }
