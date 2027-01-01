@@ -8,6 +8,22 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class SidWithNulls(TypedDict):
+    """Indexed segment in a candidate path."""
+
+    label: int | str | None
+    sid_type: str
+    address: str
+
+
+class Srv6InfoWithNulls(TypedDict):
+    """SRv6 binding SID parameters."""
+
+    locator: str | None
+    binding_sid_requested: str | None
+    binding_sid_behavior: str | None
+
+
 class CandidateWithNulls(TypedDict):
     """Candidate path by preference."""
 
@@ -25,6 +41,26 @@ class CandidateWithNulls(TypedDict):
     metric_type: str | None
     accumulated_metric: int | None
     segments: list[str] | None
+    sids: (
+        dict[Annotated[str, SchemaDoc(text="SID index along the path.")], SidWithNulls]
+        | None
+    )
+    segment_list: str | None
+    weight: int | None
+    last_error: str | None
+    path_last_error: str | None
+    srv6: Srv6InfoWithNulls | None
+
+
+class LspWithNulls(TypedDict):
+    """Forwarding state printed by the detail command."""
+
+    lsp_id: int | None
+    policy_id: int | None
+    status: str | None
+    local_label: int | None
+    state: str | None
+    binding_sid: int | str | None
 
 
 class PolicyWithNulls(TypedDict):
@@ -39,6 +75,15 @@ class PolicyWithNulls(TypedDict):
         dict[
             Annotated[str, SchemaDoc(text="Candidate path preference.")],
             CandidateWithNulls,
+        ]
+        | None
+    )
+    lsps: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="LSP index in brackets under the tunnel name.")
+            ],
+            LspWithNulls,
         ]
         | None
     )

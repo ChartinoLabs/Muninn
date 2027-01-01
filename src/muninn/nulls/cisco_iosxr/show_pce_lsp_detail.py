@@ -17,9 +17,20 @@ class SegmentWithNulls(TypedDict):
     remote_address: str
 
 
+class NodeSegmentWithNulls(TypedDict):
+    """A segment with a single node address."""
+
+    sid_type: str
+    label: int | None
+    address: str
+
+
 class PathWithNulls(TypedDict):
     """Metric and segments of a path."""
 
+    pce: str | None
+    computed_time: str | None
+    computed_age: str | None
     metric_type: str
     accumulated_metric: int | None
     sids: (
@@ -29,6 +40,31 @@ class PathWithNulls(TypedDict):
         ]
         | None
     )
+    node_sids: (
+        dict[
+            Annotated[str, SchemaDoc(text="SID index along the path.")],
+            NodeSegmentWithNulls,
+        ]
+        | None
+    )
+
+
+class ComputationWithNulls(TypedDict):
+    """Path computation information, even when no route was found."""
+
+    pce: str | None
+    computed_time: str | None
+    computed_age: str | None
+
+
+class AssociationWithNulls(TypedDict):
+    """SR policy association of an LSP."""
+
+    color: int | None
+    endpoint: str | None
+    policy_name: str | None
+    preference: int | None
+    cp_name: str | None
 
 
 class EventWithNulls(TypedDict):
@@ -58,9 +94,24 @@ class LspWithNulls(TypedDict):
     operational_state: str | None
     setup_type: str | None
     binding_sid: int | str | None
+    maximum_sid_depth: int | None
     plsp_id: int | None
     flags: dict[Annotated[str, SchemaDoc(text="PCEP flag name.")], int] | None
+    color: int | None
+    interface_name: str | None
+    preference: int | None
+    requested_bandwidth_kbps: int | None
+    applied_bandwidth_kbps: int | None
+    protection_type: str | None
+    prefix_sid_algorithm: int | None
+    prefix_sid_algorithm_set: int | None
+    lsp_role: str | None
+    state_sync_pce: str | None
+    subdelegated_to: str | None
+    pcc: str | None
     reported_path: PathWithNulls | None
+    reverse_path: ComputationWithNulls | None
+    sr_policy_association_group: AssociationWithNulls | None
     computed_path: PathWithNulls | None
     event_history: list[EventWithNulls] | None
 

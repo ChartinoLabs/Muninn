@@ -19,6 +19,7 @@ class LspWithNulls(TypedDict):
     operational_state: str | None
     setup_type: str | None
     binding_sid: int | str | None
+    maximum_sid_depth: int | None
 
 
 class ResultWithNulls(TypedDict):

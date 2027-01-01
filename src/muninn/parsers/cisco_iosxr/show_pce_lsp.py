@@ -9,6 +9,7 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._cli_lines import fields
 from ._mpls import IP_ADDRESS, binding_sid
 
 if TYPE_CHECKING:
@@ -17,6 +18,9 @@ if TYPE_CHECKING:
 PccAddress = Annotated[str, SchemaDoc("Path computation client's IP address.")]
 TunnelName = Annotated[str, SchemaDoc("Tunnel name.")]
 LspIndex = Annotated[str, SchemaDoc("LSP index in brackets under the tunnel name.")]
+
+
+MAXIMUM_SID_DEPTH = r"Maximum SID Depth: (?P<n_maximum_sid_depth>.+)"
 
 
 class Lsp(TypedDict, total=False):
@@ -30,6 +34,7 @@ class Lsp(TypedDict, total=False):
     operational_state: str
     setup_type: str
     binding_sid: int | str
+    maximum_sid_depth: int
 
 
 Tunnels = dict[PccAddress, dict[TunnelName, dict[LspIndex, Lsp]]]
@@ -57,6 +62,8 @@ def _field(entry: Lsp, line: str) -> None:
         if m[1].lower() in {"-", "n/a", "none"}:
             return
         entry["binding_sid"] = binding_sid(m[1])
+    else:
+        fields(entry, line, (MAXIMUM_SID_DEPTH,))
 
 
 def _pcc(line: str) -> str:

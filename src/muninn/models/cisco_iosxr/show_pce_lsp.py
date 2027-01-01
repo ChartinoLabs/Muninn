@@ -23,6 +23,7 @@ class LspModel(MuninnModel):
     operational_state: str | None = None
     setup_type: str | None = None
     binding_sid: int | str | None = None
+    maximum_sid_depth: int | None = None
 
 
 class ShowPceLspModel(

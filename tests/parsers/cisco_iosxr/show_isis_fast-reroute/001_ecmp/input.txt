@@ -1,0 +1,43 @@
+Fri Jan  1 17:14:32.386 UTC
+
+IS-IS CORE IPv4 Unicast FRR backups
+
+Codes: L1 - level 1, L2 - level 2, ia - interarea (leaked into level 1)
+       df - level 1 default (closest attached router), su - summary null
+       C - connected, S - static, R - RIP, B - BGP, O - OSPF
+       E - EIGRP, A - access/subscriber, M - mobile, a - application
+       i - IS-IS (redistributed from another instance)
+       D - Downstream, LC - Line card disjoint, NP - Node protecting
+       P - Primary path, SRLG - SRLG disjoint, TM - Total metric via backup
+
+Maximum parallel path count: 8
+
+C  10.12.0.0/24
+     is directly connected, GigabitEthernet0/0/0/0
+   L2 RIB backup [20/115]
+     via 10.12.0.2, GigabitEthernet0/0/0/0, huginn-xr2, SRGB Base: 16000, Weight: 0
+       No FRR backup
+C  10.13.0.0/24
+     is directly connected, GigabitEthernet0/0/0/1
+   L2 RIB backup [20/115]
+     via 10.13.0.3, GigabitEthernet0/0/0/1, huginn-xr3, SRGB Base: 16000, Weight: 0
+       No FRR backup
+L2 10.23.0.0/24 [60/115]
+     via 10.12.0.2, GigabitEthernet0/0/0/0, huginn-xr2, SRGB Base: 16000, Weight: 0
+       Backup path: LFA, via 10.13.0.3, GigabitEthernet0/0/0/1, huginn-xr3, SRGB Base: 16000, Weight: 0, Metric: 60
+     via 10.13.0.3, GigabitEthernet0/0/0/1, huginn-xr3, SRGB Base: 16000, Weight: 0
+       Backup path: LFA, via 10.12.0.2, GigabitEthernet0/0/0/0, huginn-xr2, SRGB Base: 16000, Weight: 0, Metric: 60
+L2 10.255.0.2/32 [10/115]
+     via 10.12.0.2, GigabitEthernet0/0/0/0, huginn-xr2, SRGB Base: 16000, Weight: 0
+       Backup path: TI-LFA (link), via 10.13.0.3, GigabitEthernet0/0/0/1 huginn-xr3, SRGB Base: 16000, Weight: 0, Metric: 60
+         P node: huginn-xr3.00 [10.255.0.3], Label: ImpNull
+         Q node: huginn-xr2.00 [10.255.0.2], Label: 24006
+         Prefix label: ImpNull
+         Backup-src: huginn-xr2.00
+L2 10.255.0.3/32 [10/115]
+     via 10.13.0.3, GigabitEthernet0/0/0/1, huginn-xr3, SRGB Base: 16000, Weight: 0
+       Backup path: TI-LFA (link), via 10.12.0.2, GigabitEthernet0/0/0/0 huginn-xr2, SRGB Base: 16000, Weight: 0, Metric: 60
+         P node: huginn-xr2.00 [10.255.0.2], Label: ImpNull
+         Q node: huginn-xr3.00 [10.255.0.3], Label: 24009
+         Prefix label: ImpNull
+         Backup-src: huginn-xr3.00

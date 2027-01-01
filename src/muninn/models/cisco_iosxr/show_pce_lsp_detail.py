@@ -21,15 +21,51 @@ class SegmentModel(MuninnModel):
     remote_address: str
 
 
+class NodeSegmentModel(MuninnModel):
+    """A segment with a single node address."""
+
+    sid_type: str
+    label: int | None = None
+    address: str
+
+
 class PathModel(MuninnModel):
     """Metric and segments of a path."""
 
+    pce: str | None = None
+    computed_time: str | None = None
+    computed_age: str | None = None
     metric_type: str
     accumulated_metric: int | None = None
     sids: (
         dict[Annotated[str, SchemaDoc(text="SID index along the path.")], SegmentModel]
         | None
     ) = None
+    node_sids: (
+        dict[
+            Annotated[str, SchemaDoc(text="SID index along the path.")],
+            NodeSegmentModel,
+        ]
+        | None
+    ) = None
+
+
+class ComputationModel(MuninnModel):
+    """Path computation information, even when no route was found."""
+
+    pce: str | None = None
+    computed_time: str | None = None
+    computed_age: str | None = None
+
+
+class AssociationModel(MuninnModel):
+    """SR policy association of an LSP."""
+
+    color: int | None = None
+    endpoint: str | None = None
+    policy_name: str | None = None
+    preference: int | None = None
+    cp_name: str | None = None
 
 
 class EventModel(MuninnModel):
@@ -59,9 +95,24 @@ class LspModel(MuninnModel):
     operational_state: str | None = None
     setup_type: str | None = None
     binding_sid: int | str | None = None
+    maximum_sid_depth: int | None = None
     plsp_id: int | None = None
     flags: dict[Annotated[str, SchemaDoc(text="PCEP flag name.")], int] | None = None
+    color: int | None = None
+    interface_name: str | None = None
+    preference: int | None = None
+    requested_bandwidth_kbps: int | None = None
+    applied_bandwidth_kbps: int | None = None
+    protection_type: str | None = None
+    prefix_sid_algorithm: int | None = None
+    prefix_sid_algorithm_set: int | None = None
+    lsp_role: str | None = None
+    state_sync_pce: str | None = None
+    subdelegated_to: str | None = None
+    pcc: str | None = None
     reported_path: PathModel | None = None
+    reverse_path: ComputationModel | None = None
+    sr_policy_association_group: AssociationModel | None = None
     computed_path: PathModel | None = None
     event_history: list[EventModel] | None = None
 

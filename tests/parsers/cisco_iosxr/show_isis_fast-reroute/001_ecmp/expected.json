@@ -1,0 +1,157 @@
+{
+    "instances": {
+        "CORE": {
+            "IPv4 Unicast": {
+                "levels": {
+                    "L2": {
+                        "10.12.0.0/24": {
+                            "protocol": "C",
+                            "rib_backup": true,
+                            "metric": 20,
+                            "distance": 115,
+                            "connected_interface": "GigabitEthernet0/0/0/0",
+                            "paths": [
+                                {
+                                    "next_hop": "10.12.0.2",
+                                    "interface": "GigabitEthernet0/0/0/0",
+                                    "neighbor": "huginn-xr2",
+                                    "srgb_base": 16000,
+                                    "weight": 0,
+                                    "has_frr_backup": false
+                                }
+                            ]
+                        },
+                        "10.13.0.0/24": {
+                            "protocol": "C",
+                            "rib_backup": true,
+                            "metric": 20,
+                            "distance": 115,
+                            "connected_interface": "GigabitEthernet0/0/0/1",
+                            "paths": [
+                                {
+                                    "next_hop": "10.13.0.3",
+                                    "interface": "GigabitEthernet0/0/0/1",
+                                    "neighbor": "huginn-xr3",
+                                    "srgb_base": 16000,
+                                    "weight": 0,
+                                    "has_frr_backup": false
+                                }
+                            ]
+                        },
+                        "10.23.0.0/24": {
+                            "metric": 60,
+                            "distance": 115,
+                            "paths": [
+                                {
+                                    "next_hop": "10.12.0.2",
+                                    "interface": "GigabitEthernet0/0/0/0",
+                                    "neighbor": "huginn-xr2",
+                                    "srgb_base": 16000,
+                                    "weight": 0,
+                                    "has_frr_backup": true,
+                                    "backup": {
+                                        "next_hop": "10.13.0.3",
+                                        "interface": "GigabitEthernet0/0/0/1",
+                                        "neighbor": "huginn-xr3",
+                                        "srgb_base": 16000,
+                                        "weight": 0,
+                                        "type": "LFA",
+                                        "metric": 60
+                                    }
+                                },
+                                {
+                                    "next_hop": "10.13.0.3",
+                                    "interface": "GigabitEthernet0/0/0/1",
+                                    "neighbor": "huginn-xr3",
+                                    "srgb_base": 16000,
+                                    "weight": 0,
+                                    "has_frr_backup": true,
+                                    "backup": {
+                                        "next_hop": "10.12.0.2",
+                                        "interface": "GigabitEthernet0/0/0/0",
+                                        "neighbor": "huginn-xr2",
+                                        "srgb_base": 16000,
+                                        "weight": 0,
+                                        "type": "LFA",
+                                        "metric": 60
+                                    }
+                                }
+                            ]
+                        },
+                        "10.255.0.2/32": {
+                            "metric": 10,
+                            "distance": 115,
+                            "paths": [
+                                {
+                                    "next_hop": "10.12.0.2",
+                                    "interface": "GigabitEthernet0/0/0/0",
+                                    "neighbor": "huginn-xr2",
+                                    "srgb_base": 16000,
+                                    "weight": 0,
+                                    "has_frr_backup": true,
+                                    "backup": {
+                                        "next_hop": "10.13.0.3",
+                                        "interface": "GigabitEthernet0/0/0/1",
+                                        "neighbor": "huginn-xr3",
+                                        "srgb_base": 16000,
+                                        "weight": 0,
+                                        "type": "TI-LFA (link)",
+                                        "metric": 60,
+                                        "p_node": {
+                                            "name": "huginn-xr3.00",
+                                            "address": "10.255.0.3",
+                                            "label": "ImpNull"
+                                        },
+                                        "q_node": {
+                                            "name": "huginn-xr2.00",
+                                            "address": "10.255.0.2",
+                                            "label": 24006
+                                        },
+                                        "prefix_label": "ImpNull",
+                                        "backup_source": "huginn-xr2.00"
+                                    }
+                                }
+                            ]
+                        },
+                        "10.255.0.3/32": {
+                            "metric": 10,
+                            "distance": 115,
+                            "paths": [
+                                {
+                                    "next_hop": "10.13.0.3",
+                                    "interface": "GigabitEthernet0/0/0/1",
+                                    "neighbor": "huginn-xr3",
+                                    "srgb_base": 16000,
+                                    "weight": 0,
+                                    "has_frr_backup": true,
+                                    "backup": {
+                                        "next_hop": "10.12.0.2",
+                                        "interface": "GigabitEthernet0/0/0/0",
+                                        "neighbor": "huginn-xr2",
+                                        "srgb_base": 16000,
+                                        "weight": 0,
+                                        "type": "TI-LFA (link)",
+                                        "metric": 60,
+                                        "p_node": {
+                                            "name": "huginn-xr2.00",
+                                            "address": "10.255.0.2",
+                                            "label": "ImpNull"
+                                        },
+                                        "q_node": {
+                                            "name": "huginn-xr3.00",
+                                            "address": "10.255.0.3",
+                                            "label": 24009
+                                        },
+                                        "prefix_label": "ImpNull",
+                                        "backup_source": "huginn-xr3.00"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "maximum_parallel_path_count": 8
+            }
+        }
+    }
+}
