@@ -13,7 +13,7 @@ def _capture(command: str) -> str:
 
 
 _ROWS = [
-    ("show crypto gdoi", "transform:"),
+    ("show crypto gdoi", "spi:"),
     ("show crypto gdoi detail", "access-list"),
     ("show crypto gdoi gm", "Local addr/port"),
     ("show crypto gdoi gm rekey detail", "New     :"),
@@ -41,11 +41,17 @@ def test_command_echo(command: str) -> None:
 
 @pytest.mark.parametrize(("command", "marker"), _ROWS)
 def test_unreadable_row(command: str, marker: str) -> None:
-    """An unrecognized row between valid rows must be visible."""
+    """An unreadable data row between valid rows must be visible."""
     raw = _capture(command)
     row = next(line for line in raw.splitlines() if marker in line)
+    # Keep a recognizable label when corrupting a value in extensible reports.
+    label = {
+        "show crypto gdoi": "spi: ",
+        "show crypto gdoi detail": "access-list ",
+        "show crypto gdoi gm": "Local addr/port: ",
+    }.get(command, "")
     with pytest.raises(ParseError, match="unreadable row"):
-        Muninn.parse("iosxe", command, raw.replace(row, "unreadable row", 1))
+        Muninn.parse("iosxe", command, raw.replace(row, label + "unreadable row", 1))
 
 
 def test_down_peer() -> None:

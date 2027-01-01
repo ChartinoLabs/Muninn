@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import is_unset
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc
@@ -47,6 +48,7 @@ class ShowStandbyInternalResult(TypedDict):
     """Schema for 'show standby internal' parsed output."""
 
     hsrp_common_process_state: str
+    global_config: NotRequired[str]
     msgq_size: NotRequired[int]
     msgq_max_size: NotRequired[int]
     hsrp_ipv4_process_state: str
@@ -82,6 +84,7 @@ _MAC_HASH_ROW = re.compile(rf"^(?P<hash>\d+)\s+(?P<intf>\S+)\s+(?P<mac>{MAC_ADDR
 _MAC_GRP_ROW = re.compile(r"^\S+\s+Grp\s+(?P<group>\d+)$")
 
 
+_GLOBAL_CONFIG = re.compile(r"^Global\s+Confg:\s*(\S+)$")
 _STATUS_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (_COMMON_PROCESS, "hsrp_common_process_state"),
     (_IPV4_PROCESS, "hsrp_ipv4_process_state"),
@@ -90,144 +93,55 @@ _STATUS_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
-def _parse_status_lines(lines: list[str], idx: int, result: dict[str, object]) -> int:
-    """Parse the process-status and MsgQ header lines.
-
-    Returns the new line index.
-    """
-    while idx < len(lines):
-        line = lines[idx].strip()
-        if not line:
-            idx += 1
-            continue
-
-        matched = False
-        for pattern, field in _STATUS_PATTERNS:
-            m = pattern.match(line)
-            if m:
-                result[field] = m.group("state")
-                idx += 1
-                matched = True
-                break
-
-        if matched:
-            continue
-
-        if m := _MSGQ.match(line):
+def _parse_status_lines(lines: list[str], result: dict[str, object]) -> None:
+    """Read status fields even when diagnostics interrupt the header."""
+    for line in lines:
+        if m := _GLOBAL_CONFIG.match(line):
+            if not is_unset(m[1]):
+                result["global_config"] = m[1]
+        elif m := _MSGQ.match(line):
             result["msgq_size"] = int(m.group("size"))
             result["msgq_max_size"] = int(m.group("max"))
-            idx += 1
-            continue
-
-        if m := _HA_LINE.match(line):
+        elif m := _HA_LINE.match(line):
             result["hsrp_ha_state"] = m.group("ha_state")
             result["v3_to_v4_transform"] = m.group("transform")
-            idx += 1
-            continue
-
-        break
-    return idx
-
-
-def _parse_vip_section(
-    lines: list[str], idx: int, af_key: str
-) -> tuple[int, dict[str, VirtualIpEntry]]:
-    """Parse a virtual IP hash table section.
-
-    Returns the new line index and the entries dict.
-    """
-    entries: dict[str, VirtualIpEntry] = {}
-    while idx < len(lines):
-        line = lines[idx].strip()
-        if not line:
-            idx += 1
-            continue
-        m = _VIP_ROW.match(line)
-        if m:
-            entries[m.group("hash")] = {
-                "ip": m.group("ip"),
-                "interface": canonical_interface_name(
-                    m.group("intf"), os=OS.CISCO_IOSXE
-                ),
-                "group": int(m.group("group")),
-            }
-            idx += 1
-            continue
-        break
-    return idx, entries
+        else:
+            for pattern, field in _STATUS_PATTERNS:
+                if m := pattern.match(line):
+                    result[field] = m.group("state")
+                    break
 
 
-def _parse_mac_section(
-    lines: list[str], idx: int
-) -> tuple[int, dict[str, MacAddressEntry]]:
-    """Parse the MAC address table section.
-
-    Returns the new line index and the entries dict.
-    """
-    entries: dict[str, MacAddressEntry] = {}
-    pending: tuple[str, str, str] | None = None
-
-    while idx < len(lines):
-        line = lines[idx].strip()
-        if not line:
-            idx += 1
-            continue
-
-        m = _MAC_HASH_ROW.match(line)
-        if m:
-            pending = (
-                m.group("hash"),
-                canonical_interface_name(m.group("intf"), os=OS.CISCO_IOSXE),
-                m.group("mac"),
-            )
-            idx += 1
-            continue
-
-        m = _MAC_GRP_ROW.match(line)
-        if m and pending is not None:
-            hash_id, intf, mac = pending
-            entries[hash_id] = {
-                "interface": intf,
-                "mac_address": mac,
-                "group": int(m.group("group")),
-            }
-            pending = None
-            idx += 1
-            continue
-
-        break
-    return idx, entries
-
-
-def _parse_table_sections(
-    lines: list[str], idx: int, result: dict[str, object]
-) -> None:
-    """Parse virtual IP hash table and MAC address table sections."""
+def _parse_tables(lines: list[str], result: dict[str, object]) -> None:
+    """Only table headings change the destination of subsequent rows."""
     vip_table: VirtualIpHashTable = {}
-
-    while idx < len(lines):
-        line = lines[idx].strip()
-        if not line:
-            idx += 1
-            continue
-
-        m = _VIP_SECTION_HEADER.match(line)
-        if m:
-            af = m.group("af")
-            af_key = "ipv6" if af.upper() == "IPV6" else "ipv4"
-            idx, entries = _parse_vip_section(lines, idx + 1, af_key)
-            if entries:
-                vip_table[af_key] = entries
-            continue
-
-        if _MAC_SECTION_HEADER.match(line):
-            idx, mac_entries = _parse_mac_section(lines, idx + 1)
-            if mac_entries:
-                result["mac_address_table"] = mac_entries
-            continue
-
-        idx += 1
-
+    mac_entries: dict[str, MacAddressEntry] = {}
+    section = ""
+    pending = None
+    for line in lines:
+        if m := _VIP_SECTION_HEADER.match(line):
+            section = "ipv6" if m["af"].upper() == "IPV6" else "ipv4"
+        elif _MAC_SECTION_HEADER.match(line):
+            section = "mac"
+            result["mac_address_table"] = mac_entries
+        elif section == "mac":
+            if m := _MAC_HASH_ROW.match(line):
+                pending = m
+            elif pending and (m := _MAC_GRP_ROW.match(line)):
+                mac_entries[pending["hash"]] = MacAddressEntry(
+                    interface=canonical_interface_name(
+                        pending["intf"], os=OS.CISCO_IOSXE
+                    ),
+                    mac_address=pending["mac"],
+                    group=int(m["group"]),
+                )
+                pending = None
+        elif section and (m := _VIP_ROW.match(line)):
+            vip_table.setdefault(section, {})[m["hash"]] = VirtualIpEntry(
+                ip=m["ip"],
+                interface=canonical_interface_name(m["intf"], os=OS.CISCO_IOSXE),
+                group=int(m["group"]),
+            )
     if vip_table:
         result["virtual_ip_hash_table"] = vip_table
 
@@ -279,11 +193,11 @@ class ShowStandbyInternalParser(
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        lines = output.splitlines()
+        lines = [line.strip() for line in output.splitlines()]
         result: dict[str, object] = {}
 
-        idx = _parse_status_lines(lines, 0, result)
-        _parse_table_sections(lines, idx, result)
+        _parse_status_lines(lines, result)
+        _parse_tables(lines, result)
         _validate_result(result)
 
         return cast(ShowStandbyInternalResult, result)

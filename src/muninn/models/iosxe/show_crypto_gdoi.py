@@ -10,6 +10,26 @@ from muninn.parsers.iosxe.show_crypto_gdoi import ShowCryptoGdoiParser
 from muninn.schema import SchemaDoc
 
 
+class RekeyModel(MuninnModel):
+    """Timers within a rekey or retransmit section."""
+
+    remaining_lifetime_seconds: int | str | None = None
+    time_to_rekey_seconds: int | str | None = None
+    acknowledgement_cfg: str | None = None
+
+
+class ServerSaModel(MuninnModel):
+    """Profile, rekey settings, and configured ACL for a key server SA."""
+
+    ipsec_sa_rekey_lifetime_seconds: int | str | None = None
+    profile_name: str | None = None
+    replay_method: str | None = None
+    replay_window_size: int | None = None
+    tagging_method: str | None = None
+    sa_rekey: RekeyModel | None = None
+    acl_configured: str | None = None
+
+
 class MemberModel(MuninnModel):
     """Registration endpoints, status, and counters for one group member."""
 
@@ -121,6 +141,25 @@ class RegistrationModel(MuninnModel):
 class GroupModel(MuninnModel):
     """Group configuration and downloaded policy sections."""
 
+    rekey_transport_type: str | None = None
+    re_auth_on_new_crl: str | None = None
+    group_members: int | None = None
+    ip_d3p_window: str | None = None
+    pfs: str | None = None
+    split_resiliency_factor: int | None = None
+    ckm_status: str | None = None
+    group_rekey_lifetime_seconds: int | str | None = None
+    group_rekey: RekeyModel | None = None
+    rekey_retransmit_period_seconds: int | str | None = None
+    rekey_retransmit_attempts: int | None = None
+    group_retransmit: RekeyModel | None = None
+    ipsec_sas: (
+        dict[
+            Annotated[str, SchemaDoc(text="IPsec SA number within the group.")],
+            ServerSaModel,
+        ]
+        | None
+    ) = None
     group_identity: str | None = None
     group_type: str | None = None
     ikev2_profile: str | None = None

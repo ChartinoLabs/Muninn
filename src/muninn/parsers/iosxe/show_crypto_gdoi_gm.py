@@ -1,6 +1,7 @@
 """IOS-XE GDOI group member registrations and rekey statistics."""
 
 import re
+from collections import deque
 from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
@@ -77,6 +78,7 @@ _MEMBER_TEXT = {
     "Registered with": "registered_with",
     "Last rekey from": "last_rekey_from",
     "Rekey Rcvd(hh:mm:ss)": "rekey_received",
+    "Rekey Received": "rekey_received",
     "DP Error Monitoring": "dp_error_monitoring",
     "SA Track (OID/status)": "sa_track",
     "Fail-Close Revert": "fail_close_revert",
@@ -95,6 +97,34 @@ _MEMBER_NUMBERS = {
     "IPSEC init reg postponed": "ipsec_init_reg_postponed",
     "Active TEK Number": "active_tek_number",
 }
+
+
+_MEMBER_LABELS = (
+    _MEMBER_TEXT.keys()
+    | _MEMBER_NUMBERS.keys()
+    | {
+        "IPSec SA Direction",
+        "ACL Received From KS",
+        "Group member",
+        "Local addr/port",
+        "Remote addr/port",
+        "fvrf/ivrf",
+        "Re-registers in",
+    }
+)
+
+
+def join_member_rows(output: str) -> str:
+    """Keep a wrapped VRF on its member before filtering diagnostics."""
+    return re.sub(r"(Group member\s*:\s*\S+)[ \t]*\r?\n\s*(?=vrf:)", r"\1 ", output)
+
+
+def is_member_row(row: str) -> bool:
+    """Keep member fields and section boundaries in either display."""
+    return (
+        row.startswith(("Group Member Information For Group ", "Rekey Rcvd(hh:mm:ss)"))
+        or row.partition(":")[0].rstrip() in _MEMBER_LABELS
+    )
 
 
 def _pair(row: re.Match[str]) -> tuple[str, str]:
@@ -174,7 +204,8 @@ class ShowCryptoGdoiGmParser(
     @classmethod
     def parse(cls, output: str) -> ShowCryptoGdoiGmResult:
         """Read each group independently."""
-        lines = GdoiLines(output, cls.command)
+        lines = GdoiLines(join_member_rows(output), cls.command)
+        lines.rows = deque(filter(is_member_row, lines.rows))
         groups: dict[str, MemberInformation] = {}
         while lines.next_line:
             header = lines.expect(MEMBER_HEADER)

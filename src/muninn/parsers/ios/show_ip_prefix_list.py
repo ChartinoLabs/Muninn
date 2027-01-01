@@ -1,10 +1,12 @@
-"""Parser for 'show ip prefix-list' command on IOS."""
+"""IPv4 and IPv6 prefix lists on IOS and IOS-XE."""
 
 import re
+from ipaddress import IPv6Network
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import NUMBER
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
@@ -39,11 +41,12 @@ class ShowIpPrefixListResult(TypedDict):
 
 
 @register(OS.CISCO_IOS, "show ip prefix-list")
+@register(OS.CISCO_IOSXE, "show ipv6 prefix-list")
 @register(OS.CISCO_IOSXE, "show ip prefix-list")
 class ShowIpPrefixListParser(
     BaseParser[ShowIpPrefixListResult, "ShowIpPrefixListResultWithNulls"]
 ):
-    """Parser for 'show ip prefix-list' command.
+    """Parse IPv4 and IPv6 prefix lists.
 
     Example output:
         ip prefix-list OSPF_Redist: 2 entries
@@ -54,22 +57,58 @@ class ShowIpPrefixListParser(
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
     _HEADER_PATTERN = re.compile(
-        r"^ip\s+prefix-list\s+(?P<name>\S+):\s+(?P<count>\d+)\s+entr",
+        r"^(?P<family>ip|ipv6)\s+prefix-list\s+(?P<name>\S+):\s+(?P<count>\d+)\s+entr",
     )
 
     _ENTRY_PATTERN = re.compile(
-        r"^\s*seq\s+(?P<seq>\d+)\s+(?P<action>permit|deny)\s+"
+        r"^\s*seq\s+(?P<seq>\d+)\s+(?P<action>\S+)\s+"
         r"(?P<network>\S+)"
-        r"(?:\s+ge\s+(?P<ge>\d+))?"
-        r"(?:\s+le\s+(?P<le>\d+))?",
+        rf"(?:\s+ge\s+(?P<ge>{NUMBER}))?"
+        rf"(?:\s+le\s+(?P<le>{NUMBER}))?",
     )
 
     @classmethod
+    def _add_entry(cls, info: PrefixListInfo, line: str, family: str) -> None:
+        entry_match = cls._ENTRY_PATTERN.match(line)
+        # The released IPv4 summary tolerates trailing annotations and
+        # ignores lines outside its permit/deny grammar.
+        if family == "ip" and (
+            not entry_match or entry_match["action"] not in {"permit", "deny"}
+        ):
+            return
+        if not entry_match:
+            raise ValueError(f"Invalid prefix-list entry: {line}")
+        if family == "ipv6":
+            network = entry_match["network"]
+            if "/" not in network or line[entry_match.end() :].strip():
+                raise ValueError(f"Invalid prefix-list entry: {line}")
+            try:
+                IPv6Network(network, strict=False)
+            except ValueError as exc:
+                raise ValueError(f"Invalid IPv6 prefix: {line}") from exc
+        seq = int(entry_match.group("seq"))
+        entry: PrefixEntry = {
+            "seq": seq,
+            "action": entry_match.group("action"),
+            "network": entry_match.group("network"),
+        }
+
+        if entry_match["ge"] and entry_match["ge"].isdecimal():
+            entry["ge"] = int(entry_match.group("ge"))
+        if entry_match["le"] and entry_match["le"].isdecimal():
+            entry["le"] = int(entry_match.group("le"))
+
+        entries = info["entries"]
+        if family == "ipv6" and str(seq) in entries:
+            raise ValueError(f"Duplicate prefix-list sequence: {line}")
+        entries[str(seq)] = entry
+
+    @classmethod
     def parse(cls, output: str) -> ShowIpPrefixListResult:
-        """Parse 'show ip prefix-list' output.
+        """Parse the prefix-list summary.
 
         Args:
-            output: Raw CLI output from 'show ip prefix-list' command.
+            output: Raw prefix-list CLI output.
 
         Returns:
             Parsed prefix-list data keyed by list name.
@@ -78,8 +117,11 @@ class ShowIpPrefixListParser(
             ValueError: If no prefix-list data found in output.
         """
         prefix_lists: dict[str, PrefixListInfo] = {}
-        current_name: str | None = None
+        current: re.Match[str] | None = None
 
+        output = re.sub(
+            r"(?m)^(ipv6 prefix-list \S+:)\s*\n\s*(?=\d+ entr)", r"\1 ", output
+        )
         for line in output.splitlines():
             if not line.strip():
                 continue
@@ -87,6 +129,9 @@ class ShowIpPrefixListParser(
             header_match = cls._HEADER_PATTERN.match(line)
             if header_match:
                 current_name = header_match.group("name")
+                current = header_match
+                if current["family"] == "ipv6" and current_name in prefix_lists:
+                    raise ValueError(f"Duplicate prefix list: {line}")
                 count = int(header_match.group("count"))
                 prefix_lists[current_name] = PrefixListInfo(
                     count=count,
@@ -94,21 +139,10 @@ class ShowIpPrefixListParser(
                 )
                 continue
 
-            entry_match = cls._ENTRY_PATTERN.match(line)
-            if entry_match and current_name is not None:
-                seq = int(entry_match.group("seq"))
-                entry: PrefixEntry = {
-                    "seq": seq,
-                    "action": entry_match.group("action"),
-                    "network": entry_match.group("network"),
-                }
-
-                if entry_match.group("ge"):
-                    entry["ge"] = int(entry_match.group("ge"))
-                if entry_match.group("le"):
-                    entry["le"] = int(entry_match.group("le"))
-
-                prefix_lists[current_name]["entries"][str(seq)] = entry
+            if re.match(r"^ipv6\s+prefix-list\s+\S+:", line):
+                raise ValueError(f"Invalid prefix list: {line}")
+            if current and re.match(r"^\s*seq\b", line):
+                cls._add_entry(prefix_lists[current["name"]], line, current["family"])
 
         if not prefix_lists:
             msg = "No prefix-list data found in output"

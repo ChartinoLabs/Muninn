@@ -35,10 +35,11 @@ def _capture(command: str, case: str = "001") -> str:
     ],
 )
 def test_unreadable_row(runtime: Muninn, command: str, case: str) -> None:
-    """Identify unknown rows in each newly supported report."""
+    """Identify malformed rows in each supported report."""
     raw = _capture(command, case).removesuffix("PE1# ")
+    bad = "police broken row" if command == "show policy-map" else "broken row"
     with pytest.raises(ParseError, match="broken row"):
-        runtime.parse("iosxe", command, raw + "\nbroken row")
+        runtime.parse("iosxe", command, raw + "\n" + bad)
 
 
 def test_duplicate_flow_key(runtime: Muninn) -> None:
@@ -129,7 +130,7 @@ def test_mka_column_overflow(runtime: Muninn, port: str) -> None:
     [
         ("show mka sessions", "004", "Probe Count", "broken row"),
         ("show mka sessions", "004", "Pending Sessions... 0", "Pending Sessions... 1"),
-        ("show policy-map", "004", "Policy Map policy_4-6-3~6", "broken row"),
+        ("show policy-map", "004", "Policy Map policy_4-6-3~6", "police rate broken"),
         ("show policy-map", "004", "Class class_4-6-3", "Class class_4-6-3"),
         ("show policy-map", "004", "police rate 100 pps", "police rate 50 pps"),
         (

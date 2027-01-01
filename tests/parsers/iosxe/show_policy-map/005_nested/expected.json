@@ -1,0 +1,61 @@
+{
+    "policy_maps": {
+        "CAP-PARENT": {
+            "classes": {
+                "class-default": {
+                    "shape": {
+                        "type": "average",
+                        "cir_bps": 50000000
+                    },
+                    "service_policy": "CAP-CHILD"
+                }
+            }
+        },
+        "CAP-CHILD": {
+            "classes": {
+                "CAP-VOICE": {
+                    "priority": {
+                        "enabled": true,
+                        "percent": 10
+                    }
+                },
+                "CAP-VIDEO": {
+                    "bandwidth": {
+                        "percent": 30
+                    }
+                },
+                "CAP-SCAVENGER": {
+                    "police": {
+                        "cir_bps": 1000000,
+                        "bc_bytes": 31250,
+                        "conform_actions": [
+                            "transmit"
+                        ],
+                        "exceed_actions": [
+                            "drop"
+                        ]
+                    }
+                },
+                "class-default": {
+                    "fair_queue": true
+                }
+            }
+        },
+        "CAP-IN-POLICE": {
+            "classes": {
+                "class-default": {
+                    "police": {
+                        "cir_bps": 100000000,
+                        "bc_bytes": 3125000,
+                        "conform_actions": [
+                            "transmit"
+                        ],
+                        "exceed_actions": [
+                            "set-dscp-transmit cs1"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

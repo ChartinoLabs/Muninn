@@ -62,6 +62,7 @@ class BandwidthEntry(TypedDict):
     """Schema for a bandwidth allocation."""
 
     kbps: NotRequired[int]
+    percent: NotRequired[int]
     remaining_percent: NotRequired[int]
     remaining_ratio: NotRequired[int]
 
@@ -95,6 +96,7 @@ class ClassEntry(TypedDict):
     shape: NotRequired[ShapeEntry]
     priority: NotRequired[PriorityEntry]
     bandwidth: NotRequired[BandwidthEntry]
+    fair_queue: NotRequired[bool]
     queue_limit: NotRequired[QueueLimitEntry]
     wred: NotRequired[WredEntry]
     service_policy: NotRequired[str]
@@ -120,6 +122,9 @@ _POLICE_CIR_RE = re.compile(
     r" bc (?P<bc>\d+)(?P<bc_ms> ms)?"
     r" pir (?:percent (?P<pir_percent>\d+)|(?P<pir_bps>\d+))"
     r" be (?P<be>\d+)(?P<be_ms> ms)?$"
+)
+_POLICE_SINGLE_RATE_RE = re.compile(
+    rf"^cir (?P<cir_bps>{NUMBER}) bc (?P<bc_bytes>{NUMBER})$"
 )
 _POLICE_RATE_RE = re.compile(
     r"^rate (?:percent (?P<rate_percent>\d+)|(?P<rate_bps>\d+)|"
@@ -147,9 +152,11 @@ _PRIORITY_RE = re.compile(
 )
 _BANDWIDTH_RE = re.compile(
     r"^\s*bandwidth "
-    r"(?:(?P<kbps>\d+) \(kbps\)|remaining (?P<remaining_percent>\d+) \(%\)"
+    rf"(?:(?P<percent>{NUMBER}) \(%\)|(?P<kbps>\d+) \(kbps\)"
+    r"|remaining (?P<remaining_percent>\d+) \(%\)"
     rf"|remaining ratio (?P<remaining_ratio>{NUMBER}))\s*$"
 )
+_FAIR_QUEUE_RE = re.compile(r"^\s*fair-queue\s*$")
 _QUEUE_LIMIT_RE = re.compile(r"^\s*queue-limit (?P<packets>\d+) packets\s*$")
 _SERVICE_POLICY_RE = re.compile(r"^\s*service-policy (?P<name>\S+)\s*$")
 _WRED_RE = re.compile(r"^\s*(?P<type>\S+) wred, exponential weight (?P<weight>\d+)\s*$")
@@ -162,11 +169,11 @@ _WRED_ROW_RE = re.compile(
 _ACTION_KEYWORD_RE = re.compile(
     r"^\s*(?:police|priority|bandwidth|queue-limit|service-policy|shape"
     r"|random-detect|cir|(?:conform|exceed|violate)-action)\b"
-    r"|Rate Traffic Shaping|\bwred\b",
+    r"|^\s*\S+ (?:Rate Traffic Shaping|wred\b)",
     re.IGNORECASE,
 )
 # A four-column WRED table row (excluding the 'class ...' header).
-_WRED_ROW_LIKE_RE = re.compile(r"^\s*(?!class\s)\S+(?:\s+\S+){3}\s*$")
+_WRED_ROW_LIKE_RE = re.compile(r"^\s*(?:\d+\s+\S+\s+\S+\s+\S+|\S+\s+\d+\s+\d+\s+\d+/)")
 
 
 def _police_cir(m: re.Match[str]) -> dict[str, Any]:
@@ -189,7 +196,12 @@ def _parse_police_spec(spec: str) -> PoliceEntry:
     """
     if m := _POLICE_CIR_RE.match(spec):
         return cast(PoliceEntry, _police_cir(m))
-    for pattern in (_POLICE_RATE_RE, _POLICE_POSITIONAL_RE, _POLICE_PERCENT_RE):
+    for pattern in (
+        _POLICE_SINGLE_RATE_RE,
+        _POLICE_RATE_RE,
+        _POLICE_POSITIONAL_RE,
+        _POLICE_PERCENT_RE,
+    ):
         if m := pattern.fullmatch(spec):
             return cast(
                 PoliceEntry,
@@ -277,6 +289,9 @@ def _try_simple(line: str, entry: dict[str, Any]) -> bool:
             k: int(v) for k, v in m.groupdict().items() if v and v.isdecimal()
         }
         return True
+    if _FAIR_QUEUE_RE.match(line):
+        entry["fair_queue"] = True
+        return True
     if m := _QUEUE_LIMIT_RE.match(line):
         entry["queue_limit"] = {"packets": int(m.group("packets"))}
         return True
@@ -286,7 +301,7 @@ def _try_simple(line: str, entry: dict[str, Any]) -> bool:
     return False
 
 
-def _reject_unhandled_action(line: str, entry: dict[str, Any], *, strict: bool) -> None:
+def _reject_unhandled_action(line: str, entry: dict[str, Any]) -> None:
     """Raise if an unhandled class-body line is an action keyword or WRED row.
 
     Raises:
@@ -296,10 +311,8 @@ def _reject_unhandled_action(line: str, entry: dict[str, Any], *, strict: bool) 
         r"class\s+min-threshold\s+max-threshold\s+mark-probablity|-+", line.strip()
     ):
         return
-    if (
-        strict
-        or _ACTION_KEYWORD_RE.search(line)
-        or ("wred" in entry and _WRED_ROW_LIKE_RE.match(line))
+    if _ACTION_KEYWORD_RE.search(line) or (
+        "wred" in entry and _WRED_ROW_LIKE_RE.match(line)
     ):
         msg = f"Unrecognised policy-map action line: '{line.strip()}'"
         raise ValueError(msg)
@@ -322,6 +335,7 @@ def _class_line(line: str, entry: dict[str, Any], *, strict: bool) -> None:
             ("police", _POLICE_RE),
             ("priority", _PRIORITY_RE),
             ("bandwidth", _BANDWIDTH_RE),
+            ("fair_queue", _FAIR_QUEUE_RE),
             ("shape", _SHAPE_RE),
             ("queue_limit", _QUEUE_LIMIT_RE),
             ("service_policy", _SERVICE_POLICY_RE),
@@ -332,7 +346,7 @@ def _class_line(line: str, entry: dict[str, Any], *, strict: bool) -> None:
         if line.strip().startswith("cir ") and len(entry.get("shape", {})) > 1:
             raise ValueError(f"Duplicate shaping rate: {line}")
     if not any(handler(line, entry) for handler in _CLASS_HANDLERS):
-        _reject_unhandled_action(line, entry, strict=strict)
+        _reject_unhandled_action(line, entry)
 
 
 @register(OS.CISCO_IOSXE, "show policy-map")
@@ -378,12 +392,13 @@ class ShowPolicyMapParser(
         policy: dict[str, Any] | None = None
         entry: dict[str, Any] | None = None
 
-        # Older reports may include diagnostics. Require complete action rows
-        # in the priority-level and packets-per-second layouts.
+        # Check for duplicates in the new layouts without changing older
+        # displays which can repeat headings.
         extended = bool(
             re.search(
                 r"(?m)^[ \t]*(?:priority level |police (?:percent |rate .+ pps)|"
-                r"bandwidth remaining ratio |cir \S+%)",
+                r"bandwidth remaining ratio |cir \S+%|bandwidth \S+ \(%\)|"
+                r"police cir \S+ bc \S+[ \t]*\r?$)",
                 output,
             )
         )
@@ -399,7 +414,7 @@ class ShowPolicyMapParser(
                 entry = _section(policy.setdefault("classes", {}), m, strict=extended)
             elif entry is not None:
                 _class_line(line, entry, strict=extended)
-            elif extended:
+            elif extended and _ACTION_KEYWORD_RE.match(line):
                 raise ValueError(f"Expected policy-map heading, got: {line}")
 
         if not policy_maps:

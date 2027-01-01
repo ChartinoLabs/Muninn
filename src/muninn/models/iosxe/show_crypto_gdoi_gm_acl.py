@@ -31,6 +31,9 @@ class GroupAclModel(MuninnModel):
     ) = None
     local_policy: str | None = None
     default_bypass: bool | None = None
+    default_bypass_policy: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], list[str]] | None
+    ) = None
 
 
 class ShowCryptoGdoiGmAclModel(MuninnModel):

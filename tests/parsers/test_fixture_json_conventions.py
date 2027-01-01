@@ -471,6 +471,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Advertised paths for a prefix can share a next hop.
         "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
         "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",
+        # Advertised paths for a prefix can share a next hop.
+        "iosxe/show_ip_bgp_neighbors_10.20.0.1_advertised-routes/001_mixed/expected.json",
         "iosxe/show_ip_bgp_vpnv4_vrf_TEST-VPN_neighbors_10.169.197.252_advertised-routes/001_vrf/expected.json",
         # BGP paths can share both an RD and a next hop. No path ID is printed.
         "iosxe/show_bgp_ipv6_unicast/004_wrapped/expected.json",
