@@ -56,6 +56,7 @@ def _field(entry: Binding, line: str) -> None:
         raise ValueError("Malformed LDP binding")
 
 
+@register(OS.CISCO_IOSXR, "show mpls ldp ipv6 bindings")
 @register(OS.CISCO_IOSXR, "show mpls ldp bindings")
 class ShowMplsLdpBindingsParser(
     BaseParser[dict[Prefix, Binding], "ShowMplsLdpBindingsResultWithNulls"]

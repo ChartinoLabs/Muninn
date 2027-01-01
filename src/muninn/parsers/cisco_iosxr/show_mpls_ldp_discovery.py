@@ -163,6 +163,7 @@ def _target(result: Discovery, pending: str | None, line: str) -> Source:
     return source
 
 
+@register(OS.CISCO_IOSXR, "show mpls ldp ipv6 discovery detail")
 @register(OS.CISCO_IOSXR, "show mpls ldp afi-all discovery")
 @register(
     OS.CISCO_IOSXR,

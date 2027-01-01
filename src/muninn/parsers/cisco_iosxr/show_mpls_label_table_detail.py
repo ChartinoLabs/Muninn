@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -49,7 +48,7 @@ Tables = dict[TableNumber, dict[LocalLabel, dict[OwnerName, Owner]]]
 def _detail(entry: Owner, line: str) -> None:
     m = re.fullmatch(r"\(([^,]+), vers:(\d+), (.+)\)", line)
     if not m:
-        raise ValueError("Invalid label detail")
+        raise ValueError(f"Invalid label detail: {line}")
     entry.update(kind=m[1], version=int(m[2]))
     data = m[3]
     if block := re.fullmatch(
@@ -97,6 +96,21 @@ def _label_row(result: Tables, line: str) -> tuple[dict[str, Owner], Owner]:
     return owners, _owner(owners, data)
 
 
+def _continuation(raw: str, owner_column: int, state_column: int) -> bool:
+    """Recognize additional owners even when both columns are full."""
+    start = len(raw) - len(raw.lstrip())
+    line = raw.strip()
+    if re.search(r":\s", line):
+        return False
+    parts = line.split()
+    if start == state_column and len(parts) == 2:
+        raise ValueError(f"Missing label owner: {line}")
+    return start == owner_column and (
+        re.search(r"\S\s{2,}", line) is not None
+        or (len(parts) >= 2 and len(parts[0]) >= state_column - owner_column - 1)
+    )
+
+
 @register(OS.CISCO_IOSXR, "show mpls label table private")
 @register(OS.CISCO_IOSXR, "show mpls label table detail")
 class ShowMplsLabelTableDetailParser(
@@ -113,32 +127,30 @@ class ShowMplsLabelTableDetailParser(
         owners = None
         entry = None
         owner_column = None
+        state_column = 0
         for raw in without_prompt(output).splitlines():
             line = raw.strip()
             raw = raw.expandtabs()
             if line.split() == ["Table", "Label", "Owner", "State", "Rewrite"]:
                 owner_column = raw.index("Owner")
+                state_column = raw.index("State")
                 owners = entry = None
             elif owner_column is not None and re.match(r"\d+(?:\s|$)", line):
                 owners, entry = _label_row(result, line)
             elif line.startswith("(") and ", vers:" in line:
                 if entry is None or "kind" in entry:
-                    raise ValueError("Missing label owner")
+                    raise ValueError(f"Missing label owner: {line}")
                 _detail(entry, line)
-            elif (
-                owner_column is not None
-                and line
-                and len(raw) - len(raw.lstrip()) == owner_column
-                and re.search(r"\S\s{2,}", line)
+            elif owner_column is not None and _continuation(
+                raw, owner_column, state_column
             ):
                 if owners is None:
-                    raise ValueError("Missing table and label")
+                    raise ValueError(f"Missing table and label: {line}")
                 entry = _owner(owners, line)
-            elif (
-                owner_column is not None
-                and line
-                and not SEPARATOR_DASH_SPACE_RE.fullmatch(line)
+            elif owner_column is not None and re.fullmatch(
+                r"(?=.*\s{2,})\S+\s+\d+\s+\S+\s+\S+\s+\S+", line
             ):
+                # Column padding and a numeric label identify a bad table ID.
                 raise ValueError(line)
         if owner_column is None:
             raise ValueError("Missing label table")

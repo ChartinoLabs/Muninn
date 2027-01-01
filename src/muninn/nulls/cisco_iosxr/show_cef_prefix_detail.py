@@ -45,6 +45,7 @@ class PathWithNulls(TypedDict):
     flags: str
     interface: str | None
     path_type: str | None
+    backup_index: int | None
     weight: int | None
     traffic_class: int | None
     nhid: str
@@ -64,6 +65,7 @@ class PathWithNulls(TypedDict):
     srv6_behavior: str | None
     sid_list: list[str] | None
     remote_adjacency: bool | None
+    receive_adjacency: bool | None
     local_label: int | str | None
     labels_imposed: list[str] | None
 
@@ -91,12 +93,16 @@ class ResultWithNulls(TypedDict):
     version: int
     action: str | None
     internal: str
+    attached_internal: str | None
+    receive_adjacency: bool | None
     updated: str | None
     remote_adjacency: str | None
     prefix_length: int | None
     traffic_index: int | None
     precedence: str | None
     priority: int | None
+    context_label: int | None
+    accounting: str | None
     gateway_array: str | None
     reference_count: int | None
     flags: str | None

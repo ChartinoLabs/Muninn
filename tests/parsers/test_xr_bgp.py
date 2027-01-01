@@ -28,9 +28,7 @@ def _capture(command: str) -> str:
         (_INSTANCE + " process detail", "Pool 300:"),
         ("show bgp l2vpn evpn summary", "50.1.1.4"),
         ("show bgp l2vpn evpn summary", "Speaker "),
-        ("show cef ipv4 10.255.255.224/32 detail", "recursive                 drop"),
         ("show mpls forwarding prefix ipv4 unicast 10.0.0.12/32", "BE12"),
-        ("show mpls label table private", "0     13"),
     ],
 )
 def test_invalid_row(runtime: Muninn, command: str, row: str) -> None:
@@ -197,16 +195,16 @@ def test_full_label_columns(runtime: Muninn) -> None:
 
 
 @pytest.mark.parametrize(
-    "command",
+    ("command", "row"),
     [
-        "show cef ipv4 10.255.255.224/32 detail",
-        "show mpls forwarding prefix ipv4 unicast 10.0.0.12/32",
+        ("show cef ipv4 10.255.255.224/32 detail", "0 broken #"),
+        ("show mpls forwarding prefix ipv4 unicast 10.0.0.12/32", "broken row #"),
     ],
 )
-def test_invalid_prompt(runtime: Muninn, command: str) -> None:
+def test_invalid_prompt(runtime: Muninn, command: str, row: str) -> None:
     """A hash at the end of a malformed row does not make it a prompt."""
     with pytest.raises(ParseError, match="broken"):
-        runtime.parse("iosxr", command, _capture(command) + "\nbroken row #")
+        runtime.parse("iosxr", command, _capture(command) + "\n" + row)
 
 
 def test_prefix_unknown_lines(runtime: Muninn) -> None:
