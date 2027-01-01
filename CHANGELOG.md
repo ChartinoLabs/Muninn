@@ -4,6 +4,434 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.21.0 - 2027-01-01
+
+### Upgrading from 0.20.0
+
+This release adds about 240 commands and command forms, ten platforms, and many layouts that existing parsers could not read. It also fixes commands that left out rows, such as an SD-WAN BFD session that is down. It changes the results of the commands below. Pin `muninn-parsers<0.21` if your scripts use them and aren't ready.
+
+The new platforms are Alcatel-Lucent AOS (`alcatel_aos`), Aruba ArubaOS (`aruba_arubaos`), Brocade NetIron (`brocade_netiron`), Check Point Gaia (`checkpoint_gaia`), Cisco AireOS (`cisco_aireos`), Extreme EXOS (`extreme_exos`), HP ProCurve (`hp_procurve`), Huawei SmartAX (`huawei_smartax`), OneAccess OneOS (`oneaccess_oneos`) and Ruckus FastIron (`ruckus_fastiron`).
+
+#### Moved values
+
+| Platform | Command | Change |
+|---|---|---|
+| IOS, IOS-XE | `show vrrp brief` | `interfaces[name].groups[group].address_families[family]` instead of `interfaces[name].groups[group]` |
+| IOS-XE | `show vrrp brief all`, `show vrrp interface <interface> brief` | The same change as `show vrrp brief` |
+| IOS-XE | `show sdwan bfd sessions` | `sessions[system_ip][source_color][remote_color][encapsulation]` instead of `sessions[system_ip][source_color][remote_color]` |
+| IOS-XE | `show sdwan tunnel statistics table` | `tunnels[system_ip][local_color][remote_color][protocol]` instead of `tunnels[source_ip][dest_ip]` |
+| NX-OS | `show hsrp all` | `interfaces[name].address_families[family].groups[group]` instead of `interfaces[name].groups[group]` |
+| NX-OS | `show interface transceiver` | New result with the fields of `show interface transceiver details` |
+| NX-OS | `show interface transceiver details` | Readings printed under a lane number are in `lanes[lane]` |
+| Viptela | `show bfd sessions` | The same change as IOS-XE `show sdwan bfd sessions` |
+
+The VRRP family is `IPv4` when the CLI doesn't print one. SD-WAN tunnel entries now contain `source_ip` and `dest_ip`.
+
+#### Values that are now lists
+
+These are lists even when the CLI prints one value.
+
+| Platform | Command | Fields |
+|---|---|---|
+| IOS-XR | `show redundancy summary` | `pairs.node`, `pairs.proc_group` |
+| NX-OS | `show processes` | `processes[name]` |
+
+#### Fields omitted instead of "none"
+
+These fields are left out when the CLI prints "none" or an empty reason. Scripts that check for `"none"` or `"None"` should check for a missing field instead. Save results that contain them again before comparing.
+
+| Platform | Command | Fields |
+|---|---|---|
+| IOS, IOS-XE | `show crypto session detail` | `fvrf`, `ivrf` |
+| IOS, IOS-XE | `show redundancy` | `last_switchover_reason` |
+| IOS, IOS-XE | `show switch detail` | `port1_neighbor`, `port2_neighbor` |
+| IOS-XE | `show ip dhcp pool` | `pending_event` |
+| IOS-XE | `show netconf-yang sessions` | `global_lock` |
+| IOS-XR | `show redundancy details` | Reload reasons |
+| NX-OS, ACI | `show interface brief` | `reason` |
+| NX-OS | `show interface capabilities` | `port_group_members` |
+
+#### Fields that can now be missing
+
+Read the fields below with `.get()`, or call `parse_with_nulls()` to get `None` for them.
+
+| Platform | Command | Fields |
+|---|---|---|
+| IOS, IOS-XE | `show vrrp brief` | `priority`, `time`, `owner`, `preempt`, `master_address`, `group_address` |
+| IOS-XR | `show bgp nexthops`, `show bgp all all nexthops` | All fields except `colors`, when the CLI prints only colored rows for a next hop |
+| IOS-XR | `show eigrp neighbors`, `show eigrp ipv4 neighbors` | `handle`, `hold_seconds`, `srtt_ms`, `rto`, `queue_count`, `sequence` |
+| NX-OS | `show interface transceiver details` | `type`, `current` readings |
+| NX-OS | `show processes` | `start_cnt` |
+| NX-OS, ACI | `show version` | `bios_version` |
+
+### Added Parsers
+
+- Added Cisco ACI `show interface transceiver` and `show interface transceiver details`, and the forms for one interface on ACI and NX-OS.
+- Added IOS-XE `show crypto gdoi gm acl` with downloaded and local rules and default bypass rules by interface.
+- Added parser support for IOS-XR `show interfaces <interface>` with or without a space after the interface type.
+- Added parser support for `cat bsa bsaboot.inf` on OneAccess OneOS.
+- Added parser support for `display board serial-number` on Huawei SmartAX.
+- Added parser support for `display board` on Huawei SmartAX.
+- Added parser support for `display cpu` on Huawei SmartAX.
+- Added parser support for `display location <mac> ont` on Huawei SmartAX.
+- Added parser support for `display location <mac>` on Huawei SmartAX.
+- Added parser support for `display location` on Huawei SmartAX.
+- Added parser support for `display mac-address ont <frame> <slot> <port> <ont>` on Huawei SmartAX.
+- Added parser support for `display mac-address` on Huawei SmartAX.
+- Added parser support for `display mem` on Huawei SmartAX.
+- Added parser support for `display ont autofind` on Huawei SmartAX.
+- Added parser support for `display ont capability all` on Huawei SmartAX.
+- Added parser support for `display ont gemport <port> ontid <ont>` on Huawei SmartAX.
+- Added parser support for `display ont info <frame> <slot> <port> <ont>` on Huawei SmartAX.
+- Added parser support for `display ont info <frame> <slot> <port>` on Huawei SmartAX.
+- Added parser support for `display ont info <frame> <slot>` on Huawei SmartAX.
+- Added parser support for `display ont info <frame>` on Huawei SmartAX.
+- Added parser support for `display ont info by-sn <sn>` on Huawei SmartAX.
+- Added parser support for `display ont info summary ont` on Huawei SmartAX.
+- Added parser support for `display ont optical-info <port> all` on Huawei SmartAX.
+- Added parser support for `display ont port state <port> <ont> eth-port` on Huawei SmartAX.
+- Added parser support for `display ont port vlan <port> <ont> byport eth <port-id>` on Huawei SmartAX.
+- Added parser support for `display ont port vlan <port> <ont> byvlan <vlan>` on Huawei SmartAX.
+- Added parser support for `display ont snmp-profile <port> all` on Huawei SmartAX.
+- Added parser support for `display ont version summary <port>` on Huawei SmartAX.
+- Added parser support for `display ont wan-info <frame> <slot> <port> <ont>` on Huawei SmartAX.
+- Added parser support for `display ont wlan-info <frame> <slot> <port> <ont>` on Huawei SmartAX.
+- Added parser support for `display ont wlan-status <port> <ont>` on Huawei SmartAX.
+- Added parser support for `display ont-lineprofile gpon all` on Huawei SmartAX.
+- Added parser support for `display ont-srvprofile gpon all` on Huawei SmartAX.
+- Added parser support for `display port info` on Huawei SmartAX.
+- Added parser support for `display service-port all` on Huawei SmartAX.
+- Added parser support for `display sysman service state` on Huawei SmartAX.
+- Added parser support for `display sysuptime` on Huawei SmartAX.
+- Added parser support for `display temperature` on Huawei SmartAX.
+- Added parser support for `display version` on Huawei SmartAX.
+- Added parser support for `fw stat` on Check Point Gaia.
+- Added parser support for `interface wireless print terse` on MikroTik RouterOS.
+- Added parser support for `interface wireless security-profiles print terse` on MikroTik RouterOS.
+- Added parser support for `ls` on OneAccess OneOS.
+- Added parser support for `ping <address>` with optional interface, count, and size arguments on Cisco AireOS.
+- Added parser support for `show 802.11a cleanair config` on Cisco AireOS.
+- Added parser support for `show 802.11a` on Cisco AireOS.
+- Added parser support for `show advanced 802.11a channel` on Cisco AireOS.
+- Added parser support for `show ap bss-table details` on Aruba ArubaOS.
+- Added parser support for `show ap config general <ap>` on Cisco AireOS.
+- Added parser support for `show ap database long` on Aruba ArubaOS.
+- Added parser support for `show ap database` on Aruba ArubaOS.
+- Added parser support for `show ap image all` on Cisco AireOS.
+- Added parser support for `show ap radio-database` on Aruba ArubaOS.
+- Added parser support for `show ap summary` on Cisco AireOS.
+- Added parser support for `show arp dynamic all` on Check Point Gaia.
+- Added parser support for `show arp` on Aruba ArubaOS.
+- Added parser support for `show arp` on HP ProCurve.
+- Added parser support for `show arp` on Ruckus FastIron.
+- Added parser support for `show asset all` on Check Point Gaia.
+- Added parser support for `show band-select` on Cisco AireOS.
+- Added parser support for `show boot` on Cisco AireOS.
+- Added parser support for `show cdp neighbors detail` on Cisco AireOS.
+- Added parser support for `show cdp neighbors detail` on HP ProCurve.
+- Added parser support for `show cellular-radio context` on OneAccess OneOS.
+- Added parser support for `show cellular-radio equipment` on OneAccess OneOS.
+- Added parser support for `show cellular-radio network` on OneAccess OneOS.
+- Added parser support for `show chassis` on Alcatel-Lucent AOS.
+- Added parser support for `show client detail <mac>` on Cisco AireOS.
+- Added parser support for `show controllers vdsl <interface> local` on IOS-XE.
+- Added parser support for `show controllers vdsl <interface>` on IOS-XE.
+- Added parser support for `show dmvpn detail` on IOS-XE.
+- Added parser support for `show dns` on Check Point Gaia.
+- Added parser support for `show domainname` on Check Point Gaia.
+- Added parser support for `show exclusionlist` on Cisco AireOS.
+- Added parser support for `show fdb` on Extreme EXOS.
+- Added parser support for `show flexconnect group summary` on Cisco AireOS.
+- Added parser support for `show helpers` on OneAccess OneOS.
+- Added parser support for `show hostname` on Aruba ArubaOS.
+- Added parser support for `show hsrp brief` on NX-OS.
+- Added parser support for `show hsrp` on NX-OS.
+- Added parser support for `show interface <name>` on Check Point Gaia.
+- Added parser support for `show interface detailed <name>` on Cisco AireOS.
+- Added parser support for `show interface group summary` on Cisco AireOS.
+- Added parser support for `show interface summary` on Cisco AireOS.
+- Added parser support for `show interfaces alias` on Alcatel-Lucent AOS.
+- Added parser support for `show interfaces all` on Check Point Gaia.
+- Added parser support for `show interfaces brief` on Brocade NetIron.
+- Added parser support for `show interfaces brief` on HP ProCurve.
+- Added parser support for `show interfaces brief` on Ruckus FastIron.
+- Added parser support for `show interfaces ethernet` on Alcatel-Lucent AOS.
+- Added parser support for `show interfaces port` on Alcatel-Lucent AOS.
+- Added parser support for `show interfaces status` on Alcatel-Lucent AOS.
+- Added parser support for `show interfaces status` on HP ProCurve.
+- Added parser support for `show interfaces` on Brocade NetIron.
+- Added parser support for `show interfaces` on HP ProCurve.
+- Added parser support for `show interfaces` on OneAccess OneOS.
+- Added parser support for `show interfaces` on Ruckus FastIron.
+- Added parser support for `show inventory` on Aruba ArubaOS.
+- Added parser support for `show inventory` on Cisco AireOS.
+- Added parser support for `show ip access-lists` on OneAccess OneOS.
+- Added parser support for `show ip as-path-access-list` on OneAccess OneOS.
+- Added parser support for `show ip bgp summary` on OneAccess OneOS.
+- Added parser support for `show ip interface brief` on Aruba ArubaOS.
+- Added parser support for `show ip interface brief` on OneAccess OneOS.
+- Added parser support for `show ip interface` on Brocade NetIron.
+- Added parser support for `show ip ospf database asbr-summary` on NX-OS.
+- Added parser support for `show ip ospf database external` on NX-OS.
+- Added parser support for `show ip ospf interface brief` on Brocade NetIron.
+- Added parser support for `show ip ospf neighbor` on Brocade NetIron.
+- Added parser support for `show ip prefix-list` on OneAccess OneOS.
+- Added parser support for `show ip route summary` on Brocade NetIron.
+- Added parser support for `show ip route` on Brocade NetIron.
+- Added parser support for `show ip route` on HP ProCurve.
+- Added parser support for `show ip ssh` on OneAccess OneOS.
+- Added parser support for `show ip vrf brief` on OneAccess OneOS.
+- Added parser support for `show ip` on HP ProCurve.
+- Added parser support for `show iparp` on Extreme EXOS.
+- Added parser support for `show ipconfig` on Extreme EXOS.
+- Added parser support for `show ipv6 interface brief` on Aruba ArubaOS.
+- Added parser support for `show ipv6 prefix-list` on IOS-XE.
+- Added parser support for `show ipv6 route` on Check Point Gaia.
+- Added parser support for `show isdn active` on OneAccess OneOS.
+- Added parser support for `show isdn led-status` on OneAccess OneOS.
+- Added parser support for `show isdn status all` on OneAccess OneOS.
+- Added parser support for `show lag brief` on Brocade NetIron.
+- Added parser support for `show lag brief` on Ruckus FastIron.
+- Added parser support for `show linkagg alias` on Alcatel-Lucent AOS.
+- Added parser support for `show linkagg port` on Alcatel-Lucent AOS.
+- Added parser support for `show lldp info local-device` on HP ProCurve.
+- Added parser support for `show lldp info remote-device detail` on HP ProCurve.
+- Added parser support for `show lldp info remote-device` on HP ProCurve.
+- Added parser support for `show lldp neighbors detail` on Brocade NetIron.
+- Added parser support for `show lldp neighbors detail` on Ruckus FastIron.
+- Added parser support for `show lldp neighbors` on Extreme EXOS.
+- Added parser support for `show lldp neighbors` on Ruckus FastIron.
+- Added parser support for `show lldp remote-system` on Alcatel-Lucent AOS.
+- Added parser support for `show lom` on Check Point Gaia.
+- Added parser support for `show mac-address-table` on Alcatel-Lucent AOS.
+- Added parser support for `show mac-address` on HP ProCurve.
+- Added parser support for `show mac-address` on Ruckus FastIron.
+- Added parser support for `show media ethernet <interface>` on Brocade NetIron.
+- Added parser support for `show media validation` on Ruckus FastIron.
+- Added parser support for `show memory` on OneAccess OneOS.
+- Added parser support for `show metro` on Brocade NetIron.
+- Added parser support for `show metro` on Ruckus FastIron.
+- Added parser support for `show mobility anchor` on Cisco AireOS.
+- Added parser support for `show mobility summary` and `show mobility sum` on Cisco AireOS.
+- Added parser support for `show monitor actual` on Brocade NetIron.
+- Added parser support for `show monitor` on Ruckus FastIron.
+- Added parser support for `show mpls ldp ipv6 bindings` on IOS-XR.
+- Added parser support for `show mpls ldp ipv6 discovery detail` on IOS-XR.
+- Added parser support for `show mpls lsp name <lsp-name> detail` on Junos.
+- Added parser support for `show mpls lsp` on Brocade NetIron.
+- Added parser support for `show mpls vll detail` on Brocade NetIron.
+- Added parser support for `show mpls vll-local detail` on Brocade NetIron.
+- Added parser support for `show ntp servers` on Check Point Gaia.
+- Added parser support for `show optic` on Brocade NetIron.
+- Added parser support for `show platform software live-protect shield` on IOS-XE.
+- Added parser support for `show policy-interface output` on OneAccess OneOS.
+- Added parser support for `show port summary` on Cisco AireOS.
+- Added parser support for `show port-security` on Alcatel-Lucent AOS.
+- Added parser support for `show port-security` on HP ProCurve.
+- Added parser support for `show ports description` on Extreme EXOS.
+- Added parser support for `show ports information detail` and `show ports <ports> information detail` on Extreme EXOS.
+- Added parser support for `show ports information`, `show ports information port-number`, `show ports <ports> information`, and `show ports <ports> information port-number` on Extreme EXOS.
+- Added parser support for `show ports transceiver information detail` and `show ports <ports> transceiver information detail` on Extreme EXOS.
+- Added parser support for `show product-info-area` on OneAccess OneOS.
+- Added parser support for `show radius summary` on Cisco AireOS.
+- Added parser support for `show reboot counters` on OneAccess OneOS.
+- Added parser support for `show redundancy detail` on Cisco AireOS.
+- Added parser support for `show redundancy summary` on Cisco AireOS.
+- Added parser support for `show rf-profile summary` on Cisco AireOS.
+- Added parser support for `show route-map` on OneAccess OneOS.
+- Added parser support for `show route` on Check Point Gaia.
+- Added parser support for `show sharing` on Extreme EXOS.
+- Added parser support for `show slot` on Extreme EXOS.
+- Added parser support for `show snmp community` on OneAccess OneOS.
+- Added parser support for `show sntp` on OneAccess OneOS.
+- Added parser support for `show soft-file info` on OneAccess OneOS.
+- Added parser support for `show software-image` on OneAccess OneOS.
+- Added parser support for `show span` on Brocade NetIron.
+- Added parser support for `show span` on Ruckus FastIron.
+- Added parser support for `show stacking` on Extreme EXOS.
+- Added parser support for `show stats port summary` on Cisco AireOS.
+- Added parser support for `show switch` on Extreme EXOS.
+- Added parser support for `show sysinfo` on Cisco AireOS.
+- Added parser support for `show system hardware` on OneAccess OneOS.
+- Added parser support for `show system secure-crashlog` on OneAccess OneOS.
+- Added parser support for `show system status` on OneAccess OneOS.
+- Added parser support for `show system` on Alcatel-Lucent AOS.
+- Added parser support for `show system` on HP ProCurve.
+- Added parser support for `show tacacs summary` on Cisco AireOS.
+- Added parser support for `show tacacs-server` on OneAccess OneOS.
+- Added parser support for `show tacacs` on OneAccess OneOS.
+- Added parser support for `show tech buffers` on HP ProCurve.
+- Added parser support for `show time` on Cisco AireOS.
+- Added parser support for `show topo` on Brocade NetIron.
+- Added parser support for `show topo` on Ruckus FastIron.
+- Added parser support for `show track all` on OneAccess OneOS.
+- Added parser support for `show transceiver equipment` on OneAccess OneOS.
+- Added parser support for `show trunk` on Ruckus FastIron.
+- Added parser support for `show trunks` on HP ProCurve.
+- Added parser support for `show users` on Check Point Gaia.
+- Added parser support for `show version all` on Check Point Gaia.
+- Added parser support for `show version` on Check Point Gaia.
+- Added parser support for `show version` on Extreme EXOS.
+- Added parser support for `show version` on HP ProCurve.
+- Added parser support for `show version` on Ruckus FastIron.
+- Added parser support for `show virtual-system all` on Check Point Gaia.
+- Added parser support for `show vlan description` on Extreme EXOS.
+- Added parser support for `show vlan port` on Alcatel-Lucent AOS.
+- Added parser support for `show vlan` on Alcatel-Lucent AOS.
+- Added parser support for `show vlan` on Extreme EXOS.
+- Added parser support for `show vlan` on HP ProCurve.
+- Added parser support for `show vlan` on Ruckus FastIron.
+- Added parser support for `show vlans` on HP ProCurve.
+- Added parser support for `show voice dial-peer voice voip all` on OneAccess OneOS.
+- Added parser support for `show voice mos` on OneAccess OneOS.
+- Added parser support for `show voice sip-gateway` on OneAccess OneOS.
+- Added parser support for `show voice voice-port all` on OneAccess OneOS.
+- Added parser support for `show voice voice-port pri all histo` on OneAccess OneOS.
+- Added parser support for `show voice voice-port pri all` on OneAccess OneOS.
+- Added parser support for `show voice voip-call active all` on OneAccess OneOS.
+- Added parser support for `show voice voip-call any all` on OneAccess OneOS.
+- Added parser support for `show vrrp interface` on OneAccess OneOS.
+- Added parser support for `show vrrp` on Extreme EXOS.
+- Added parser support for `show vsf detail` on HP ProCurve.
+- Added parser support for `show wlan summary` and `show wlan sum` on Cisco AireOS.
+- Added support for IOS-XR `show isis fast-reroute detail` with protection metrics, labels, and prefix SIDs.
+- Added support for IOS-XR `show isis fast-reroute` with per-path LFA and TI-LFA backups.
+- Added support for IOS-XR `show segment-routing traffic-eng policy detail`, including per-LSP forwarding state.
+- Added support for `show bgp ipv6 unicast dampened-paths` on IOS-XR.
+- Added support for `show bgp ipv6 unicast flap-statistics` on IOS-XR.
+- Added support for `show bgp ipv6 unicast nexthops <ip-address>` on IOS-XR.
+- Added support for `show bgp ipv6 unicast nexthops` on IOS-XR.
+- Added support for `show crypto pki trustpoints` on IOS.
+- Added support for `show ip bgp summary vrf <vrf>` and `show ipv6 bgp summary vrf <vrf>` on Arista EOS.
+- Added support for `show ip interface <interface>` on IOS.
+- Added support for `show mpls l2transport vc detail` on IOS.
+- Added support for `show ssh history details` on IOS-XR.
+
+### Updated Parsers
+
+- IOS-XE `show ip ospf nsr` returns the standby synchronization details of each process. ([#1727](https://github.com/ChartinoLabs/Muninn/pull/1727))
+- Added TLS profiles keyed by name with ciphersuites, trustpoint, and TLS version to `show logging` on IOS and IOS-XE.
+- Added `master_router_is_local` to IOS and IOS-XE `show vrrp brief` rows that mark the master address as local.
+- Added chassis power and fan tray details, multiword fan states, and load and clock headers to IOS-XE `show environment all`.
+- Added inactive message discriminators, filtering counts, and explicitly empty filter tables to `show logging` on IOS and IOS-XE.
+- Added per-node reload and boot history, switch-over counts, reload reasons, and standby readiness details to IOS-XR `show redundancy`.
+- Added relative event times, RMF state, and NSR details to IOS-XR `show redundancy details`.
+- Added routing topologies, turbo vectors, route-cache flags, policy route maps, and inspection rules to `show ip interface` on IOS and IOS-XE.
+- Added the default eBGP advertise and receive actions to Junos `show bgp summary` and `show bgp summary instance <instance>` when printed.
+- Arista EOS `show ip bgp detail` now preserves dotted local AS numbers alongside their integer values.
+- Arista EOS `show ip bgp detail` now returns AS path annotations, large communities, and contributing route counts.
+- IOS-XE `show environment all` and `show environment status` now report supply and fan tables by printed fan number and identify absent supplies.
+- IOS-XE `show sdwan tunnel statistics table` now returns IPv6 multicast packet and octet counters in both directions when printed.
+- IOS-XE `show standby internal` now returns the global configuration value and explicitly empty MAC tables.
+- IOS-XR BGP next-hop details now include the tree handle, sync slot, ORR AFI bits, encapsulation list, and linked next-hop count.
+- IOS-XR CEF prefix details now include the context label from the Extensions line.
+- IOS-XR CEF prefix details now include the printed accounting status.
+- IOS-XR CEF prefix details now report the backup path index for each protected path that prints one.
+- IOS-XR `show mpls traffic-eng tunnels` and its numbered forms now return path metrics, configuration, history, hops, remote LSP details, and displayed counts.
+- IOS-XR `show pce lsp` now returns the maximum SID depth.
+- IOS-XR `show protocols bgp` now reports individual update, NSR, and graceful restart fields alongside the original neighbor text.
+- IOS-XR `show segment-routing traffic-eng policy` now returns indexed SIDs, explicit and inactive path details, SRv6 binding information, and separate candidate and path errors.
+- IOS-XR `show tacacs` now reports idle timeouts, hold state, connection attempts, and additional error and timeout counters.
+- NX-OS BGP summaries now retain VRFs and address families printed with only a heading.
+- NX-OS `show hsrp all` now returns IPv6 secondary addresses, hello and expiry timers, and address and name qualifiers.
+- Updated IOS-XR EIGRP neighbor commands to retain wrapped interface names and omit unavailable numeric fields, including hold time, SRTT, RTO, queue count, and sequence number.
+- Updated IOS-XR `show interfaces` and its detail forms to return `data_rate_state` when the CLI reports disabled input and output data rates.
+- Updated IOS-XR `show ospfv3 [<process-id>] database` to return Net, Inter Area Prefix, Inter Area Router, Type-7 AS External, and Type-5 AS External link states.
+
+### Fixed Parsers
+
+- Arista EOS BGP summaries and `show ip bgp detail` now flag malformed neighbor rows and missing paths while skipping unrelated CLI lines.
+- Fixed Arista EOS `show ip bgp detail` to retain path attributes when optional counters contain placeholders.
+- Fixed Arista EOS `show ip bgp detail` to retain paths with an IPv6 next hop or peer.
+- Fixed Arista EOS `show ip bgp summary` to retain neighbors with descriptions and dotted AS numbers.
+- Fixed Arista EOS `show ipv6 bgp summary` to retain neighbors when the Description column is present.
+- Fixed IOS-XE `show crypto gdoi` and `show crypto gdoi gm` to retain `never` for members awaiting their first rekey.
+- Fixed IOS-XE `show crypto gdoi` to parse key server settings and separate the group, retransmit, and IPsec SA timers.
+- Fixed IOS-XE `show crypto isakmp key` to keep IPv6 wildcard entries under the preceding keyring.
+- Fixed IOS-XE `show crypto isakmp sa` to retain ISAKMP profile names and report malformed address rows while skipping unrelated lines.
+- Fixed IOS-XE `show crypto pki trustpoints` to preserve subject attributes and certificate status across unrelated lines.
+- Fixed IOS-XE `show mpls l2transport vc detail` and `show mpls l2transport vc <vc-id> detail` to ignore unrelated lines between circuit details.
+- Fixed IOS-XE `show platform hardware qfp active feature alg statistics sip l7data callid <id>` to raise `EmptyOutputError` when no call matches.
+- Fixed IOS-XE `show policy-map interface <interface> input` reports that start with the service policy and omit the interface heading.
+- Fixed IOS-XE `show policy-map` to read percentage bandwidth, single-rate policers, and fair queuing.
+- Fixed IOS-XE `show sdwan bfd sessions` and Viptela `show bfd sessions` to retain sessions with blank optional columns or a multiword uptime placeholder.
+- Fixed IOS-XE `show sdwan tunnel statistics` to parse records that include IPv6 multicast packet and octet counters.
+- Fixed IOS-XR BGP neighbor commands, including `advertised-count`, to raise `EmptyOutputError` when the entire reply is `% Neighbor not found`.
+- Fixed IOS-XR BGP prefix output to keep IPv6 update groups separate from the AS path and report the advertised address family.
+- Fixed IOS-XR BGP prefix output to preserve the suppressed AS path and its dampening statistics.
+- Fixed IOS-XR CEF prefix details to ignore informational lines in the load distribution hash table.
+- Fixed IOS-XR EIGRP neighbor commands to flag unreadable peer rows while ignoring unfamiliar labels between rows.
+- Fixed IOS-XR LDP neighbor commands to exclude unrelated lines from discovery sources and bound addresses.
+- Fixed IOS-XR MPLS label tables to keep details with the correct owner when a second owner fills its column.
+- Fixed IOS-XR `show bgp nexthops` and `show bgp all all nexthops` to keep colored rows alongside plain next hops, including wrapped and reference-only rows.
+- Fixed IOS-XR `show cef <prefix> detail` and `show cef ipv6 <prefix> detail` to parse attached prefixes with wrapped receive adjacencies.
+- Fixed IOS-XR `show eigrp neighbors` for older tables where the handle is absent and queue and sequence precede SRTT and RTO.
+- Fixed IOS-XR `show mpls label table detail` and `show mpls label table private` to ignore informational lines between label rows.
+- Fixed IOS-XR `show mrib ipv6 route` to read wrapped route flags across unfamiliar informational lines.
+- Fixed IOS-XR `show pce lsp detail` parsing for SR policy tunnels with color, interface, node SIDs, and reverse path computation details.
+- Fixed IOS-XR `show pim ipv6 interface detail` to retain both addresses and keep SRv6 interface details separate from the preceding interface.
+- Fixed IOS-XR `show redundancy summary` to retain pairs without readiness.
+- Fixed IOS-XR `show redundancy` and `show redundancy details` to detect duplicate history entries and keep NSR transitions with their jobs across unfamiliar lines.
+- Fixed IOS-XR `show ssh history` to return the SSH version above the channel table.
+- Fixed Junos BGP summaries and group displays to include routing tables whose path counts appear on the same line as the table name.
+- Fixed Junos BGP summaries to reject malformed peer rows and duplicate entries while skipping unrelated lines.
+- Fixed Junos `show bgp summary` and `show bgp summary instance <instance>` to read three or four prefix counters for each named routing table according to the heading.
+- Fixed Junos `show bgp summary` to preserve dotted AS numbers as strings and associate route counts with the correct peer.
+- Fixed NX-OS BGP summaries to retain neighbor counters when the table version, uptime, or state is absent.
+- Fixed NX-OS BGP summaries to return the neighbor type and route counts by EVPN route type for each peer.
+- Fixed NX-OS OSPF database output to distinguish empty external tables, missing route tags, and tags of zero.
+- Fixed NX-OS `show version` on virtual switches that print blank BIOS fields and no last reset timestamp.
+- Fixed `show dmvpn ipv6` and its interface form on IOS-XE to ignore unrelated lines within legends and peer blocks.
+- Fixed `show dmvpn` on IOS and IOS-XE to retain IPv4 peers and report IPv6 peers under `interfaces.<name>.IPv6` on the same tunnel.
+- Fixed `show dmvpn` on IOS and IOS-XE to retain IPv4 peers when counts are unavailable or messages interrupt a wrapped address.
+- Fixed `show ip ospf database` on NX-OS to read the VRF in the process heading and retain Summary ASBR link states.
+- Fixed `show ipv6 interface brief` on NX-OS to associate padded link-local addresses with the correct interface even when its name wraps or its status is unfamiliar.
+- Fixed `show logging` on IOS and IOS-XE to flag duplicate entries and malformed host or TLS details while skipping unrelated lines.
+- Fixed `show logging` on IOS and IOS-XE to read the alternate exception buffer size label and the disabled state.
+- Fixed `show logging` on IOS and IOS-XE to retain TLS and VRF-qualified hosts, their counters, and their TLS profile names.
+- Fixed `show logging` on IOS and IOS-XE to retain source interfaces, monitor terminal counts, ESM drops, disabled buffer settings, and persistent logging alerts.
+- Fixed `show mpls l2transport vc` on IOS and IOS-XE to raise `EmptyOutputError` for a heading without circuits.
+- Fixed `show vrrp brief` on IOS and IOS-XE to raise `EmptyOutputError` for a VRRPv2 heading without rows.
+- Fixed missing Catalyst sensor readings, alarm counts, and temperature thresholds in IOS-XE `show environment all` and its aliases.
+- Fixed missing IPv6 route prefixes and tracking parameters in IOS-XE `show track` and `show track <track-id>`.
+- Fixed missing source verification settings, ACLs, and drop counters in `show ip interface` on IOS and IOS-XE.
+- Fixed parsing of MikroTik RouterOS output that starts with a prompt and an echoed slash-separated menu path.
+- IOS and IOS-XE `show policy-map interface` now reports rate-only policers in `police_config` at every class depth and retains percentage rates with counters.
+- IOS-XR `show policy-map interface` now returns child policy statistics under each parent class in `child_policies`, keyed by policy and class name.
+- NX-OS `show interface transceiver details` keeps readings marked with an alarm or warning, with the alarm or warning in `status`, and the thresholds of readings printed as N/A. It also keeps ports that print no type, reads Fibre Channel ports and returns the vendor ID, DOM state and 400G fields.
+
+### Core Features
+
+- Added Alcatel-Lucent AOS platform support.
+- Added Aruba ArubaOS platform support for wireless controllers.
+- Added Brocade NetIron platform support.
+- Added Check Point Gaia platform support.
+- Added Cisco AireOS platform support.
+- Added Extreme EXOS platform support.
+- Added HP ProCurve platform support.
+- Added Huawei SmartAX platform support.
+- Added OneAccess OneOS platform support.
+- Added Ruckus FastIron platform support.
+
+### Breaking Changes
+
+- Fields whose value the CLI prints as "none" because there is nothing to report are now omitted: `reason` in NX-OS and ACI `show interface brief`, `port_group_members` in NX-OS `show interface capabilities`, `last_switchover_reason` in IOS-XE `show redundancy`, `port1_neighbor` and `port2_neighbor` in IOS-XE `show switch detail`, `global_lock` in IOS-XE `show netconf-yang sessions`, `pending_event` in IOS-XE `show ip dhcp pool`, and `fvrf` and `ivrf` in IOS and IOS-XE `show crypto session detail`. ([#764](https://github.com/ChartinoLabs/Muninn/pull/764))
+- IOS-XE `show sdwan bfd sessions` and Viptela `show bfd sessions` moved from `sessions.<system_ip>.<source_color>.<remote_color>` to `sessions.<system_ip>.<source_color>.<remote_color>.<encapsulation>` to keep separate sessions for each encapsulation.
+- IOS-XE `show sdwan tunnel statistics table` moved from `tunnels.<source_ip>.<dest_ip>` to `tunnels.<system_ip>.<local_color>.<remote_color>.<protocol>` to keep tunnels that share endpoints, with `source_ip` and `dest_ip` now stored in each entry.
+- IOS-XR `show redundancy details` no longer returns reload reasons that are printed as an empty string.
+- IOS-XR `show redundancy summary` now returns a list of pairs under `pairs.node` and `pairs.proc_group`, so several rows of the same type are all kept.
+- Moved IOS and IOS-XE `show vrrp brief` rows, including the IOS-XE `brief all` and `interface <interface> brief` forms, from `interfaces.<name>.groups.<group>` to `interfaces.<name>.groups.<group>.address_families.<family>` so both families survive, using `IPv4` when the family column is absent and omitting unavailable priorities, times, flags, and addresses.
+- NX-OS `show hsrp all` moved groups from `interfaces.<name>.groups.<group>` to `interfaces.<name>.address_families.<family>.groups.<group>` so an IPv4 and an IPv6 group with the same number are both kept.
+- NX-OS `show interface transceiver details` returns readings printed under a lane number in `lanes`. Until now only the last lane was kept, next to the other fields.
+- NX-OS `show interface transceiver` reads the layout the CLI prints and returns the same fields as `show interface transceiver details`. The old result, with `sfp`, `temperature_c`, `voltage_v`, `current_ma`, `tx_power_dbm` and `rx_power_dbm`, came from a table with no known source and is removed.
+- NX-OS `show processes` now preserves every row in printed order, moving fields such as `processes.<name>.pid` to `processes.<name>[i].pid` and omitting `start_cnt` when the CLI prints a placeholder.
+
+### Internal
+
+- The IOS `show ip ospf database network` and `show ip dhcp binding` tests use real lab captures instead of likely generated ones. ([#1717](https://github.com/ChartinoLabs/Muninn/pull/1717))
+- The parser library shows the release that added each command, and the installation page compares the install size with Genie.
+
+
 ## 0.20.0 - 2026-12-31
 
 ### Upgrading from 0.19.0
