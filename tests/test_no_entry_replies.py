@@ -7,7 +7,7 @@ whose release was not recorded, and the tracker headings and multicast, MPLS, EV
 and HSRP delay replies, from an SD-WAN edge on 17.15.4c. IGMP snooping groups and
 table maps: Catalyst 9000v 17.18.2, and snooping groups with sources, VLAN MTU and
 license usage from the SD-WAN edge.
-The first ten replies are captures from Genie and ntc-templates.
+The first eleven replies are captures from Genie and ntc-templates.
 """
 
 import time
@@ -23,6 +23,13 @@ from muninn import (
 )
 
 REPLIES = [
+    # ShowBgpNeighborsAdvertisedCount/cli/empty/empty_neighbor_not_found_output.txt
+    (
+        "iosxr",
+        "show bgp ipv4 unicast neighbors 10.156.17.25 advertised-count",
+        EmptyOutputError,
+        "Fri Sep  2 16:15:16.482 UTC\n% Neighbor not found\n",
+    ),
     (
         "eos",
         "show environment power",

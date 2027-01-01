@@ -8,8 +8,38 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class NsrReasonWithNulls(TypedDict):
+    """One job preventing NSR readiness and its optional transition time."""
+
+    name: str | None
+    reason: str | None
+    not_ready_set: str | None
+    not_ready_set_ago: str | None
+
+
+class ReloadHistoryWithNulls(TypedDict):
+    """Event timestamps and their separately reported relative times."""
+
+    events: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    )
+    event_ages: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    )
+    switchover_count: int | None
+    reload_reasons: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node role, either `Active` or `Standby`.")],
+            str,
+        ]
+        | None
+    )
+
+
 class RedundancyNodeWithNulls(TypedDict):
-    """One node's live redundancy state, omitting unreported statuses."""
+    """One node's redundancy state and any reported history."""
 
     role: str
     has_partner: bool | None
@@ -17,6 +47,21 @@ class RedundancyNodeWithNulls(TypedDict):
     partner_role: str | None
     standby_ready: bool | None
     nsr_ready: bool | None
+    standby_status: str | None
+    nsr_status: str | None
+    active_rmf_state: int | None
+    active_rmf_state_name: str | None
+    active_rmf_state_for_nsr: str | None
+    standby_readiness_message: str | None
+    nsr_not_ready_reason: str | None
+    standby_not_nsr_ready: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node location.")],
+            dict[Annotated[str, SchemaDoc(text="Job ID.")], NsrReasonWithNulls],
+        ]
+        | None
+    )
+    reload_and_boot_info: ReloadHistoryWithNulls | None
 
 
 class ShowRedundancyResultWithNulls(TypedDict):

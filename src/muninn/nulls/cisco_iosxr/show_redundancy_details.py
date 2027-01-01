@@ -8,29 +8,23 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
-class RedundancyNodeWithNulls(TypedDict):
-    """One node's live redundancy state, omitting unreported statuses."""
+class NsrReasonWithNulls(TypedDict):
+    """One job preventing NSR readiness and its optional transition time."""
 
-    role: str
-    has_partner: bool | None
-    partner_node: str | None
-    partner_role: str | None
-    standby_ready: bool | None
-    nsr_ready: bool | None
+    name: str | None
+    reason: str | None
+    not_ready_set: str | None
+    not_ready_set_ago: str | None
 
 
-class ShowRedundancyDetailsResultWithNulls(TypedDict):
-    """Roles as for show redundancy, plus history that only moves on events.
+class ReloadHistoryWithNulls(TypedDict):
+    """Event timestamps and their separately reported relative times."""
 
-    ``events`` maps each reload and boot info line to the time it
-    happened; the relative "... ago" part is left out because it moves on
-    its own.
-    """
-
-    nodes: dict[
-        Annotated[str, SchemaDoc(text="Node location.")], RedundancyNodeWithNulls
-    ]
     events: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    )
+    event_ages: (
         dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
         | None
     )
@@ -42,3 +36,53 @@ class ShowRedundancyDetailsResultWithNulls(TypedDict):
         ]
         | None
     )
+
+
+class RedundancyNodeWithNulls(TypedDict):
+    """One node's redundancy state and any reported history."""
+
+    role: str
+    has_partner: bool | None
+    partner_node: str | None
+    partner_role: str | None
+    standby_ready: bool | None
+    nsr_ready: bool | None
+    standby_status: str | None
+    nsr_status: str | None
+    active_rmf_state: int | None
+    active_rmf_state_name: str | None
+    active_rmf_state_for_nsr: str | None
+    standby_readiness_message: str | None
+    nsr_not_ready_reason: str | None
+    standby_not_nsr_ready: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node location.")],
+            dict[Annotated[str, SchemaDoc(text="Job ID.")], NsrReasonWithNulls],
+        ]
+        | None
+    )
+    reload_and_boot_info: ReloadHistoryWithNulls | None
+
+
+class ShowRedundancyDetailsResultWithNulls(TypedDict):
+    """Redundancy nodes with the reported reload history at the top level."""
+
+    events: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    )
+    event_ages: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    )
+    switchover_count: int | None
+    reload_reasons: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node role, either `Active` or `Standby`.")],
+            str,
+        ]
+        | None
+    )
+    nodes: dict[
+        Annotated[str, SchemaDoc(text="Node location.")], RedundancyNodeWithNulls
+    ]

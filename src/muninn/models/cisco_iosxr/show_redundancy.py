@@ -10,8 +10,38 @@ from muninn.parsers.cisco_iosxr.show_redundancy import ShowRedundancyParser
 from muninn.schema import SchemaDoc
 
 
+class NsrReasonModel(MuninnModel):
+    """One job preventing NSR readiness and its optional transition time."""
+
+    name: str | None = None
+    reason: str | None = None
+    not_ready_set: str | None = None
+    not_ready_set_ago: str | None = None
+
+
+class ReloadHistoryModel(MuninnModel):
+    """Event timestamps and their separately reported relative times."""
+
+    events: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    ) = None
+    event_ages: (
+        dict[Annotated[str, SchemaDoc(text="Event name before the timestamp.")], str]
+        | None
+    ) = None
+    switchover_count: int | None = None
+    reload_reasons: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node role, either `Active` or `Standby`.")],
+            str,
+        ]
+        | None
+    ) = None
+
+
 class RedundancyNodeModel(MuninnModel):
-    """One node's live redundancy state, omitting unreported statuses."""
+    """One node's redundancy state and any reported history."""
 
     role: str
     has_partner: bool | None = None
@@ -19,6 +49,21 @@ class RedundancyNodeModel(MuninnModel):
     partner_role: str | None = None
     standby_ready: bool | None = None
     nsr_ready: bool | None = None
+    standby_status: str | None = None
+    nsr_status: str | None = None
+    active_rmf_state: int | None = None
+    active_rmf_state_name: str | None = None
+    active_rmf_state_for_nsr: str | None = None
+    standby_readiness_message: str | None = None
+    nsr_not_ready_reason: str | None = None
+    standby_not_nsr_ready: (
+        dict[
+            Annotated[str, SchemaDoc(text="Node location.")],
+            dict[Annotated[str, SchemaDoc(text="Job ID.")], NsrReasonModel],
+        ]
+        | None
+    ) = None
+    reload_and_boot_info: ReloadHistoryModel | None = None
 
 
 class ShowRedundancyModel(MuninnModel):
