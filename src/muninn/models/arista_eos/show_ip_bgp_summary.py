@@ -13,8 +13,10 @@ from muninn.schema import SchemaDoc
 class NeighborEntryModel(MuninnModel):
     """Schema for a single BGP neighbor in the summary table."""
 
+    description: str | None = None
     bgp_version: int
     remote_as: int
+    remote_as_asdot: str | None = None
     msg_rcvd: int
     msg_sent: int
     in_queue: int
@@ -30,6 +32,7 @@ class VrfEntryModel(MuninnModel):
 
     router_id: str
     local_as: int
+    local_as_asdot: str | None = None
     neighbors: (
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")], NeighborEntryModel

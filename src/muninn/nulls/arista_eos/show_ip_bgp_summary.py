@@ -11,8 +11,10 @@ from muninn.schema import SchemaDoc
 class NeighborEntryWithNulls(TypedDict):
     """Schema for a single BGP neighbor in the summary table."""
 
+    description: str | None
     bgp_version: int
     remote_as: int
+    remote_as_asdot: str | None
     msg_rcvd: int
     msg_sent: int
     in_queue: int
@@ -28,6 +30,7 @@ class VrfEntryWithNulls(TypedDict):
 
     router_id: str
     local_as: int
+    local_as_asdot: str | None
     neighbors: (
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")],

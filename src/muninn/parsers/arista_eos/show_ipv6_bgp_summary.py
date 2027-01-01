@@ -16,10 +16,14 @@ The parsed result is keyed by VRF name so the schema covers all forms.
 """
 
 import re
+from collections.abc import Iterator
+from ipaddress import ip_address
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers._fields import cli_lines, populated
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import NeighborAddress, VrfNameOrDefault
 from muninn.tags import ParserTag
@@ -33,6 +37,7 @@ if TYPE_CHECKING:
 class NeighborEntry(TypedDict):
     """Schema for a single BGP neighbor in the summary table."""
 
+    description: NotRequired[str]
     version: int
     remote_as: str
     msg_rcvd: int
@@ -59,7 +64,7 @@ class ShowIpv6BgpSummaryResult(TypedDict):
     vrfs: dict[VrfNameOrDefault, VrfEntry]
 
 
-_VRF_BANNER_RE = re.compile(r"^BGP summary information for VRF\s+(?P<vrf>\S+)")
+_VRF_BANNER_RE = re.compile(r"^BGP summary information for VRF\s+(?P<vrf>\S+)", re.I)
 
 # Matches both "BGP router identifier ..." and "Router identifier ..." forms.
 _ROUTER_ID_RE = re.compile(
@@ -68,144 +73,203 @@ _ROUTER_ID_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Combined-trailing-column header: "... Up/Down State/PfxRcd"
-_NEIGHBOR_HEADER_COMBINED_RE = re.compile(
-    r"^Neighbor\s+V\s+AS\s+MsgRcvd\s+MsgSent\s+InQ\s+OutQ\s+Up/Down\s+State/PfxRcd\s*$"
-)
-
-# Split-trailing-column header: "... Up/Down State  PfxRcd  PfxAcc"
+# EVPN uses the split columns without a description.
 _NEIGHBOR_HEADER_SPLIT_RE = re.compile(
     r"^Neighbor\s+V\s+AS\s+MsgRcvd\s+MsgSent\s+InQ\s+OutQ\s+Up/Down"
     r"\s+State\s+PfxRcd\s+PfxAcc\s*$"
 )
 
-_NEIGHBOR_STATUS_CODES_RE = re.compile(r"^Neighbor Status Codes:")
+_HEADER_RE = re.compile(
+    r"(?P<description>Description\s+)?Neighbor\s+V\s+AS\s+MsgRcvd\s+MsgSent"
+    r"\s+InQ\s+OutQ\s+Up/Down\s+State(?P<columns>/PfxRcd|\s+PfxRcd(?:\s+PfxAcc)?)"
+)
 
-# Number of leading neighbor-row tokens shared by both header variants:
-# address, V, AS, MsgRcvd, MsgSent, InQ, OutQ, Up/Down.
-_NEIGHBOR_LEADING_TOKENS = 8
+# Match the address and fixed counters together. A description may contain
+# spaces, numbers, or nothing at all. Keep the printed address text.
+_ADDRESS = (
+    rf"(?:{IPV4_ADDRESS}|(?=[\da-fA-F:]*::|(?:[\da-fA-F]+:){{3}})"
+    r"[\da-fA-F:.]+(?:%\S+)?)"
+)
+_NEIGHBOR_RE = re.compile(
+    r"(?:(?P<description>.+?)\s+)?"
+    rf"(?P<address>{_ADDRESS})\s+"
+    r"(?P<version>\d+)\s+(?P<remote_as>\d+(?:\.\d+)?)\s+"
+    r"(?P<recv>\d+)\s+(?P<sent>\d+)\s+(?P<inq>\d+)\s+(?P<outq>\d+)\s+"
+    r"(?P<uptime>\S+)\s+(?P<trailing>.+)"
+)
+_PEER_RE = re.compile(rf"{_ADDRESS}(?=\s|$)")
+_DESCRIBED_PEER_RE = re.compile(rf"\s{_ADDRESS}\s+\d+\s+\d+(?:\.\d+)?\s")
+_COUNTERS_RE = re.compile(r"\s+\d+\s+\d+(?:\.\d+)?(?:\s+\d+){4}\s+\S+\s+\S+")
 
 
-def _populate_combined_trailing(entry: NeighborEntry, trailing: list[str]) -> None:
-    """Populate state/prefix fields when the table uses State/PfxRcd."""
-    last = " ".join(trailing)
-    if last.isdigit():
-        entry["prefix_received"] = int(last)
+def _neighbor_line(raw: str, column: int, name: str) -> str | None:
+    """Identify peers by address or by the version, AS, and message columns."""
+    if column and _PEER_RE.match(raw, column):
+        # A full description can touch the first digit of the address.
+        return f"{raw[:column].strip() or name} {raw[column:]}".strip()
+    line = raw.strip()
+    if _PEER_RE.match(line) or (column and _DESCRIBED_PEER_RE.search(line)):
+        return line
+    return line if _COUNTERS_RE.search(raw) else None
+
+
+def _wrapped_fields(raw: str, col: int, candidate: str, name: str) -> tuple[str, str]:
+    line = raw.strip()
+    if _PEER_RE.fullmatch(line.split()[-1]):
+        return line, name
+    if len(raw) >= col - 1 and re.fullmatch(r"\w[^\s:]+", line):
+        return candidate, line
+    return candidate, name
+
+
+def _table_lines(lines: list[str]) -> Iterator[str]:
+    """Keep wrapped descriptions and peers pending across unrelated lines."""
+    column = None
+    name = peer = candidate = ""
+    for raw in lines:
+        line = raw.strip()
+        if match := _HEADER_RE.fullmatch(line):
+            column = raw.index("Neighbor") if match["description"] else 0
+            name = candidate = ""
+            yield line
+        elif column is None or _ROUTER_ID_RE.match(line):
+            yield line
+        elif (peer or candidate) and _COUNTERS_RE.match(raw):
+            yield (peer or candidate) + " " + line
+            peer = candidate = name = ""
+        elif row := _neighbor_line(raw, column, name):
+            if peer:
+                raise ValueError(f"Invalid BGP neighbor: {peer}")
+            name = candidate = ""
+            if _PEER_RE.fullmatch(row.split()[-1]):
+                peer = row
+                continue
+            yield row
+        elif column:
+            # An unaligned address at the end of prose needs confirming counters.
+            candidate, name = _wrapped_fields(raw, column, candidate, name)
+    if peer:
+        raise ValueError(f"Invalid BGP neighbor: {peer}")
+
+
+def _valid_address(address: str) -> bool:
+    try:
+        ip_address(address)
+    except ValueError:
+        # Preserve shortened groups in sanitized IPv6 summaries.
+        return bool(re.fullmatch(r"[\da-fA-F]{1,4}(?::[\da-fA-F]{1,4}){3,6}", address))
+    return True
+
+
+def _parse_neighbor_row(line: str, header: re.Match[str]) -> tuple[str, NeighborEntry]:
+    """Read both address families and both state column layouts."""
+    m = _NEIGHBOR_RE.fullmatch(line)
+    if (
+        not m
+        or (m["description"] and not header["description"])
+        or not _valid_address(m["address"])
+    ):
+        raise ValueError(f"Invalid BGP neighbor: {line}")
+    entry = NeighborEntry(
+        version=int(m["version"]),
+        remote_as=m["remote_as"],
+        msg_rcvd=int(m["recv"]),
+        msg_sent=int(m["sent"]),
+        in_queue=int(m["inq"]),
+        out_queue=int(m["outq"]),
+        up_down=m["uptime"],
+    )
+    if populated(description := m["description"]):
+        entry["description"] = description
+    if header["columns"] == "/PfxRcd":
+        last = " ".join(m["trailing"].split())
+        if last.isdecimal():
+            entry["prefix_received"] = int(last)
+        elif last.split()[0].isdecimal():
+            raise ValueError(f"Invalid BGP neighbor: {line}")
+        else:
+            entry["state"] = last
     else:
-        entry["state"] = last
+        _split_state(entry, m, header)
+    return m["address"], entry
 
 
-def _populate_split_trailing(entry: NeighborEntry, trailing: list[str]) -> None:
-    """Populate state/prefix fields when the table uses State PfxRcd PfxAcc."""
-    entry["state"] = trailing[0]
-    pfxrcd_index = 1
-    pfxacc_index = 2
-    if len(trailing) > pfxrcd_index and trailing[pfxrcd_index].isdigit():
-        entry["prefix_received"] = int(trailing[pfxrcd_index])
-    if len(trailing) > pfxacc_index and trailing[pfxacc_index].isdigit():
-        entry["prefix_accepted"] = int(trailing[pfxacc_index])
-
-
-def _parse_neighbor_row(
-    line: str, *, split_columns: bool
-) -> tuple[str, NeighborEntry] | None:
-    """Parse a single neighbor data line into (address, entry) or None."""
-    tokens = line.split()
-    if len(tokens) <= _NEIGHBOR_LEADING_TOKENS:
-        return None
-    if not tokens[1].isdigit() or not tokens[3].isdigit():
-        return None
-    entry: NeighborEntry = {
-        "version": int(tokens[1]),
-        "remote_as": tokens[2],
-        "msg_rcvd": int(tokens[3]),
-        "msg_sent": int(tokens[4]),
-        "in_queue": int(tokens[5]),
-        "out_queue": int(tokens[6]),
-        "up_down": tokens[7],
-    }
-    trailing = tokens[_NEIGHBOR_LEADING_TOKENS:]
-    if split_columns:
-        _populate_split_trailing(entry, trailing)
-    else:
-        _populate_combined_trailing(entry, trailing)
-    return tokens[0], entry
-
-
-def _detect_header_form(stripped: str) -> bool | None:
-    """Return True for split-column header, False for combined, None otherwise."""
-    if _NEIGHBOR_HEADER_SPLIT_RE.match(stripped):
-        return True
-    if _NEIGHBOR_HEADER_COMBINED_RE.match(stripped):
-        return False
-    return None
+def _split_state(
+    entry: NeighborEntry, row: re.Match[str], header: re.Match[str]
+) -> None:
+    """Read the state followed by up to two optional prefix counts."""
+    state, *counts = re.findall(r"\(not set\)|not set|\S+", row["trailing"], re.I)
+    if counts and re.fullmatch(r"\(.+\)", counts[0]) and populated(counts[0]):
+        state += " " + counts.pop(0)
+    columns = header["columns"]
+    if (
+        state.isdecimal()
+        or len(counts) > len(columns.split())
+        or any(populated(value) and not value.isdecimal() for value in counts)
+    ):
+        raise ValueError(f"Invalid BGP neighbor: {row.string}")
+    entry["state"] = state
+    # Long addresses can shift the entire row. Locate a lone PfxAcc value
+    # relative to State so a blank PfxRcd does not move it left.
+    if len(counts) == 1 and "PfxAcc" in columns:
+        accepted = max(len("State") + columns.index("PfxAcc"), len(state) + 2)
+        if row["trailing"].rfind(counts[0]) >= accepted:
+            counts.insert(0, "")
+    if counts and populated(counts[0]):
+        entry["prefix_received"] = int(counts[0])
+    if len(counts) == 2 and populated(counts[1]):
+        entry["prefix_accepted"] = int(counts[1])
 
 
 def _parse_vrf_section(lines: list[str]) -> VrfEntry:
-    """Parse the lines belonging to a single VRF section."""
-    router_id: str | None = None
-    local_as: str | None = None
-    neighbors: dict[str, NeighborEntry] = {}
-    split_columns: bool | None = None
-
-    for raw_line in lines:
-        stripped = raw_line.strip()
-        if not stripped or _NEIGHBOR_STATUS_CODES_RE.match(stripped):
-            continue
-
-        if split_columns is not None:
-            parsed = _parse_neighbor_row(stripped, split_columns=split_columns)
-            if parsed is not None:
-                neighbors[parsed[0]] = parsed[1]
-            continue
-
-        if match := _ROUTER_ID_RE.match(stripped):
-            router_id = match.group("router_id")
-            local_as = match.group("local_as")
-            continue
-
-        header_form = _detect_header_form(stripped)
-        if header_form is not None:
-            split_columns = header_form
-
-    if router_id is None or local_as is None:
-        msg = "Missing BGP router identifier or local AS number"
-        raise ValueError(msg)
-
-    entry = VrfEntry(router_id=router_id, local_as=local_as)
-    if split_columns is not None:
-        entry["neighbors"] = neighbors
+    """Read a router and its optional neighbor table for either address family."""
+    entry: VrfEntry | None = None
+    header: re.Match[str] | None = None
+    for line in _table_lines(lines):
+        if router := _ROUTER_ID_RE.match(line):
+            if entry is not None or not re.fullmatch(
+                r"\d+(?:\.\d+)?", router["local_as"]
+            ):
+                raise ValueError(f"Invalid BGP router identifier: {line}")
+            entry = VrfEntry(router_id=router["router_id"], local_as=router["local_as"])
+        elif match := _HEADER_RE.fullmatch(line):
+            if entry is None:
+                raise ValueError(f"Missing BGP router identifier before: {line}")
+            header = match
+            entry.setdefault("neighbors", {})
+        elif header and entry:
+            address, neighbor = _parse_neighbor_row(line, header)
+            if address in entry["neighbors"]:
+                raise ValueError(f"Duplicate BGP neighbor: {line}")
+            entry["neighbors"][address] = neighbor
+    if entry is None:
+        raise ValueError("Missing BGP router identifier or local AS number")
     return entry
 
 
-def _split_vrf_sections(output: str) -> dict[str, list[str]]:
-    """Split the raw output into a mapping of VRF name to lines.
-
-    If no ``BGP summary information for VRF`` banner is present, the whole
-    output is treated as a single ``default`` VRF section.
-    """
+def _split_vrf_sections(output: str, command: str) -> dict[str, list[str]]:
+    """Use the default VRF for legacy summaries without a banner."""
     sections: dict[str, list[str]] = {}
-    current_vrf: str | None = None
-    current_lines: list[str] = []
-
-    for line in output.splitlines():
-        stripped = line.strip()
-        if match := _VRF_BANNER_RE.match(stripped):
-            if current_vrf is not None:
-                sections[current_vrf] = current_lines
-            current_vrf = match.group("vrf")
-            current_lines = []
-            continue
-        current_lines.append(line)
-
-    if current_vrf is not None:
-        sections[current_vrf] = current_lines
-    else:
-        sections["default"] = current_lines
-
+    vrf = "default"
+    for raw in cli_lines(output, command):
+        line = raw.strip()
+        if match := _VRF_BANNER_RE.fullmatch(line):
+            vrf = match["vrf"]
+            if vrf in sections:
+                raise ValueError(f"Duplicate BGP VRF: {line}")
+            sections[vrf] = []
+        elif sections or _ROUTER_ID_RE.match(line):
+            sections.setdefault(vrf, []).append(raw)
+    if not sections:
+        raise ValueError("Missing BGP router identifier or local AS number")
     return sections
 
 
+@register(
+    OS.ARISTA_EOS,
+    r"show ipv6 bgp summary vrf (?P<vrf>[^\s|]+)",
+    doc_template="show ipv6 bgp summary vrf <vrf>",
+)
 @register(OS.ARISTA_EOS, "show ipv6 bgp summary")
 class ShowIpv6BgpSummaryParser(
     BaseParser[ShowIpv6BgpSummaryResult, "ShowIpv6BgpSummaryResultWithNulls"]
@@ -233,6 +297,6 @@ class ShowIpv6BgpSummaryParser(
         Raises:
             ValueError: If required fields cannot be parsed from the output.
         """
-        vrf_sections = _split_vrf_sections(output)
+        vrf_sections = _split_vrf_sections(output, cls.command)
         vrfs = {name: _parse_vrf_section(lines) for name, lines in vrf_sections.items()}
         return {"vrfs": vrfs}

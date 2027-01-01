@@ -13,6 +13,7 @@ from muninn.schema import SchemaDoc
 class NeighborEntryModel(MuninnModel):
     """Schema for a single BGP neighbor in the summary table."""
 
+    description: str | None = None
     version: int
     remote_as: str
     msg_rcvd: int
