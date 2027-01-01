@@ -8,10 +8,88 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class DisplayedWithNulls(TypedDict):
+    """Displayed and total tunnel counts."""
+
+    heads: int | None
+    total_heads: int | None
+    midpoints: int | None
+    total_midpoints: int | None
+    tails: int | None
+    total_tails: int | None
+    up: int | None
+    down: int | None
+    recovering: int | None
+    recovered: int | None
+
+
+class MetricsWithNulls(TypedDict):
+    """Accumulative path metrics."""
+
+    te: int | None
+    igp: int | None
+    delay: int | None
+
+
+class OptionStatusWithNulls(TypedDict):
+    """Selection and calculation information for one configured option."""
+
+    basis_for_setup: bool | None
+    path_weight: int | None
+    metrics: MetricsWithNulls | None
+    biased_metrics: MetricsWithNulls | None
+    reoptimization_in_progress: bool | None
+    last_pcalc_error: str | None
+    error_info: str | None
+
+
+class HistoryWithNulls(TypedDict):
+    """Current, reoptimizing or prior LSP history."""
+
+    uptime: str | None
+    since: str | None
+    id: int | None
+    path_option: int | None
+    removal_trigger: str | None
+
+
 class TunnelWithNulls(TypedDict):
     """Local head-end state and configured constraints."""
 
     destination: str | None
+    ifhandle: str | None
+    option_status: (
+        dict[
+            Annotated[str, SchemaDoc(text="Path option number.")], OptionStatusWithNulls
+        ]
+        | None
+    )
+    g_pid: str | None
+    g_pid_source: str | None
+    bandwidth_requested_kbps: int | None
+    requested_class_type: str | None
+    creation_time: str | None
+    creation_age: str | None
+    source: str | None
+    invalidation_timeout_source: str | None
+    forward_class: int | None
+    forward_class_state: str | None
+    autoroute_destinations: int | None
+    loadshare: int | None
+    loadshare_type: str | None
+    load_interval_seconds: int | None
+    auto_capacity: str | None
+    uptime: str | None
+    since: str | None
+    current_lsp: HistoryWithNulls | None
+    reopt_lsp: HistoryWithNulls | None
+    prior_lsp: HistoryWithNulls | None
+    path_info: str | None
+    node_hop_count: int | None
+    hops: (
+        dict[Annotated[str, SchemaDoc(text="Hop index printed in the path.")], str]
+        | None
+    )
     signalled_name: str | None
     admin: str | None
     oper: str | None
@@ -44,15 +122,61 @@ class TunnelWithNulls(TypedDict):
     reoptimize_on_affinity_failure: str | None
 
 
+class FlowSpecWithNulls(TypedDict):
+    """Traffic or reservation parameters."""
+
+    average_rate_kbits: int | None
+    burst_bytes: int | None
+    peak_rate_kbits: int | None
+
+
+class RemoteLspWithNulls(TypedDict):
+    """One signalled LSP, including path and reservation parameters."""
+
+    status: str | None
+    signalling: str | None
+    tunnel_name: str | None
+    tunnel_role: str | None
+    in_interface: str | None
+    in_label: int | str | None
+    extended_id: str | None
+    upstream_router_id: str | None
+    local_router_id: str | None
+    bandwidth_kbps: int | None
+    class_type: str | None
+    setup_priority: int | None
+    hold_priority: int | None
+    dste_class: int | str | None
+    srlgs: str | None
+    incoming_address: str | None
+    explicit_route: list[str] | None
+    path_record_route: str | None
+    reservation_record_route: str | None
+    tspec: FlowSpecWithNulls | None
+    fspec: FlowSpecWithNulls | None
+    local_protection: bool | None
+    node_protection: bool | None
+    bandwidth_protection: bool | None
+    soft_preemption_desired: bool | None
+
+
 class RemoteTunnelWithNulls(TypedDict):
     """State of each simultaneous LSP for this tunnel."""
 
     signalling: list[str]
+    lsps: (
+        dict[
+            Annotated[str, SchemaDoc(text="Tunnel instance number.")],
+            RemoteLspWithNulls,
+        ]
+        | None
+    )
 
 
 class ShowMplsTrafficEngTunnelsResultWithNulls(TypedDict):
     """Heads by interface and remote sessions by source, destination and tunnel ID."""
 
+    displayed: DisplayedWithNulls | None
     heads: dict[Annotated[str, SchemaDoc(text="Tunnel name.")], TunnelWithNulls] | None
     remote: (
         dict[

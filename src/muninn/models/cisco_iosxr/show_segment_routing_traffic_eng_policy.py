@@ -14,6 +14,22 @@ from muninn.parsers.cisco_iosxr.show_segment_routing_traffic_eng_policy import (
 from muninn.schema import SchemaDoc
 
 
+class SidModel(MuninnModel):
+    """Indexed segment in a candidate path."""
+
+    label: int | str | None = None
+    sid_type: str
+    address: str
+
+
+class Srv6InfoModel(MuninnModel):
+    """SRv6 binding SID parameters."""
+
+    locator: str | None = None
+    binding_sid_requested: str | None = None
+    binding_sid_behavior: str | None = None
+
+
 class CandidateModel(MuninnModel):
     """Candidate path by preference."""
 
@@ -31,6 +47,26 @@ class CandidateModel(MuninnModel):
     metric_type: str | None = None
     accumulated_metric: int | None = None
     segments: list[str] | None = None
+    sids: (
+        dict[Annotated[str, SchemaDoc(text="SID index along the path.")], SidModel]
+        | None
+    ) = None
+    segment_list: str | None = None
+    weight: int | None = None
+    last_error: str | None = None
+    path_last_error: str | None = None
+    srv6: Srv6InfoModel | None = None
+
+
+class LspModel(MuninnModel):
+    """Forwarding state printed by the detail command."""
+
+    lsp_id: int | None = None
+    policy_id: int | None = None
+    status: str | None = None
+    local_label: int | None = None
+    state: str | None = None
+    binding_sid: int | str | None = None
 
 
 class PolicyModel(MuninnModel):
@@ -44,6 +80,15 @@ class PolicyModel(MuninnModel):
     candidates: (
         dict[
             Annotated[str, SchemaDoc(text="Candidate path preference.")], CandidateModel
+        ]
+        | None
+    ) = None
+    lsps: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="LSP index in brackets under the tunnel name.")
+            ],
+            LspModel,
         ]
         | None
     ) = None

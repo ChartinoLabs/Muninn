@@ -700,6 +700,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_redundancy_summary/008_two_proc_group_rows/expected.json",
         # Syslog timestamps repeat and message order matters.
         "cisco_iosxr/show_logging/001_basic/expected.json",
+        # ECMP paths are ordered and each carries its own repair information.
+        "cisco_iosxr/show_isis_fast-reroute/001_ecmp/expected.json",
+        "cisco_iosxr/show_isis_fast-reroute_detail/001_ecmp/expected.json",
+        "cisco_iosxr/show_isis_fast-reroute_detail/002_lfa/expected.json",
         # Events can share a timestamp; printed latest first.
         "cisco_iosxr/show_pce_lsp_detail/002_event_history/expected.json",
         # event_trace_history uses list-of-dicts; no natural unique key for event

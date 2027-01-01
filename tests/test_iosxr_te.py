@@ -37,9 +37,15 @@ def test_selected_option_changes() -> None:
     after = before.replace(" (Basis for Setup, path weight 1)", "")
     after += " (Basis for Setup, path weight 20)"
     runtime = Muninn()
-    assert runtime.parse("ios-xr", TUNNELS, before) == runtime.parse(
-        "ios-xr", TUNNELS, after
-    )
+    first = runtime.parse("ios-xr", TUNNELS, before)["heads"]["tunnel-te1"]
+    second = runtime.parse("ios-xr", TUNNELS, after)["heads"]["tunnel-te1"]
+    assert first.pop("option_status") == {
+        "10": {"basis_for_setup": True, "path_weight": 1}
+    }
+    assert second.pop("option_status") == {
+        "20": {"basis_for_setup": True, "path_weight": 20}
+    }
+    assert first == second
 
 
 def test_repeated_neighbor() -> None:

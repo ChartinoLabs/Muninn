@@ -13,10 +13,86 @@ from muninn.parsers.cisco_iosxr.show_mpls_traffic_eng_tunnels import (
 from muninn.schema import SchemaDoc
 
 
+class DisplayedModel(MuninnModel):
+    """Displayed and total tunnel counts."""
+
+    heads: int | None = None
+    total_heads: int | None = None
+    midpoints: int | None = None
+    total_midpoints: int | None = None
+    tails: int | None = None
+    total_tails: int | None = None
+    up: int | None = None
+    down: int | None = None
+    recovering: int | None = None
+    recovered: int | None = None
+
+
+class MetricsModel(MuninnModel):
+    """Accumulative path metrics."""
+
+    te: int | None = None
+    igp: int | None = None
+    delay: int | None = None
+
+
+class OptionStatusModel(MuninnModel):
+    """Selection and calculation information for one configured option."""
+
+    basis_for_setup: bool | None = None
+    path_weight: int | None = None
+    metrics: MetricsModel | None = None
+    biased_metrics: MetricsModel | None = None
+    reoptimization_in_progress: bool | None = None
+    last_pcalc_error: str | None = None
+    error_info: str | None = None
+
+
+class HistoryModel(MuninnModel):
+    """Current, reoptimizing or prior LSP history."""
+
+    uptime: str | None = None
+    since: str | None = None
+    id: int | None = None
+    path_option: int | None = None
+    removal_trigger: str | None = None
+
+
 class TunnelModel(MuninnModel):
     """Local head-end state and configured constraints."""
 
     destination: str | None = None
+    ifhandle: str | None = None
+    option_status: (
+        dict[Annotated[str, SchemaDoc(text="Path option number.")], OptionStatusModel]
+        | None
+    ) = None
+    g_pid: str | None = None
+    g_pid_source: str | None = None
+    bandwidth_requested_kbps: int | None = None
+    requested_class_type: str | None = None
+    creation_time: str | None = None
+    creation_age: str | None = None
+    source: str | None = None
+    invalidation_timeout_source: str | None = None
+    forward_class: int | None = None
+    forward_class_state: str | None = None
+    autoroute_destinations: int | None = None
+    loadshare: int | None = None
+    loadshare_type: str | None = None
+    load_interval_seconds: int | None = None
+    auto_capacity: str | None = None
+    uptime: str | None = None
+    since: str | None = None
+    current_lsp: HistoryModel | None = None
+    reopt_lsp: HistoryModel | None = None
+    prior_lsp: HistoryModel | None = None
+    path_info: str | None = None
+    node_hop_count: int | None = None
+    hops: (
+        dict[Annotated[str, SchemaDoc(text="Hop index printed in the path.")], str]
+        | None
+    ) = None
     signalled_name: str | None = None
     admin: str | None = None
     oper: str | None = None
@@ -51,15 +127,58 @@ class TunnelModel(MuninnModel):
     reoptimize_on_affinity_failure: str | None = None
 
 
+class FlowSpecModel(MuninnModel):
+    """Traffic or reservation parameters."""
+
+    average_rate_kbits: int | None = None
+    burst_bytes: int | None = None
+    peak_rate_kbits: int | None = None
+
+
+class RemoteLspModel(MuninnModel):
+    """One signalled LSP, including path and reservation parameters."""
+
+    status: str | None = None
+    signalling: str | None = None
+    tunnel_name: str | None = None
+    tunnel_role: str | None = None
+    in_interface: str | None = None
+    in_label: int | str | None = None
+    extended_id: str | None = None
+    upstream_router_id: str | None = None
+    local_router_id: str | None = None
+    bandwidth_kbps: int | None = None
+    class_type: str | None = None
+    setup_priority: int | None = None
+    hold_priority: int | None = None
+    dste_class: int | str | None = None
+    srlgs: str | None = None
+    incoming_address: str | None = None
+    explicit_route: list[str] | None = None
+    path_record_route: str | None = None
+    reservation_record_route: str | None = None
+    tspec: FlowSpecModel | None = None
+    fspec: FlowSpecModel | None = None
+    local_protection: bool | None = None
+    node_protection: bool | None = None
+    bandwidth_protection: bool | None = None
+    soft_preemption_desired: bool | None = None
+
+
 class RemoteTunnelModel(MuninnModel):
     """State of each simultaneous LSP for this tunnel."""
 
     signalling: list[str]
+    lsps: (
+        dict[Annotated[str, SchemaDoc(text="Tunnel instance number.")], RemoteLspModel]
+        | None
+    ) = None
 
 
 class ShowMplsTrafficEngTunnelsModel(MuninnModel):
     """Heads by interface and remote sessions by source, destination and tunnel ID."""
 
+    displayed: DisplayedModel | None = None
     heads: dict[Annotated[str, SchemaDoc(text="Tunnel name.")], TunnelModel] | None = (
         None
     )
@@ -83,6 +202,7 @@ class ShowMplsTrafficEngTunnelsModel(MuninnModel):
 class ShowMplsTrafficEngTunnelModel(MuninnModel):
     """Heads by interface and remote sessions by source, destination and tunnel ID."""
 
+    displayed: DisplayedModel | None = None
     heads: dict[Annotated[str, SchemaDoc(text="Tunnel name.")], TunnelModel] | None = (
         None
     )
