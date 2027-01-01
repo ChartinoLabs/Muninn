@@ -10,6 +10,8 @@ All notable changes to Muninn are documented in this file.
 
 This release adds about 240 commands and command forms, ten platforms, and many layouts that existing parsers could not read. It also fixes commands that left out rows, such as an SD-WAN BFD session that is down. It changes the results of the commands below. Pin `muninn-parsers<0.21` if your scripts use them and aren't ready.
 
+If you compare against saved results, save them again for the commands below. Do the same for IOS-XE `show dmvpn` on tunnels with both IPv4 and IPv6, which returned no peers before.
+
 The new platforms are Alcatel-Lucent AOS (`alcatel_aos`), Aruba ArubaOS (`aruba_arubaos`), Brocade NetIron (`brocade_netiron`), Check Point Gaia (`checkpoint_gaia`), Cisco AireOS (`cisco_aireos`), Extreme EXOS (`extreme_exos`), HP ProCurve (`hp_procurve`), Huawei SmartAX (`huawei_smartax`), OneAccess OneOS (`oneaccess_oneos`) and Ruckus FastIron (`ruckus_fastiron`).
 
 #### Moved values
