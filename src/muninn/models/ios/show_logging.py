@@ -22,12 +22,25 @@ class SyslogEntryModel(MuninnModel):
     filtering_disabled: bool
 
 
+class MessageDiscriminatorModel(MuninnModel):
+    """A message discriminator and its match expression."""
+
+    type: str
+    action: str
+    pattern: str
+
+
 class LoggingSectionEntryModel(MuninnModel):
     """Schema for a logging section (console, monitor, buffer)."""
 
     enabled: bool | None = None
     level: str | None = None
     messages_logged: int | None = None
+    filtering_messages_logged: int | None = None
+    terminals: (
+        dict[Annotated[str, SchemaDoc(text="Monitor logging terminal name.")], int]
+        | None
+    ) = None
     xml_disabled: bool | None = None
     filtering_disabled: bool | None = None
 
@@ -47,6 +60,7 @@ class PersistentLoggingEntryModel(MuninnModel):
     file_size_bytes: int | None = None
     batch_size_bytes: int | None = None
     threshold_capacity: int | None = None
+    alert: bool | None = None
     immediate: bool | None = None
     protected: bool | None = None
     notify: bool | None = None
@@ -56,6 +70,9 @@ class TrapHostEntryModel(MuninnModel):
     """Schema for a trap logging host."""
 
     protocol: str
+    tls_profile: str | None = None
+    authentication_disabled: bool | None = None
+    encryption_disabled: bool | None = None
     port: int
     audit_disabled: bool
     link_status: str | None = None
@@ -80,6 +97,16 @@ class TrapLoggingEntryModel(MuninnModel):
         ]
         | None
     ) = None
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Syslog server address or hostname.")],
+                TrapHostEntryModel,
+            ],
+        ]
+        | None
+    ) = None
 
 
 class SourceInterfaceEntryModel(MuninnModel):
@@ -87,6 +114,14 @@ class SourceInterfaceEntryModel(MuninnModel):
 
     interface: str
     vrf: str | None = None
+
+
+class TlsProfileEntryModel(MuninnModel):
+    """Settings of a named syslog TLS profile."""
+
+    ciphersuites: list[str] | None = None
+    trustpoint: str | None = None
+    tls_version: str | None = None
 
 
 class LogMessageEntryModel(MuninnModel):
@@ -105,15 +140,39 @@ class ShowLoggingModel(MuninnModel):
     """Schema for 'show logging' parsed output."""
 
     syslog: SyslogEntryModel | None = None
+    active_message_discriminators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Message discriminator name.")],
+            MessageDiscriminatorModel,
+        ]
+        | None
+    ) = None
+    inactive_message_discriminators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Message discriminator name.")],
+            MessageDiscriminatorModel,
+        ]
+        | None
+    ) = None
+    active_filter_modules: list[str] | None = None
+    esm_messages_dropped: int | None = None
     console_logging: LoggingSectionEntryModel | None = None
     monitor_logging: LoggingSectionEntryModel | None = None
     buffer_logging: LoggingSectionEntryModel | None = None
     exception_logging: ExceptionLoggingEntryModel | None = None
+    exception_logging_enabled: bool | None = None
     count_and_timestamp_logging: bool | None = None
     file_logging: LoggingSectionEntryModel | None = None
     persistent_logging: PersistentLoggingEntryModel | None = None
     trap_logging: TrapLoggingEntryModel | None = None
     source_interfaces: list[SourceInterfaceEntryModel] | None = None
+    tls_profiles: (
+        dict[
+            Annotated[str, SchemaDoc(text="Syslog TLS profile name.")],
+            TlsProfileEntryModel,
+        ]
+        | None
+    ) = None
     log_buffer_size_bytes: int | None = None
     logs: list[LogMessageEntryModel] | None = None
 

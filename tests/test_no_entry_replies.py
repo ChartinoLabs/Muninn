@@ -31,6 +31,13 @@ REPLIES = [
         "Fri Sep  2 16:15:16.482 UTC\n% Neighbor not found\n",
     ),
     (
+        "iosxe",
+        "show platform hardware qfp active feature alg statistics sip l7data "
+        "callid call-id-1",
+        EmptyOutputError,
+        "Cannot find any l7data match this callid\n",
+    ),
+    (
         "eos",
         "show environment power",
         EmptyOutputError,

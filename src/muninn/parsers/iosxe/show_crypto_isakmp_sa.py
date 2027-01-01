@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import CELL, add, is_placeholder
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -26,18 +28,16 @@ ConnectionId = Annotated[str, SchemaDoc("ISAKMP connection ID.")]
 _IPV4_HEADER_RE = re.compile(r"^\s*IPv4\s+Crypto\s+ISAKMP\s+SA\s*$")
 _IPV6_HEADER_RE = re.compile(r"^\s*IPv6\s+Crypto\s+ISAKMP\s+SA\s*$")
 
-# Column header line: "dst             src             state          conn-id status"
-_COLUMN_HEADER_RE = re.compile(
-    r"^\s*dst\s+src\s+state\s+conn-id\s+status\s*$",
-    re.IGNORECASE,
-)
+# The IPv6 captures include dotted groups as well as the double colon.
+_IPV6_ADDRESS = r"(?:[\da-fA-F.:]*::[\da-fA-F.:]*|(?:[\da-fA-F]+:){6,7}[\da-fA-F.]+)"
+_ROW_START = re.compile(rf"^\s*(?:{IPV4_ADDRESS}|{_IPV6_ADDRESS})(?:\s|$)")
 
-# Entry row: "192.168.1.1     10.1.1.1        QM_IDLE         1001 ACTIVE"
-# State token is a single non-whitespace word (e.g. QM_IDLE, MM_NO_STATE).
-# Status is a single non-whitespace word (e.g. ACTIVE, STANDBY).
+# The profile name after status has no column heading. Keep the deletion
+# marker separate so it can never become a profile or a peer status.
 _ENTRY_RE = re.compile(
     r"^\s*(?P<dst>\S+)\s+(?P<src>\S+)\s+(?P<state>\S+)"
-    r"\s+(?P<conn_id>\d+)\s+(?P<status>\S+)(?P<deleted>\s+\(deleted\))?\s*$"
+    r"\s+(?P<conn_id>\d+)\s+(?P<status>(?!\(deleted\)(?:\s|$))\S+)"
+    rf"(?:\s+(?:(?P<deleted>\(deleted\))|(?P<profile>{CELL})))?\s*$"
 )
 
 
@@ -50,6 +50,7 @@ class IsakmpSaEntry(TypedDict):
     conn_id: int
     status: str
     deleted: NotRequired[bool]
+    isakmp_profile_name: NotRequired[str]
 
 
 class EstablishedPeer(TypedDict):
@@ -75,21 +76,15 @@ class ShowCryptoIsakmpSaResult(TypedDict):
     ipv6_sa: NotRequired[dict[ConnectionId, IsakmpSaEntry]]
 
 
-def _parse_section(lines: list[str]) -> dict[str, IsakmpSaEntry]:
+def _parse_section(lines: list[str], address: str) -> dict[str, IsakmpSaEntry]:
     """Parse a single address-family section into a dict of entries."""
     entries: dict[str, IsakmpSaEntry] = {}
     for line in lines:
-        if not line.strip():
-            continue
-        if _COLUMN_HEADER_RE.match(line):
-            continue
         m = _ENTRY_RE.match(line)
-        if not m:
-            continue
+        if not m or not all(re.fullmatch(address, m[key]) for key in ("dst", "src")):
+            raise ValueError(f"Invalid ISAKMP association: {line}")
         conn_id = int(m.group("conn_id"))
-        if str(conn_id) in entries:
-            raise ValueError("Duplicate connection in ISAKMP table")
-        entries[str(conn_id)] = IsakmpSaEntry(
+        entry = IsakmpSaEntry(
             dst=m.group("dst"),
             src=m.group("src"),
             state=m.group("state"),
@@ -97,7 +92,10 @@ def _parse_section(lines: list[str]) -> dict[str, IsakmpSaEntry]:
             status=m.group("status"),
         )
         if m["deleted"]:
-            entries[str(conn_id)]["deleted"] = True
+            entry["deleted"] = True
+        if m["profile"] and not is_placeholder(m["profile"]):
+            entry["isakmp_profile_name"] = m["profile"]
+        add(entries, str(conn_id), entry, line)
     return entries
 
 
@@ -125,7 +123,9 @@ def _split_sections(output: str) -> tuple[list[str], list[str], bool, bool]:
             current = ipv6_lines
             ipv6_seen = True
             continue
-        if current is not None:
+        if _ROW_START.match(line):
+            if current is None:
+                raise ValueError(f"Missing ISAKMP section before: {line}")
             current.append(line)
 
     return ipv4_lines, ipv6_lines, ipv4_seen, ipv6_seen
@@ -164,8 +164,8 @@ class ShowCryptoIsakmpSaParser(
             raise ValueError(msg)
 
         result: ShowCryptoIsakmpSaResult = {}
-        ipv4 = _parse_section(ipv4_lines)
-        ipv6 = _parse_section(ipv6_lines)
+        ipv4 = _parse_section(ipv4_lines, IPV4_ADDRESS)
+        ipv6 = _parse_section(ipv6_lines, _IPV6_ADDRESS)
         if ipv4_seen:
             result["ipv4_sa"] = ipv4
         if ipv6_seen:

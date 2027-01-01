@@ -598,6 +598,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_logging/001_basic/expected.json",
         "iosxe/show_logging/001_live_device/expected.json",
         "iosxe/show_logging/002_console_enabled_persistent_enabled/expected.json",
+        "iosxe/show_logging/003_multiple_source_interfaces_with_vrfs/expected.json",
         "iosxe/show_logging/005_many_log_messages_wireless/expected.json",
         "iosxe/show_logging/006_ipv6_trap_hosts_monitor_informational/expected.json",
         # events uses list-of-dicts; no natural unique key for event log entries

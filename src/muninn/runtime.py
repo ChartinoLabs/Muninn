@@ -484,6 +484,9 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
+        r"|(?:(?:[\w.-]+[#>]\s*)?show platform hardware qfp active feature "
+        r"alg statistics sip l7data callid [^\s|]+\s+)?"
+        r"Cannot find any l7data match this callid(?:\s+[\w.-]+[#>])?"
         r"|%IPv4 CEF not running"
         r"|% Flow Monitor: '[^'\n]+' has no cache\."
         r"|\([\d.]+,[\d.]+\) entry not found"

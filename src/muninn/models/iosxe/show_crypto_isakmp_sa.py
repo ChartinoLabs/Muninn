@@ -25,6 +25,7 @@ class IsakmpSaEntryModel(MuninnModel):
     conn_id: int
     status: str
     deleted: bool | None = None
+    isakmp_profile_name: str | None = None
 
 
 class ShowCryptoIsakmpSaModel(MuninnModel):

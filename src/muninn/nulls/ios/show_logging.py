@@ -20,12 +20,25 @@ class SyslogEntryWithNulls(TypedDict):
     filtering_disabled: bool
 
 
+class MessageDiscriminatorWithNulls(TypedDict):
+    """A message discriminator and its match expression."""
+
+    type: str
+    action: str
+    pattern: str
+
+
 class LoggingSectionEntryWithNulls(TypedDict):
     """Schema for a logging section (console, monitor, buffer)."""
 
     enabled: bool | None
     level: str | None
     messages_logged: int | None
+    filtering_messages_logged: int | None
+    terminals: (
+        dict[Annotated[str, SchemaDoc(text="Monitor logging terminal name.")], int]
+        | None
+    )
     xml_disabled: bool | None
     filtering_disabled: bool | None
 
@@ -45,6 +58,7 @@ class PersistentLoggingEntryWithNulls(TypedDict):
     file_size_bytes: int | None
     batch_size_bytes: int | None
     threshold_capacity: int | None
+    alert: bool | None
     immediate: bool | None
     protected: bool | None
     notify: bool | None
@@ -54,6 +68,9 @@ class TrapHostEntryWithNulls(TypedDict):
     """Schema for a trap logging host."""
 
     protocol: str
+    tls_profile: str | None
+    authentication_disabled: bool | None
+    encryption_disabled: bool | None
     port: int
     audit_disabled: bool
     link_status: str | None
@@ -78,6 +95,16 @@ class TrapLoggingEntryWithNulls(TypedDict):
         ]
         | None
     )
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Syslog server address or hostname.")],
+                TrapHostEntryWithNulls,
+            ],
+        ]
+        | None
+    )
 
 
 class SourceInterfaceEntryWithNulls(TypedDict):
@@ -85,6 +112,14 @@ class SourceInterfaceEntryWithNulls(TypedDict):
 
     interface: str
     vrf: str | None
+
+
+class TlsProfileEntryWithNulls(TypedDict):
+    """Settings of a named syslog TLS profile."""
+
+    ciphersuites: list[str] | None
+    trustpoint: str | None
+    tls_version: str | None
 
 
 class LogMessageEntryWithNulls(TypedDict):
@@ -103,14 +138,38 @@ class ShowLoggingResultWithNulls(TypedDict):
     """Schema for 'show logging' parsed output."""
 
     syslog: SyslogEntryWithNulls | None
+    active_message_discriminators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Message discriminator name.")],
+            MessageDiscriminatorWithNulls,
+        ]
+        | None
+    )
+    inactive_message_discriminators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Message discriminator name.")],
+            MessageDiscriminatorWithNulls,
+        ]
+        | None
+    )
+    active_filter_modules: list[str] | None
+    esm_messages_dropped: int | None
     console_logging: LoggingSectionEntryWithNulls | None
     monitor_logging: LoggingSectionEntryWithNulls | None
     buffer_logging: LoggingSectionEntryWithNulls | None
     exception_logging: ExceptionLoggingEntryWithNulls | None
+    exception_logging_enabled: bool | None
     count_and_timestamp_logging: bool | None
     file_logging: LoggingSectionEntryWithNulls | None
     persistent_logging: PersistentLoggingEntryWithNulls | None
     trap_logging: TrapLoggingEntryWithNulls | None
     source_interfaces: list[SourceInterfaceEntryWithNulls] | None
+    tls_profiles: (
+        dict[
+            Annotated[str, SchemaDoc(text="Syslog TLS profile name.")],
+            TlsProfileEntryWithNulls,
+        ]
+        | None
+    )
     log_buffer_size_bytes: int | None
     logs: list[LogMessageEntryWithNulls] | None
