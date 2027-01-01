@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nxos._cli import placeholder
+from muninn.parsers.nxos._tables import NUMBER
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -20,7 +22,7 @@ class ProcessEntry(TypedDict):
 
     state: str
     type: str
-    start_cnt: int
+    start_cnt: NotRequired[int]
     pid: NotRequired[int]
     pc: NotRequired[str]
     tty: NotRequired[int]
@@ -29,18 +31,33 @@ class ProcessEntry(TypedDict):
 class ShowProcessesResult(TypedDict):
     """Schema for 'show processes' parsed output."""
 
-    processes: dict[ProcessName, ProcessEntry]
+    processes: dict[ProcessName, list[ProcessEntry]]
 
 
-_RUNNING_PATTERN = re.compile(
-    r"^\s*(?P<pid>\d+)\s+(?P<state>\S+)\s+(?P<pc>\S+)\s+"
-    r"(?P<start_cnt>\d+)\s+(?P<tty>\S+)\s+(?P<type>\S+)\s+(?P<process>\S+)\s*$"
+_ROW = re.compile(
+    rf"(?P<pid>{NUMBER})\s+(?P<state>\S+)\s+(?P<pc>\S+)\s+"
+    rf"(?P<start_cnt>{NUMBER})\s+(?P<tty>\S+)\s+(?P<type>\S+)\s+(?P<process>.+)"
+)
+_PROCESS_COLUMNS = re.compile(
+    rf"{NUMBER}\s+\S+\s+(?:[a-fA-F0-9]+|-)\s+\S+\s+{NUMBER}\s+\S+"
+    rf"|\S+\s+\S+\s+(?:[a-fA-F0-9]+|-)\s+{NUMBER}\s+{NUMBER}\s+\S+\s+\S+"
 )
 
-_NOT_RUNNING_PATTERN = re.compile(
-    r"^\s*-\s+(?P<state>\S+)\s+(?:-)\s+"
-    r"(?P<start_cnt>\d+)\s+(?P<tty>\S+)\s+(?P<type>\S+)\s+(?P<process>\S+)\s*$"
-)
+
+def _entry(match: re.Match[str]) -> ProcessEntry:
+    entry = ProcessEntry(state=match["state"], type=match["type"])
+    if not placeholder(match["pc"]):
+        entry["pc"] = match["pc"]
+    try:
+        if not placeholder(match["pid"]):
+            entry["pid"] = int(match["pid"])
+        if not placeholder(match["start_cnt"]):
+            entry["start_cnt"] = int(match["start_cnt"])
+        if not placeholder(match["tty"]):
+            entry["tty"] = int(match["tty"])
+    except ValueError as exc:
+        raise ValueError(f"Invalid process row: {match[0]}") from exc
+    return entry
 
 
 @register(OS.CISCO_NXOS, "show processes")
@@ -71,37 +88,14 @@ class ShowProcessesParser(
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        processes: dict[str, ProcessEntry] = {}
+        processes: dict[str, list[ProcessEntry]] = {}
 
         for line in output.splitlines():
-            match = _RUNNING_PATTERN.match(line)
-            if match:
-                name = match.group("process")
-                entry = ProcessEntry(
-                    state=match.group("state"),
-                    type=match.group("type"),
-                    start_cnt=int(match.group("start_cnt")),
-                    pid=int(match.group("pid")),
-                    pc=match.group("pc"),
-                )
-                tty = match.group("tty")
-                if tty != "-":
-                    entry["tty"] = int(tty)
-                processes[name] = entry
-                continue
-
-            match = _NOT_RUNNING_PATTERN.match(line)
-            if match:
-                name = match.group("process")
-                entry = ProcessEntry(
-                    state=match.group("state"),
-                    type=match.group("type"),
-                    start_cnt=int(match.group("start_cnt")),
-                )
-                tty = match.group("tty")
-                if tty != "-":
-                    entry["tty"] = int(tty)
-                processes[name] = entry
+            row = line.strip()
+            if match := _ROW.fullmatch(row):
+                processes.setdefault(match["process"], []).append(_entry(match))
+            elif _PROCESS_COLUMNS.match(row):
+                raise ValueError(f"Invalid process row: {row}")
 
         if not processes:
             msg = "No process entries found in output"

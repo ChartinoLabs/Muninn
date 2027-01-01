@@ -21,6 +21,7 @@ class ActiveRouterWithNulls(TypedDict):
 
     address: str
     priority: int | None
+    expires_in_seconds: float | None
 
 
 class StandbyRouterWithNulls(TypedDict):
@@ -28,6 +29,7 @@ class StandbyRouterWithNulls(TypedDict):
 
     address: str
     priority: int | None
+    expires_in_seconds: float | None
 
 
 class HsrpGroupEntryWithNulls(TypedDict):
@@ -44,23 +46,36 @@ class HsrpGroupEntryWithNulls(TypedDict):
     preemption_delay: PreemptionDelayWithNulls | None
     hellotime: int | None
     holdtime: int | None
+    next_hello_seconds: float | None
     virtual_ip: str | None
+    virtual_ip_type: str | None
     secondary_virtual_ips: list[str] | None
     active_router: ActiveRouterWithNulls | None
     standby_router: StandbyRouterWithNulls | None
     authentication_type: str | None
     authentication_value: str | None
     virtual_mac_address: str | None
+    virtual_mac_address_type: str | None
     state_changes: int | None
     last_state_change: str | None
     ip_redundancy_name: str | None
+    ip_redundancy_name_type: str | None
+
+
+class HsrpAddressFamilyWithNulls(TypedDict):
+    """Groups sharing one address family on an interface."""
+
+    groups: dict[
+        Annotated[str, SchemaDoc(text="HSRP group number.")], HsrpGroupEntryWithNulls
+    ]
 
 
 class HsrpInterfaceWithNulls(TypedDict):
     """HSRP groups on one interface."""
 
-    groups: dict[
-        Annotated[str, SchemaDoc(text="HSRP group number.")], HsrpGroupEntryWithNulls
+    address_families: dict[
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+        HsrpAddressFamilyWithNulls,
     ]
 
 

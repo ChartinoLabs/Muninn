@@ -30,7 +30,7 @@ class LastResetInfoModel(MuninnModel):
 class ShowVersionModel(MuninnModel):
     """Schema for 'show version' parsed output."""
 
-    bios_version: str
+    bios_version: str | None = None
     bios_compile_time: str | None = None
     nxos_version: str | None = None
     nxos_image_file: str | None = None
@@ -46,6 +46,7 @@ class ShowVersionModel(MuninnModel):
     pe_version: str | None = None
     loader_version: str | None = None
     software_banner: str | None = None
+    demo_banner: str | None = None
     chassis: str | None = None
     cpu: str
     memory_kb: int

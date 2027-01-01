@@ -758,6 +758,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # BGP hops can share a gateway and FTD can omit the interface.
         "cisco_ftd/show_route/001_basic/expected.json",
         # --- NX-OS ---
+        # Process names repeat, even among rows with no PID. Keep their order.
+        "nxos/show_processes/001_basic/expected.json",
+        "nxos/show_processes/002_not_running_process/expected.json",
+        "nxos/show_processes/003_repeated_names/expected.json",
         # Multiple MFIB operations can share a route and timestamp. Preserve order.
         "nxos/show_forwarding_internal_trace_mfib_v4-route-history/"
         "001_operations/expected.json",

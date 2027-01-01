@@ -12,7 +12,7 @@ def test_hsrp_groups_share_interface(runtime: Muninn) -> None:
     text = (_NXOS / "show_hsrp_all/003_mixed_states/input.txt").read_text()
     text = text.replace("Vlan123", "Ethernet1/2").replace("Vlan456", "Ethernet1/2")
     interfaces = runtime.parse("nxos", "show hsrp all", text)["interfaces"]
-    groups = interfaces["Ethernet1/2"]["groups"]
+    groups = interfaces["Ethernet1/2"]["address_families"]["IPv4"]["groups"]
     assert groups["123"]["virtual_ip"] == "10.0.2.1"
     assert groups["456"]["virtual_ip"] == "10.0.3.1"
 
