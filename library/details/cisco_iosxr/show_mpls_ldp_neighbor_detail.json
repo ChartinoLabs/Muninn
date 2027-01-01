@@ -327,6 +327,146 @@
           }
         }
       }
+    },
+    {
+      "name": "Dual-stack LDP neighbors with unbracketed IPv6 TCP endpoints",
+      "input": "Fri Jan  1 17:14:25.741 UTC\n\nPeer LDP Identifier: 10.255.0.2:0\n  TCP connection: 2001:db8:ff::2:28452 - 2001:db8:ff::1:646\n  Graceful Restart: Yes (Reconnect Timeout: 120 sec, Recovery: 174 sec)\n  Session Holdtime: 180 sec\n  State: Oper; Msgs sent/rcvd: 48/47; Downstream-Unsolicited\n  Up time: 00:22:57\n  LDP Discovery Sources:\n    IPv4: (1)\n      GigabitEthernet0/0/0/0\n    IPv6: (1)\n      GigabitEthernet0/0/0/0\n  Addresses bound to this peer:\n    IPv4: (4)\n      10.12.0.2      10.23.0.2      10.255.0.2     192.168.255.45  \n    IPv6: (4)\n      2001:db8:12::2  2001:db8:20::1  2001:db8:23::2  2001:db8:ff::2  \n  Peer holdtime: 180 sec; KA interval: 60 sec; Peer state: Estab\n  NSR: Disabled\n  Capabilities:\n    Sent: \n      0x508  (MP: Point-to-Multipoint (P2MP))\n      0x509  (MP: Multipoint-to-Multipoint (MP2MP))\n      0x50b  (Typed Wildcard FEC)\n      0x50c  (MP: Multi-Topology (MT))\n    Received: \n      0x508  (MP: Point-to-Multipoint (P2MP))\n      0x509  (MP: Multipoint-to-Multipoint (MP2MP))\n      0x50b  (Typed Wildcard FEC)\n      0x50c  (MP: Multi-Topology (MT))\n\nPeer LDP Identifier: 10.255.0.3:0\n  TCP connection: 2001:db8:ff::3:43043 - 2001:db8:ff::1:646\n  Graceful Restart: Yes (Reconnect Timeout: 120 sec, Recovery: 179 sec)\n  Session Holdtime: 180 sec\n  State: Oper; Msgs sent/rcvd: 48/82; Downstream-Unsolicited\n  Up time: 00:22:38\n  LDP Discovery Sources:\n    IPv4: (1)\n      GigabitEthernet0/0/0/1\n    IPv6: (1)\n      GigabitEthernet0/0/0/1\n  Addresses bound to this peer:\n    IPv4: (4)\n      10.13.0.3      10.23.0.3      10.255.0.3     192.168.255.206  \n    IPv6: (4)\n      2001:db8:13::3  2001:db8:23::3  2001:db8:30::1  2001:db8:ff::3  \n  Peer holdtime: 180 sec; KA interval: 60 sec; Peer state: Estab\n  NSR: Disabled\n  Capabilities:\n    Sent: \n      0x508  (MP: Point-to-Multipoint (P2MP))\n      0x509  (MP: Multipoint-to-Multipoint (MP2MP))\n      0x50b  (Typed Wildcard FEC)\n      0x50c  (MP: Multi-Topology (MT))\n    Received: \n      0x508  (MP: Point-to-Multipoint (P2MP))\n      0x509  (MP: Multipoint-to-Multipoint (MP2MP))\n      0x50b  (Typed Wildcard FEC)\n      0x50c  (MP: Multi-Topology (MT))\n",
+      "expected": {
+        "10.255.0.2:0": {
+          "tcp_connection": {
+            "peer_address": "2001:db8:ff::2",
+            "peer_port": 28452,
+            "local_address": "2001:db8:ff::1",
+            "local_port": 646
+          },
+          "graceful_restart": true,
+          "reconnect_timeout_seconds": 120,
+          "recovery_time_seconds": 174,
+          "session_holdtime_seconds": 180,
+          "state": "Oper",
+          "messages_sent": 48,
+          "messages_received": 47,
+          "advertisement_mode": "Downstream-Unsolicited",
+          "up_time": "00:22:57",
+          "discovery": {
+            "IPv4": 1,
+            "IPv6": 1
+          },
+          "discovery_sources": {
+            "IPv4": {
+              "interfaces": [
+                "GigabitEthernet0/0/0/0"
+              ]
+            },
+            "IPv6": {
+              "interfaces": [
+                "GigabitEthernet0/0/0/0"
+              ]
+            }
+          },
+          "addresses": {
+            "IPv4": 4,
+            "IPv6": 4
+          },
+          "bound_addresses": {
+            "IPv4": [
+              "10.12.0.2",
+              "10.23.0.2",
+              "10.255.0.2",
+              "192.168.255.45"
+            ],
+            "IPv6": [
+              "2001:db8:12::2",
+              "2001:db8:20::1",
+              "2001:db8:23::2",
+              "2001:db8:ff::2"
+            ]
+          },
+          "peer_holdtime_seconds": 180,
+          "keepalive_interval_seconds": 60,
+          "peer_state": "Estab",
+          "nsr_state": "Disabled",
+          "capabilities_sent": {
+            "0x508": "MP: Point-to-Multipoint (P2MP)",
+            "0x509": "MP: Multipoint-to-Multipoint (MP2MP)",
+            "0x50b": "Typed Wildcard FEC",
+            "0x50c": "MP: Multi-Topology (MT)"
+          },
+          "capabilities_received": {
+            "0x508": "MP: Point-to-Multipoint (P2MP)",
+            "0x509": "MP: Multipoint-to-Multipoint (MP2MP)",
+            "0x50b": "Typed Wildcard FEC",
+            "0x50c": "MP: Multi-Topology (MT)"
+          }
+        },
+        "10.255.0.3:0": {
+          "tcp_connection": {
+            "peer_address": "2001:db8:ff::3",
+            "peer_port": 43043,
+            "local_address": "2001:db8:ff::1",
+            "local_port": 646
+          },
+          "graceful_restart": true,
+          "reconnect_timeout_seconds": 120,
+          "recovery_time_seconds": 179,
+          "session_holdtime_seconds": 180,
+          "state": "Oper",
+          "messages_sent": 48,
+          "messages_received": 82,
+          "advertisement_mode": "Downstream-Unsolicited",
+          "up_time": "00:22:38",
+          "discovery": {
+            "IPv4": 1,
+            "IPv6": 1
+          },
+          "discovery_sources": {
+            "IPv4": {
+              "interfaces": [
+                "GigabitEthernet0/0/0/1"
+              ]
+            },
+            "IPv6": {
+              "interfaces": [
+                "GigabitEthernet0/0/0/1"
+              ]
+            }
+          },
+          "addresses": {
+            "IPv4": 4,
+            "IPv6": 4
+          },
+          "bound_addresses": {
+            "IPv4": [
+              "10.13.0.3",
+              "10.23.0.3",
+              "10.255.0.3",
+              "192.168.255.206"
+            ],
+            "IPv6": [
+              "2001:db8:13::3",
+              "2001:db8:23::3",
+              "2001:db8:30::1",
+              "2001:db8:ff::3"
+            ]
+          },
+          "peer_holdtime_seconds": 180,
+          "keepalive_interval_seconds": 60,
+          "peer_state": "Estab",
+          "nsr_state": "Disabled",
+          "capabilities_sent": {
+            "0x508": "MP: Point-to-Multipoint (P2MP)",
+            "0x509": "MP: Multipoint-to-Multipoint (MP2MP)",
+            "0x50b": "Typed Wildcard FEC",
+            "0x50c": "MP: Multi-Topology (MT)"
+          },
+          "capabilities_received": {
+            "0x508": "MP: Point-to-Multipoint (P2MP)",
+            "0x509": "MP: Multipoint-to-Multipoint (MP2MP)",
+            "0x50b": "Typed Wildcard FEC",
+            "0x50c": "MP: Multi-Topology (MT)"
+          }
+        }
+      }
     }
   ]
 }

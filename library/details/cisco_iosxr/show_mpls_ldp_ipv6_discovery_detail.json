@@ -1,0 +1,231 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls ldp ipv6 discovery detail",
+  "schema": {
+    "name": "Discovery",
+    "fields": {
+      "local_ldp_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Source",
+              "fields": {
+                "direction": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "interface_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vrf_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "source_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "transport_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hello_interval_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "hello_due_in": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "quick_start": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "peers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+                    "value": {
+                      "name": "Peer",
+                      "fields": {
+                        "source_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "transport_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "hold_time_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "local_hold_time_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "peer_hold_time_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "expires_in_seconds": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "established": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "age": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "failures": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Date and time of the session connection failure.",
+                            "value": {
+                              "name": "Failure",
+                              "fields": {
+                                "reason": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "last_up_for": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "targeted_hellos": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Target IP address of the targeted hello.",
+            "value": {
+              "type": "ref",
+              "name": "Source"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Link-local IPv6 sources and global transport addresses for each interface and peer",
+      "input": "Fri Jan  1 17:14:25.390 UTC\n\nLocal LDP Identifier: 10.255.0.1:0\nDiscovery Sources:\n  Interfaces:\n    GigabitEthernet0/0/0/0 (0x1000018) : xmit/recv\n      VRF: 'default' (0x60000000)\n      Source address: fe80::5054:ff:fe97:e012; Transport address: 2001:db8:ff::1\n      Hello interval: 5 sec (due in 3.7 sec)\n      Quick-start: Enabled\n      LDP Id: 10.255.0.2:0\n          Source address: fe80::5054:ff:feef:e04f; Transport address: 2001:db8:ff::2\n          Hold time: 15 sec (local:15 sec, peer:15 sec)\n                     (expiring in 14.4 sec)\n          Established: Jan  1 16:51:10.415 (00:23:15 ago)\n\n    GigabitEthernet0/0/0/1 (0x1000020) : xmit/recv\n      VRF: 'default' (0x60000000)\n      Source address: fe80::5054:ff:fea7:4c08; Transport address: 2001:db8:ff::1\n      Hello interval: 5 sec (due in 3.1 sec)\n      Quick-start: Enabled\n      LDP Id: 10.255.0.3:0\n          Source address: fe80::5054:ff:fe98:c765; Transport address: 2001:db8:ff::3\n          Hold time: 15 sec (local:15 sec, peer:15 sec)\n                     (expiring in 11.1 sec)\n          Established: Jan  1 16:51:41.627 (00:22:43 ago)\n",
+      "expected": {
+        "local_ldp_id": "10.255.0.1:0",
+        "vrfs": {
+          "default": {
+            "GigabitEthernet0/0/0/0": {
+              "direction": "xmit/recv",
+              "interface_id": "0x1000018",
+              "vrf_id": "0x60000000",
+              "source_address": "fe80::5054:ff:fe97:e012",
+              "transport_address": "2001:db8:ff::1",
+              "hello_interval_seconds": 5,
+              "hello_due_in": "3.7 sec",
+              "quick_start": "Enabled",
+              "peers": {
+                "10.255.0.2:0": {
+                  "source_address": "fe80::5054:ff:feef:e04f",
+                  "transport_address": "2001:db8:ff::2",
+                  "hold_time_seconds": 15,
+                  "local_hold_time_seconds": 15,
+                  "peer_hold_time_seconds": 15,
+                  "expires_in_seconds": 14.4,
+                  "established": "Jan  1 16:51:10.415",
+                  "age": "00:23:15"
+                }
+              }
+            },
+            "GigabitEthernet0/0/0/1": {
+              "direction": "xmit/recv",
+              "interface_id": "0x1000020",
+              "vrf_id": "0x60000000",
+              "source_address": "fe80::5054:ff:fea7:4c08",
+              "transport_address": "2001:db8:ff::1",
+              "hello_interval_seconds": 5,
+              "hello_due_in": "3.1 sec",
+              "quick_start": "Enabled",
+              "peers": {
+                "10.255.0.3:0": {
+                  "source_address": "fe80::5054:ff:fe98:c765",
+                  "transport_address": "2001:db8:ff::3",
+                  "hold_time_seconds": 15,
+                  "local_hold_time_seconds": 15,
+                  "peer_hold_time_seconds": 15,
+                  "expires_in_seconds": 11.1,
+                  "established": "Jan  1 16:51:41.627",
+                  "age": "00:22:43"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

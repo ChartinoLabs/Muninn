@@ -325,6 +325,285 @@
           }
         }
       }
+    },
+    {
+      "name": "Shared SRGB, IPv4 and IPv6 adjacencies, LDP prefixes, and tunnel labels",
+      "input": "Fri Jan  1 17:14:24.152 UTC\nTable Label   Owner                           State  Rewrite\n----- ------- ------------------------------- ------ -------\n0     0       LSD(A)                          InUse  Yes\n0     1       LSD(A)                          InUse  Yes\n0     2       LSD(A)                          InUse  Yes\n0     13      LSD(A)                          InUse  Yes\n0     15000   LSD(A)                          InUse  No\n  (Lbl-blk SRLB, vers:0, (start_label=15000, size=1000, app_notify=0)\n0     16000   ISIS(A):CORE                    InUse  No\n              BGP-VPNv4(A):bgp-default        InUse  No\n  (Lbl-blk SRGB, vers:0, (start_label=16000, size=8000)\n0     24000   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv4, vers:0, index=1, type=0, intf=Gi0/0/0/0, nh=10.12.0.2)\n0     24001   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv4, vers:0, index=3, type=0, intf=Gi0/0/0/0, nh=10.12.0.2)\n0     24002   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv6, vers:0, index=1, type=0, intf=Gi0/0/0/0, nh=fe80::5054:ff:feef:e04f)\n0     24003   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv6, vers:0, index=3, type=0, intf=Gi0/0/0/0, nh=fe80::5054:ff:feef:e04f)\n0     24004   LDP(A)                          InUse  Yes\n  (IPv4, vers:0, 'default':4U, 10.255.0.2/32)\n0     24005   LDP(A)                          InUse  Yes\n  (IPv4, vers:0, 'default':4U, 10.23.0.0/24)\n0     24006   LDP(A)                          InUse  Yes\n  (IPv6, vers:0, 'default':6U, 2001:db8:ff::2/128)\n0     24007   LDP(A)                          InUse  Yes\n  (IPv6, vers:0, 'default':6U, 2001:db8:23::/64)\n0     24008   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv4, vers:0, index=1, type=0, intf=Gi0/0/0/1, nh=10.13.0.3)\n0     24009   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv4, vers:0, index=3, type=0, intf=Gi0/0/0/1, nh=10.13.0.3)\n0     24010   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv6, vers:0, index=1, type=0, intf=Gi0/0/0/1, nh=fe80::5054:ff:fe98:c765)\n0     24011   ISIS(A):CORE                    InUse  Yes\n  (SR Adj Segment IPv6, vers:0, index=3, type=0, intf=Gi0/0/0/1, nh=fe80::5054:ff:fe98:c765)\n0     24012   LDP(A)                          InUse  Yes\n  (IPv6, vers:0, 'default':6U, 2001:db8:ff::3/128)\n0     24013   LDP(A)                          InUse  Yes\n  (IPv4, vers:0, 'default':4U, 10.255.0.3/32)\n0     24014   LDP(A)                          InUse  Yes\n  (IPv6, vers:0, 'default':6U, 2001:db8:98::/48)\n0     24015   LDP(A)                          InUse  Yes\n  (IPv6, vers:0, 'default':6U, 2001:db8:99::/48)\n0     24016   TE-Control(A)                   InUse  Yes\n  (TEv4, vers:0, 'default':4U, src=10.255.0.1, dst=10.255.0.3, tun_id=1, ext_tun_id=0x100ff0a, lsp_id=2)\n0     24017   BGP-VPNv4(A):bgp-default        InUse  Yes\n  (VPN-VRF, vers:0, 'CAPV':6U)\n0     24018   ISIS(A):CORE                    InUse  No\n  (IPv6, vers:0, '':6U, 2001:db8:23::/64)\n0     24019   Application-Controller(A):XTC   InUse  Yes\n  (TEv4 SR, vers:0, 'default':4U, src=10.255.0.1, dst=10.255.0.1, tun_id=2, ext_tun_id=0x100ff0a, lsp_id=2)\n0     24020   Application-Controller(A):XTC   InUse  Yes\n  (TE Binding, vers:0, identifier=1, type=2)\n",
+      "expected": {
+        "0": {
+          "0": {
+            "LSD(A)": {
+              "state": "InUse",
+              "rewrite": "Yes"
+            }
+          },
+          "1": {
+            "LSD(A)": {
+              "state": "InUse",
+              "rewrite": "Yes"
+            }
+          },
+          "2": {
+            "LSD(A)": {
+              "state": "InUse",
+              "rewrite": "Yes"
+            }
+          },
+          "13": {
+            "LSD(A)": {
+              "state": "InUse",
+              "rewrite": "Yes"
+            }
+          },
+          "15000": {
+            "LSD(A)": {
+              "state": "InUse",
+              "rewrite": "No",
+              "kind": "Lbl-blk SRLB",
+              "version": 0,
+              "start_label": 15000,
+              "size": 1000,
+              "app_notify": 0
+            }
+          },
+          "16000": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "No"
+            },
+            "BGP-VPNv4(A):bgp-default": {
+              "state": "InUse",
+              "rewrite": "No",
+              "kind": "Lbl-blk SRGB",
+              "version": 0,
+              "start_label": 16000,
+              "size": 8000
+            }
+          },
+          "24000": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv4",
+              "version": 0,
+              "index": 1,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/0",
+              "next_hop": "10.12.0.2"
+            }
+          },
+          "24001": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv4",
+              "version": 0,
+              "index": 3,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/0",
+              "next_hop": "10.12.0.2"
+            }
+          },
+          "24002": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv6",
+              "version": 0,
+              "index": 1,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/0",
+              "next_hop": "fe80::5054:ff:feef:e04f"
+            }
+          },
+          "24003": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv6",
+              "version": 0,
+              "index": 3,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/0",
+              "next_hop": "fe80::5054:ff:feef:e04f"
+            }
+          },
+          "24004": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv4",
+              "version": 0,
+              "vrf": "'default':4U",
+              "prefix": "10.255.0.2/32"
+            }
+          },
+          "24005": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv4",
+              "version": 0,
+              "vrf": "'default':4U",
+              "prefix": "10.23.0.0/24"
+            }
+          },
+          "24006": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv6",
+              "version": 0,
+              "vrf": "'default':6U",
+              "prefix": "2001:db8:ff::2/128"
+            }
+          },
+          "24007": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv6",
+              "version": 0,
+              "vrf": "'default':6U",
+              "prefix": "2001:db8:23::/64"
+            }
+          },
+          "24008": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv4",
+              "version": 0,
+              "index": 1,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/1",
+              "next_hop": "10.13.0.3"
+            }
+          },
+          "24009": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv4",
+              "version": 0,
+              "index": 3,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/1",
+              "next_hop": "10.13.0.3"
+            }
+          },
+          "24010": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv6",
+              "version": 0,
+              "index": 1,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/1",
+              "next_hop": "fe80::5054:ff:fe98:c765"
+            }
+          },
+          "24011": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "SR Adj Segment IPv6",
+              "version": 0,
+              "index": 3,
+              "type": 0,
+              "interface": "GigabitEthernet0/0/0/1",
+              "next_hop": "fe80::5054:ff:fe98:c765"
+            }
+          },
+          "24012": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv6",
+              "version": 0,
+              "vrf": "'default':6U",
+              "prefix": "2001:db8:ff::3/128"
+            }
+          },
+          "24013": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv4",
+              "version": 0,
+              "vrf": "'default':4U",
+              "prefix": "10.255.0.3/32"
+            }
+          },
+          "24014": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv6",
+              "version": 0,
+              "vrf": "'default':6U",
+              "prefix": "2001:db8:98::/48"
+            }
+          },
+          "24015": {
+            "LDP(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "IPv6",
+              "version": 0,
+              "vrf": "'default':6U",
+              "prefix": "2001:db8:99::/48"
+            }
+          },
+          "24016": {
+            "TE-Control(A)": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "TEv4",
+              "version": 0,
+              "attributes": "'default':4U, src=10.255.0.1, dst=10.255.0.3, tun_id=1, ext_tun_id=0x100ff0a, lsp_id=2"
+            }
+          },
+          "24017": {
+            "BGP-VPNv4(A):bgp-default": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "VPN-VRF",
+              "version": 0,
+              "attributes": "'CAPV':6U"
+            }
+          },
+          "24018": {
+            "ISIS(A):CORE": {
+              "state": "InUse",
+              "rewrite": "No",
+              "kind": "IPv6",
+              "version": 0,
+              "vrf": "'':6U",
+              "prefix": "2001:db8:23::/64"
+            }
+          },
+          "24019": {
+            "Application-Controller(A):XTC": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "TEv4 SR",
+              "version": 0,
+              "attributes": "'default':4U, src=10.255.0.1, dst=10.255.0.1, tun_id=2, ext_tun_id=0x100ff0a, lsp_id=2"
+            }
+          },
+          "24020": {
+            "Application-Controller(A):XTC": {
+              "state": "InUse",
+              "rewrite": "Yes",
+              "kind": "TE Binding",
+              "version": 0,
+              "attributes": "identifier=1, type=2"
+            }
+          }
+        }
+      }
     }
   ]
 }
