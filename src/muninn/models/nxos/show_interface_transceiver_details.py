@@ -13,36 +13,24 @@ from muninn.schema import SchemaDoc
 
 
 class DiagnosticReadingModel(MuninnModel):
-    """Schema for a single diagnostic measurement with thresholds."""
+    """One measurement with its thresholds."""
 
-    current: float
+    current: float | None = None
+    status: Annotated[
+        str | None,
+        SchemaDoc(
+            text="Alarm or warning marked next to the reading, such as `low-alarm`."
+        ),
+    ] = None
     alarm_high: float | None = None
     alarm_low: float | None = None
     warning_high: float | None = None
     warning_low: float | None = None
 
 
-class TransceiverDetailEntryModel(MuninnModel):
-    """Schema for a single interface transceiver detail entry."""
+class LaneModel(MuninnModel):
+    """Measurements of one lane."""
 
-    type: str
-    name: str | None = None
-    part_number: str | None = None
-    revision: str | None = None
-    serial_number: str | None = None
-    nominal_bitrate_mbps: int | None = None
-    link_lengths: (
-        dict[
-            Annotated[str, SchemaDoc(text="Fiber type, such as `50/125um OM3 fiber`.")],
-            str,
-        ]
-        | None
-    ) = None
-    cisco_id: str | None = None
-    cisco_extended_id: str | None = None
-    cisco_part_number: str | None = None
-    cisco_product_id: str | None = None
-    cisco_version_id: str | None = None
     calibration: str | None = None
     temperature: DiagnosticReadingModel | None = None
     voltage: DiagnosticReadingModel | None = None
@@ -50,10 +38,81 @@ class TransceiverDetailEntryModel(MuninnModel):
     tx_power: DiagnosticReadingModel | None = None
     rx_power: DiagnosticReadingModel | None = None
     transmit_fault_count: int | None = None
+    description: str | None = None
+
+
+class TransceiverDetailEntryModel(MuninnModel):
+    """One installed transceiver."""
+
+    calibration: str | None = None
+    temperature: DiagnosticReadingModel | None = None
+    voltage: DiagnosticReadingModel | None = None
+    current: DiagnosticReadingModel | None = None
+    tx_power: DiagnosticReadingModel | None = None
+    rx_power: DiagnosticReadingModel | None = None
+    transmit_fault_count: int | None = None
+    type: str | None = None
+    name: str | None = None
+    part_number: str | None = None
+    revision: str | None = None
+    serial_number: str | None = None
+    nominal_bitrate_mbps: int | None = None
+    nominal_bitrate_per_channel: bool | None = None
+    min_speed_mbps: int | None = None
+    max_speed_mbps: int | None = None
+    link_lengths: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(text="Fiber or cable type, such as `50/125um OM3 fiber`."),
+            ],
+            str,
+        ]
+        | None
+    ) = None
+    cable_type: str | None = None
+    cable_length: str | None = None
+    cable_attenuation: str | None = None
+    cisco_id: str | None = None
+    cisco_extended_id: str | None = None
+    cisco_part_number: str | None = None
+    cisco_product_id: str | None = None
+    cisco_version_id: str | None = None
+    cisco_vendor_id: str | None = None
+    firmware_version: str | None = None
+    nominal_wavelength_nm: float | None = None
+    wavelength_tolerance_nm: float | None = None
+    lane_count: int | None = None
+    host_lane_count: int | None = None
+    media_lane_count: int | None = None
+    max_module_temperature_c: float | None = None
+    min_module_temperature_c: float | None = None
+    min_operational_voltage_v: float | None = None
+    vendor_oui: str | None = None
+    date_code: str | None = None
+    clei_code: str | None = None
+    power_class: str | None = None
+    max_power_w: float | None = None
+    near_end_lanes_used: str | None = None
+    far_end_lane_code: str | None = None
+    media_interface: str | None = None
+    advertising_code: str | None = None
+    host_electrical_interface_code: str | None = None
+    media_interface_advertising_code: str | None = None
+    cmis_version: str | None = None
+    fc_transmitter_type: str | None = None
+    fc_link_length: str | None = None
+    transmission_medium: str | None = None
+    fault_status: str | None = None
+    diagnostic_monitoring_type: str | None = None
+    dom: Annotated[
+        str | None, SchemaDoc(text="Digital optical monitoring state as printed.")
+    ] = None
+    lanes: dict[Annotated[str, SchemaDoc(text="Lane number.")], LaneModel] | None = None
 
 
 class ShowInterfaceTransceiverDetailsModel(MuninnModel):
-    """Schema for 'show interface transceiver details' parsed output."""
+    """Installed transceivers by interface."""
 
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], TransceiverDetailEntryModel
